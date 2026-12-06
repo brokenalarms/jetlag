@@ -226,6 +226,50 @@ class TestMissingBinary:
         assert "@@error=" in result.stdout
 
 
+def installed_gyroflow_binary() -> Optional[str]:
+    """The Gyroflow path download-gyroflow.sh --check reports, or None when absent."""
+    check = subprocess.run([str(DOWNLOAD_GYROFLOW), "--check"], capture_output=True, text=True)
+    fields = dict(
+        line[2:].split("=", 1) for line in check.stdout.splitlines() if line.startswith("@@") and "=" in line
+    )
+    return fields.get("path") if fields.get("present") == "true" else None
+
+
+class TestRealGyroflowExport:
+    """The one test that runs the real Gyroflow CLI. A Gyroflow version bump
+    relies on it to prove `--export-project` still writes a .gyroflow project
+    next to a motion-track video, as JSON naming the clip and the app version."""
+
+    def test_apply_writes_gyroflow_project_beside_clip(self):
+        """Applying generate_gyroflow to a motion video makes the real Gyroflow
+        write a parseable .gyroflow project for that clip."""
+        binary = installed_gyroflow_binary()
+        if binary is None:
+            pytest.skip("Gyroflow is not installed")
+        with tempfile.TemporaryDirectory() as tmpdir:
+            video = Path(tmpdir) / "motion.mp4"
+            create_motion_video(video)
+            with open(PROFILES_FILE) as f:
+                data = yaml.safe_load(f)
+            data["gyroflow"]["binary"] = binary
+            profiles_copy = Path(tmpdir) / "media-profiles.yaml"
+            profiles_copy.write_text(yaml.dump(data, sort_keys=False))
+            env = os.environ.copy()
+            env["JETLAG_PROFILES_FILE"] = str(profiles_copy)
+
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT_DIR / "cli" / "generate_gyroflow.py"),
+                 str(video), "--preset", get_test_preset(), "--apply"],
+                capture_output=True, text=True, env=env, cwd=SCRIPT_DIR,
+            )
+
+            project = video.with_suffix(".gyroflow")
+            assert project.exists(), result.stdout + result.stderr
+            document = json.loads(project.read_text())
+            assert document["videofile"].endswith(video.name)
+            assert isinstance(document["app_version"], str) and document["app_version"]
+
+
 class TestBinaryResolution:
     """Tests for resolve_gyroflow_binary. Gyroflow is not bundled inside the
     signed Jetlag app: a bare CLI binary copied out of Gyroflow.app has an
