@@ -44,9 +44,10 @@ class MetadataWriteRefused(Exception):
 
 class Insta360TrailerCorrupted(MetadataWriteRefused):
     """exiftool refused the write because the file's Insta360 trailer does not
-    line up with the atoms before it. The camera wrote it that way (the X6 leaves
-    the trailer's record table empty), so no metadata write can succeed on the
-    file; its file times can still be set."""
+    line up with the atoms before it, so no metadata write can succeed on the
+    file; its file times can still be set. An exiftool older than 13.64 reports
+    every Insta360 X6 clip this way, because it does not expect the X6's trailer
+    inside a terminating `inst` box."""
 
 
 INSTA360_TRAILER_CORRUPTED = "Corrupted Insta360 trailer"
@@ -214,8 +215,9 @@ class ExifTool:
         try:
             output, errors = self._write(file_path, args)
             # A minor error stops the write before exiftool reaches anything worse,
-            # so the real reason only shows with -m: the X6's empty meta terminator
-            # hides its corrupted trailer.
+            # so only -m either writes the file or shows the real reason. The
+            # Insta360 X6 writes its movie `meta` as a full box: exiftool refuses
+            # that as a minor error and repairs it only under -m.
             if errors and all(error.startswith(MINOR_ERROR) for error in errors):
                 output, errors = self._write(file_path, ["-m"] + args)
         finally:

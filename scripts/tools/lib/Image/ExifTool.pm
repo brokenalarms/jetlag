@@ -29,7 +29,7 @@ use vars qw($VERSION $RELEASE @ISA @EXPORT_OK %EXPORT_TAGS $AUTOLOAD @fileTypes
             %jpegMarker %specialTags %fileTypeLookup $testLen $exeDir
             %static_vars $advFmtSelf $configFile @configFiles $noConfig);
 
-$VERSION = '13.50';
+$VERSION = '13.65';
 $RELEASE = '';
 @ISA = qw(Exporter);
 %EXPORT_TAGS = (
@@ -121,6 +121,7 @@ sub CopyFileAttrs($$$);
 sub TimeNow(;$$);
 sub InverseDateTime($$;$$);
 sub NewGUID();
+sub NewUUID();
 sub MakeTiffHeader($$$$;$$);
 
 # other subroutine definitions
@@ -152,12 +153,13 @@ sub ReadValue($$$;$$$);
     APE::NewHeader APE::OldHeader Audible MPC MPEG::Audio MPEG::Video MPEG::Xing
     M2TS QuickTime QuickTime::ImageFile QuickTime::Stream QuickTime::Tags360Fly
     Matroska Matroska::StdTag MOI MXF DV Flash Flash::FLV Real::Media
-    Real::Audio Real::Metafile Red RIFF AIFF ASF TNEF WTV DICOM FITS XISF MIE
-    JSON HTML XMP::SVG Palm Palm::MOBI Palm::EXTH Torrent EXE EXE::PEVersion
-    EXE::PEString EXE::DebugRSDS EXE::DebugNB10 EXE::Misc EXE::MachO EXE::PEF
-    EXE::ELF EXE::AR EXE::CHM LNK LNK::INI PCAP Font VCard Text VCard::VCalendar
-    VCard::VNote RSRC Rawzor ZIP ZIP::GZIP ZIP::RAR ZIP::RAR5 RTF OOXML iWork
-    ISO FLIR::AFF FLIR::FPF MacOS MacOS::MDItem FlashPix::DocTable
+    Real::Audio Real::Metafile Red RIFF AIFF ASF TNEF WTV DICOM Garmin::FIT
+    FITS XISF MIE JSON HTML XMP::SVG Palm Palm::MOBI Palm::EXTH Torrent EXE
+    EXE::PEVersion EXE::PEString EXE::DebugRSDS EXE::DebugNB10 EXE::Misc
+    EXE::MachO EXE::PEF EXE::ELF EXE::AR EXE::CHM LNK LNK::INI PCAP Font VCard
+    Text VCard::VCalendar VCard::VNote RSRC Rawzor ZIP ZIP::GZIP ZIP::RAR
+    ZIP::RAR5 RTF OOXML iWork ISO FLIR::AFF FLIR::FPF MacOS MacOS::MDItem
+    FlashPix::DocTable
 );
 
 # alphabetical list of current Lang modules
@@ -196,7 +198,7 @@ $defaultLang = 'en';    # default language
 @fileTypes = qw(JPEG EXV CRW DR4 TIFF GIF MRW RAF X3F JP2 PNG MIE MIFF PS PDF
                 PSD XMP BMP WPG BPG PPM WV RIFF AIFF ASF MOV MPEG Real SWF PSP
                 FLV OGG FLAC APE MPC MKV MXF DV PMP IND PGF ICC ITC FLIR FLIF
-                FPF LFP HTML VRD RTF FITS XISF XCF DSF DSS QTIF FPX PICT ZIP
+                FPF LFP HTML VRD RTF FIT FITS XISF XCF DSF DSS QTIF FPX PICT ZIP
                 GZIP PLIST RAR 7Z BZ2 CZI TAR EXE EXR HDR CHM LNK WMF AVC DEX
                 DPX RAW Font JUMBF RSRC M2TS MacOS PHP PCX DCX DWF DWG DXF WTV
                 Torrent VCard LRI R3D AA PDB PFM2 MRC LIF JXL MOI ISO ALIAS PCAP
@@ -329,7 +331,7 @@ my %createTypes = map { $_ => 1 } qw(XMP ICC MIE VRD DR4 EXIF EXV);
     F4P  => ['MOV',  'Adobe Flash Player 9+ Protected'],
     F4V  => ['MOV',  'Adobe Flash Player 9+ Video'],
     FFF  => [['TIFF','FLIR'], 'Hasselblad Flexible File Format'],
-    FIT  =>  'FITS',
+    FIT  => ['FIT',  'Garmin Flexible and Interoperable data Transfer'], # (note that FITS files may also have .FIT extension)
     FITS => ['FITS', 'Flexible Image Transport System'],
     FLAC => ['FLAC', 'Free Lossless Audio Codec'],
     FLA  => ['FPX',  'Macromedia/Adobe Flash project'],
@@ -408,6 +410,7 @@ my %createTypes = map { $_ => 1 } qw(XMP ICC MIE VRD DR4 EXIF EXV);
     MEF  => ['TIFF', 'Mamiya (RAW) Electronic Format'],
     MIE  => ['MIE',  'Meta Information Encapsulation format'],
     MIF  =>  'MIFF',
+    MIF3 => ['MOV',  'Multi-Image Format v3'], # (not an actual extension)
     MIFF => ['MIFF', 'Magick Image File Format'],
     MKA  => ['MKV',  'Matroska Audio'],
     MKS  => ['MKV',  'Matroska Subtitle'],
@@ -427,6 +430,7 @@ my %createTypes = map { $_ => 1 } qw(XMP ICC MIE VRD DR4 EXIF EXV);
     MQV  => ['MOV',  'Sony Mobile Quicktime Video'],
     MRC  => ['MRC',  'Medical Research Council image'],
     MRW  => ['MRW',  'Minolta RAW format'],
+    MSF3 => ['MOV',  'Multi-Sequence Format v3'], # (not an actual extension)
     MTS  =>  'M2TS',
     MXF  => ['MXF',  'Material Exchange Format'],
   # NDPI => ['TIFF', 'Hamamatsu NanoZoomer Digital Pathology Image'],
@@ -672,6 +676,7 @@ my %fileDescription = (
     EXR  => 'image/x-exr',
     EXV  => 'image/x-exv',
     FFF  => 'image/x-hasselblad-fff',
+    FIT  => 'application/fit',
     FITS => 'image/fits',
     FLA  => 'application/vnd.adobe.fla',
     FLAC => 'audio/flac',
@@ -873,6 +878,7 @@ my %moduleName = (
     EXV  => '',
     ICC  => 'ICC_Profile',
     IND  => 'InDesign',
+    FIT  => 'Garmin',
     FLV  => 'Flash',
     FPF  => 'FLIR',
     FPX  => 'FlashPix',
@@ -955,6 +961,7 @@ $testLen = 1024;    # number of bytes to read when testing for magic number
     EXIF => '(II\x2a\0|MM\0\x2a)',
     EXR  => '\x76\x2f\x31\x01',
     EXV  => '\xff\x01Exiv2',
+    FIT  => '.{8}\.FIT',
     FITS => 'SIMPLE  = {20}T',
     FLAC => '(fLaC|ID3)',
     FLIF => 'FLIF[0-\x6f][0-2]',
@@ -1181,6 +1188,7 @@ my @availableOptions = (
     [ 'PrintConv',        1,      'flag to enable print conversion' ],
     [ 'QuickTimeHandler', 1,      'flag to add mdir Handler to newly created Meta box' ],
     [ 'QuickTimePad',     undef,  'flag to preserve padding of QuickTime CR3 tags' ],
+    [ 'QuickTimeUndLang', undef,  'use 0x55c4 instead of 0x0000 for undefined language code' ],
     [ 'QuickTimeUTC',     undef,  'assume that QuickTime date/time tags are stored as UTC' ],
     [ 'RequestAll',       undef,  'extract all tags that must be specifically requested' ],
     [ 'RequestTags',      undef,  'extra tags to request (on top of those in the tag list)' ],
@@ -1202,7 +1210,7 @@ my @availableOptions = (
     [ 'UserParam',        { },    'user parameters for additional user-defined tag values' ],
     [ 'Validate',         undef,  'perform additional validation' ],
     [ 'Verbose',          0,      'print verbose messages (0-5, higher # = more verbose)' ],
-    [ 'WindowsLongPath',  1,      'enable support for long pathnames (enables WindowsWideFile)' ],
+    [ 'WindowsLongPath',  0,      'enable support for long pathnames (enables WindowsWideFile)' ],
     [ 'WindowsWideFile',  undef,  'force the use of Windows wide-character file routines' ], # (see forum15208)
     [ 'WriteMode',        'wcg',  'enable all write modes by default' ],
     [ 'XAttrTags',        undef,  'extract MacOS extended attribute tags' ],
@@ -1246,6 +1254,10 @@ sub DummyWriteProc { return 1; }
 # queued plug-in tags to add to lookup
 @Image::ExifTool::pluginTags = ( );
 %Image::ExifTool::pluginTags = ( );
+
+# memory purge variables
+my $purgeFlag = 0;
+my @purgeTags;
 
 my %systemTagsNotes = (
     Notes => q{
@@ -1457,12 +1469,15 @@ my %systemTagsNotes = (
     FileCreateDate => {
         Description => 'File Creation Date/Time',
         Notes => q{
-            the filesystem creation date/time.  Windows/Mac only.  In Windows, the file
-            creation date/time is preserved by default when writing if Win32API::File
-            and Win32::API are available.  On Mac, this tag is extracted only if it or
-            the MacOS group is specifically requested or the API L<RequestAll|../ExifTool.html#RequestAll> option is
-            set to 2 or higher.  Requires "setfile" for writing on Mac, which may be
-            installed by typing C<xcode-select --install> in the Terminal
+            the filesystem creation date/time.  Windows/Mac/Linux only.  In Windows, the
+            file creation date/time is preserved by default when writing if
+            Win32API::File and Win32::API are available.  On Mac, this tag is extracted
+            only if it or the MacOS group is specifically requested or the API
+            L<RequestAll|../ExifTool.html#RequestAll> option is set to 2 or higher.  On
+            Linux, this tag is read-only and extracted only if the filesystem supports
+            btime and "File::StatX" is available.  Requires "setfile" for writing on
+            Mac, which may be installed by typing C<xcode-select --install> in the
+            Terminal
         },
         Groups => { 1 => 'System', 2 => 'Time' },
         Writable => 1,
@@ -1862,8 +1877,6 @@ my %systemTagsNotes = (
         },
         PrintConv => 'sprintf("%.3g s", $val)',
     },
-    RAFVersion => { Notes => 'RAF file version number' },
-    RAFCompression => { PrintConv => { 0 => 'Uncompressed', 2 => 'Compressed' } }, # 1 maybe lossy?
     JPEGDigest => {
         Notes => q{
             an MD5 digest of the JPEG quantization tables is combined with the component
@@ -1910,6 +1923,15 @@ my %systemTagsNotes = (
         },
         PrintConv => '$val =~ s/(.{8})(.{4})(.{4})(.{4})/$1-$2-$3-$4-/; $val',
     },
+    NewUUID => {
+        Groups => { 0 => 'ExifTool', 1 => 'ExifTool', 2 => 'Other' },
+        Notes => q{
+            generates a version 4 "random", variant 1 UUID as per RFC 9562, Section 5.4.
+            Not generated unless specifically requested or the API L<RequestAll|../ExifTool.html#RequestAll>
+            option is set
+        },
+        PrintConv => '$val =~ s/(.{8})(.{4})(.{4})(.{4})/$1-$2-$3-$4-/; $val',
+    },
     ID3Size     => { Notes => 'size of the ID3 data block' },
     Geotag => {
         Writable => 1,
@@ -1920,10 +1942,10 @@ my %systemTagsNotes = (
             this write-only tag is used to define the GPS track log data or track log
             file name.  Currently supported track log formats are GPX, NMEA RMC/GGA/GLL,
             KML, IGC, Garmin XML and TCX, Magellan PMGNTRK, Honeywell PTNTHPR, Winplus
-            Beacon text, Bramor gEO, Google Takeout JSON, and CSV log files.  May be set
-            to the special value of "DATETIMEONLY" (all caps) to set GPS date/time tags
-            if no input track points are available.  See L<geotag.html|../geotag.html>
-            for details
+            Beacon text, Bramor gEO, 70Mai text, Google Takeout JSON, and CSV log files.
+            May be set to the special value of "DATETIMEONLY" (all caps) to set GPS
+            date/time tags if no input track points are available.  See
+            L<geotag.html|../geotag.html> for details
         },
         DelCheck => q{
             require Image::ExifTool::Geotag;
@@ -2355,7 +2377,7 @@ sub new
 #------------------------------------------------------------------------------
 # ImageInfo - return specified information from image file
 # Inputs: 0) [optional] ExifTool object reference
-#         1) filename, file reference, or scalar data reference
+#         1) filename, file reference, RAF reference, or scalar data reference
 #         2-N) list of tag names to find (or tag list reference or options reference)
 # Returns: reference to hash of tag/value pairs (with "Error" entry on error)
 # Notes:
@@ -2674,11 +2696,13 @@ sub ClearOptions($)
 {
     local $_;
     my $self = shift;
-
-    $$self{OPTIONS} = { };  # clear all options
+    my $opts = $$self{OPTIONS} = { };  # clear all options
 
     # load default options
-    $$self{OPTIONS}{$$_[0]} = $$_[1] foreach @availableOptions;
+    $$opts{$$_[0]} = $$_[1] foreach @availableOptions;
+
+    # enable WindowsLongPath if Win32::API is available
+    $$opts{WindowsLongPath} = 1 if $^O eq 'MSWin32' and eval { require Win32::API };
 
     # keep necessary member variables in sync with options
     delete $$self{CUR_LANG};
@@ -2758,6 +2782,7 @@ sub ExtractInfo($;@)
         $self->FoundTag('ExifToolVersion', "$VERSION$RELEASE");
         $self->FoundTag('Now', $self->TimeNow()) if $$req{now} or $reqAll;
         $self->FoundTag('NewGUID', NewGUID()) if $$req{newguid} or $reqAll;
+        $self->FoundTag('NewUUID', NewUUID()) if $$req{newuuid} or $reqAll;
         # generate sequence number if necessary
         $self->FoundTag('FileSequence', $$self{FILE_SEQUENCE}) if $$req{filesequence} or $reqAll;
 
@@ -2886,6 +2911,16 @@ sub ExtractInfo($;@)
         $self->FoundTag('FileAccessDate', $stat[8]) if defined $stat[8];
         my $cTag = $^O eq 'MSWin32' ? 'FileCreateDate' : 'FileInodeChangeDate';
         $self->FoundTag($cTag, $stat[10]) if defined $stat[10];
+        if ($^O eq 'linux' and @stat and eval { require File::StatX }) {
+            my $stat;
+            local $SIG{'__WARN__'} = \&SetWarning;
+            if ($raf) {
+                eval { $stat=File::StatX::fstatx($$raf{FILE_PT}, 0, File::StatX::STATX_BTIME()) };
+            } else {
+                eval { $stat=File::StatX::statx($filename, 0, File::StatX::STATX_BTIME()) };
+            }
+            $self->FoundTag('FileCreateDate', $stat->btime) if $stat and $stat->btime;
+        }
         $self->FoundTag('FilePermissions', $stat[2]) if defined $stat[2];
         # extract more system info if SystemTags option is set
         if (@stat) {
@@ -3365,7 +3400,7 @@ sub GetTagList($;$$$)
                       $$fileOrder{$a} <=> $$fileOrder{$b} } @$foundTags;
     } elsif ($sort eq 'Descr') {
         my $desc = $self->GetDescriptions($foundTags);
-        return sort { $$desc{$a} cmp $$desc{$b} } @$foundTags;
+        return sort { $$desc{$a} cmp $$desc{$b} or $a cmp $b } @$foundTags;
     } else {
         return sort { $$fileOrder{$a} <=> $$fileOrder{$b} } @$foundTags;
     }
@@ -3398,7 +3433,7 @@ sub GetRequestedTags($)
 #------------------------------------------------------------------------------
 # Get tag value
 # Inputs: 0) ExifTool object reference
-#         1) tag key or tag name with optional group names (case sensitive)
+#         1) tag key or tag name with optional group names (case insensitive)
 #            (or flattened tagInfo for getting field values, not part of public API)
 #         2) [optional] Value type: PrintConv, ValueConv, Both, Raw, Bin or Rational, the
 #            default is PrintConv or ValueConv, depending on the PrintConv option setting
@@ -3408,7 +3443,7 @@ sub GetRequestedTags($)
 sub GetValue($$;$)
 {
     local $_;
-    my ($self, $tag, $type) = @_; # plus: ($fieldValue)
+    my ($self, $tag, $type) = @_; # plus: ($rawFieldValue)
     my (@convTypes, $tagInfo, $valueConv, $both);
     my $rawValue = $$self{VALUE};
 
@@ -3416,6 +3451,10 @@ sub GetValue($$;$)
     if ($tag =~ /^(.*):(.+)/) {
         my ($gp, $tg) = ($1, $2);
         my ($i, $key, @keys);
+        unless (defined $$rawValue{$tg}) {
+            my ($match) = grep /^$tg$/i, keys %$rawValue;
+            $tg = $match if $match;
+        }
         # build list of tag keys in the order of priority (no index
         # is top priority, otherwise higher index is higher priority)
         for ($key=$tg, $i=$$self{DUPL_TAG}{$tg} || 0; ; --$i) {
@@ -3426,6 +3465,12 @@ sub GetValue($$;$)
         if (@keys) {
             $key = $self->GroupMatches($gp, \@keys);
             $tag = $key if $key;
+        }
+    } elsif (not defined $$rawValue{$tag} and $tag !~ / /) {
+        # fix case of tag name
+        unless (defined $$rawValue{$tag}) {
+            my ($match) = grep /^$tag$/i, keys %$rawValue;
+            $tag = $match if $match;
         }
     }
     # figure out what conversions to do
@@ -3583,7 +3628,7 @@ sub GetValue($$;$)
                                 $self->Warn("$convType $tag: " . CleanWarning()) if $evalWarning;
                             }
                             if (not defined $value) {
-                                if ($$tagInfo{PrintHex} and $val and IsInt($val) and
+                                if ($$tagInfo{PrintHex} and defined $val and IsInt($val) and
                                     $convType eq 'PrintConv')
                                 {
                                     $value = sprintf('Unknown (0x%x)',$val);
@@ -4337,6 +4382,21 @@ sub Init($)
     }
     # make sure our TextOut is a file reference
     $$self{OPTIONS}{TextOut} = \*STDOUT unless ref $$self{OPTIONS}{TextOut};
+}
+
+#------------------------------------------------------------------------------
+# Purge temporary tags from memory and set purge flag for next time
+# Inputs: 0) false=disable purging, true=enable purging, and
+#            purge now if number of digits in tags to purge >= flag
+sub Purge(;$)
+{
+    $purgeFlag = shift || 0;
+    if (@purgeTags and length(scalar @purgeTags) >= $purgeFlag) {
+        foreach (@purgeTags) {
+            delete $$_{Table}{$$_{TagID}} unless defined $$_{IsProtobuf};
+        }
+        undef @purgeTags;
+    }
 }
 
 #------------------------------------------------------------------------------
@@ -5363,7 +5423,7 @@ sub SetFoundTags($)
                 # put entry in return list even without value (value is undef)
                 $matches[0] = $byValue ? "$tag #(0)" : "$tag (0)";
                 # bogus file order entry to avoid warning if sorting in file order
-                $$self{FILE_ORDER}{$matches[0]} = 9999;
+                $$self{FILE_ORDER}{$matches[0]} = 999999999;
             }
             # copy over necessary information for tags from alternate files
             if ($g8) {
@@ -5593,7 +5653,7 @@ sub Error($$;$)
 {
     my ($self, $str, $ignorable) = @_;
     if ($$self{DemoteErrors}) {
-        $self->Warn($str) and ++$$self{DemoteErrors};
+        $self->Warn("[error] $str") and ++$$self{DemoteErrors};
         return 1;
     } elsif ($ignorable) {
         $$self{OPTIONS}{IgnoreMinorErrors} and $self->Warn($str), return 0;
@@ -6099,7 +6159,7 @@ sub GetByteOrder() { return $currentByteOrder; }
 #------------------------------------------------------------------------------
 # Set byte ordering
 # Inputs: 0) 'MM'=motorola, 'II'=intel (will translate 'BigEndian', 'LittleEndian')
-# Returns: 1 on success
+# Returns: previous byte-order setting on success, or false ("0") on failure
 sub SetByteOrder($)
 {
     my $order = shift;
@@ -6127,6 +6187,7 @@ sub SetByteOrder($)
         warn sprintf("Unknown native byte order! (pattern %x)\n",$val);
         return 0;
     }
+    my $oldOrder = $currentByteOrder;
     $currentByteOrder = $order;  # save current byte order
 
     # swap bytes if our native CPU byte ordering is not the same as the EXIF
@@ -6138,7 +6199,7 @@ sub SetByteOrder($)
     my $pack1d = pack('d', 1);
     $swapWords = ($pack1d eq "\0\0\x0f\xf3\0\0\0\0" or
                   $pack1d eq "\0\0\xf0\x3f\0\0\0\0");
-    return 1;
+    return $oldOrder;
 }
 
 #------------------------------------------------------------------------------
@@ -6224,8 +6285,8 @@ sub FormatSize($) { return $formatSize{$_[0]}; }
 #         3) number of values (or undef to use all data),
 #         4) valid data length relative to offset (or undef to use all data),
 #         5) optional pointer to returned rational
-# Returns: converted value, or undefined if data isn't there
-#          or list of values in list context
+# Returns: converted value, or undefined if data isn't there, or empty string
+#          if there were zero values, or list of values in list context
 sub ReadValue($$$;$$$)
 {
     my ($dataPt, $offset, $format, $count, $size, $ratPt) = @_;
@@ -7223,7 +7284,7 @@ sub ProcessJPEG($$;$)
     my $req = $$self{REQ_TAG_LOOKUP};
     my $htmlDump = $$self{HTML_DUMP};
     my %dumpParms = ( Out => $out, Prefix => $$self{INDENT} );
-    my ($ch, $s, $length, $hash, $hashsize, $indent);
+    my ($ch, $s, $length, $hash, $hashsize, $indent, %xmth);
     my ($success, $wantTrailer, $trailInfo, $foundSOS, $gotSize, %jumbfChunk);
     my (@iccChunk, $iccChunkCount, $iccChunksTotal, @flirChunk, $flirCount, $flirTotal);
     my ($preview, $scalado, @dqt, $subSampling, $dumpEnd, %extendedXMP);
@@ -7231,7 +7292,9 @@ sub ProcessJPEG($$;$)
     ($indent = $$self{INDENT}) =~ s/  $//;
     unless ($raf) {
         $raf = File::RandomAccess->new($$dirInfo{DataPt});
-        $self->VerboseDir('JPEG', undef, length(${$$dirInfo{DataPt}}));
+        my $start = $$dirInfo{DirStart} || 0;
+        $raf->Seek($start, 0) if $start;
+        $self->VerboseDir('JPEG', undef, length(${$$dirInfo{DataPt}}) - $start);
     }
     # get pointer to hash object if it exists and we are the top-level JPEG or JP2
     if ($$self{FILE_TYPE} =~ /^(JPEG|JP2)$/ and not $$self{DOC_NUM}) {
@@ -7241,9 +7304,14 @@ sub ProcessJPEG($$;$)
     # check to be sure this is a valid JPG (or J2C, or EXV) file
     if ($raf->Read($s, 2) == 2 and $s =~ /^\xff[\xd8\x4f\x01]/) {
         undef $optionalTagTable;
-    } else {
-        return 0 unless $optionalTagTable and $s =~ /^\xff[\xe0-\xef]/;
-        $raf->Seek(-2, 1) or $self->Error('Seek error'), return 1;
+    } elsif ($optionalTagTable) {
+        if ($s =~ /^\xff[\xe0-\xef]/) {
+            $raf->Seek(-2, 1) or $self->Error('Seek error'), return 1;
+        } elsif ($$dirInfo{XiaomiMess} and $s eq "\0\0" and $raf->Read($s,2) == 2 and $s eq "\0\x0a") {
+            undef $optionalTagTable;    # (standard JPEG APP segments)
+        } else {
+            return 0;
+        }
     }
     if ($s eq "\xff\x01") {
         return 0 unless $raf->Read($s, 5) == 5 and $s eq 'Exiv2';
@@ -7296,7 +7364,7 @@ sub ProcessJPEG($$;$)
             # read up to next marker (JPEG markers begin with 0xff)
             my $buff;
             unless ($raf->ReadLine($buff)) {
-                last Marker unless $optionalTagTable;
+                last Marker unless defined $marker and ($optionalTagTable or $$dirInfo{XiaomiMess});
                 $nextMarker = -1;
                 $success = 1;
                 last;
@@ -7304,10 +7372,23 @@ sub ProcessJPEG($$;$)
             $skipped = length($buff) - 1;
             # JPEG markers can be padded with unlimited 0xff's
             for (;;) {
-                $raf->Read($ch, 1) or last Marker;
-                $nextMarker = ord($ch);
-                last unless $nextMarker == 0xff;
-                ++$skipped;
+                if (not $raf->Read($ch, 1)) {
+                    last Marker unless $$dirInfo{XiaomiMess};
+                    $nextMarker = -1;
+                    $markerLenBytes{$nextMarker} = 0;
+                    $success = 1;
+                    last;
+                } else {
+                    $nextMarker = ord($ch);
+                    last unless $nextMarker == 0xff;
+                    ++$skipped;
+                }
+            }
+            # ignore any extra junk between segments in the Xiaomi mess
+            if ($skipped and $$dirInfo{XiaomiMess} and ($nextMarker == 0 or
+                $nextMarker == -1 or $marker == 0))
+            {
+                $skipped = 0;
             }
             # read segment data if it exists
             if (not defined $markerLenBytes{$nextMarker}) {
@@ -7416,6 +7497,9 @@ sub ProcessJPEG($$;$)
             }
             if ($foundSOS or $$self{FILE_TYPE} eq 'EXV') {
                 $success = 1;
+            } elsif ($$dirInfo{XiaomiMess}) {
+                $success = 1;
+                next;   # continue parsing APP segments after EOI (crazy I know!)
             } else {
                 $self->Warn('Missing JPEG SOS');
             }
@@ -7942,6 +8026,32 @@ sub ProcessJPEG($$;$)
                 # Digilife DDC-690/Rollei="BGTH"
                 $dumpType = 'Preview Image';
                 $preview = substr($$segDataPt, length($1));
+            } elsif ($$segDataPt =~ /^XMTH/) {
+                # APP2 XMTH segment in XiaomiMess of HEIC file
+                $dumpType = 'Xiaomi Preview';
+                if (%xmth) {
+                    $combinedSegData .= substr($$segDataPt, 4);
+                    ++$xmth{Count};
+                } elsif ($$segDataPt =~ /^XMTH.{5}\xff\xd8\xff\xe1/s) {
+                    $combinedSegData = substr($$segDataPt, 9);
+                    # Size includes JUNK (preview image trailer?)
+                    @xmth{'Size','Num'} = unpack('x4NC', $$segDataPt);
+                    $xmth{Count} = 1;
+                } else {
+                    $dumpType = 'Xiaomi Junk';
+                }
+                if (%xmth) {
+                    $tip = "Segment $xmth{Count} of $xmth{Num}\nTotal Size: $xmth{Size}";
+                    if ($xmth{Count} == $xmth{Num}) {
+                        if ($xmth{Size} != length($combinedSegData)) {
+                            $self->Warn('Size error reding Xiaomi Preview');
+                        } else {
+                            $self->FoundTag('PreviewImage', $combinedSegData);
+                        }
+                        undef $combinedSegData;
+                        undef %xmth;
+                    }
+                }
             } elsif ($$segDataPt =~ /^urn:/) {  # (found in Apple HDR images)
                 $dumpType = 'URN';
                 $useJpegMain = 1;
@@ -8223,7 +8333,7 @@ sub ProcessJPEG($$;$)
         } elsif ($marker == 0xea) {         # APP10 (PhotoStudio Unicode comments, HDR gain curve)
             if ($$segDataPt =~ /^UNICODE\0/) {
                 $dumpType = 'PhotoStudio';
-                my $comment = $self->Decode(substr($$segDataPt,8), 'UCS2', 'MM');
+                my $comment = $self->Decode(substr($$segDataPt,8), 'UTF16', 'MM');
                 $self->FoundTag('Comment', $comment);
             } elsif ($$segDataPt =~ /^AROT\0\0.{4}/s) {
                 $dumpType = 'AROT', # (HDR gain curve? PH guess)
@@ -8279,8 +8389,10 @@ sub ProcessJPEG($$;$)
                     $self->Warn('Invalid JUMBF segment');
                 } elsif (defined $jumbfChunk{$type}[$seq] and length $jumbfChunk{$type}[$seq]) {
                     $self->Warn('Duplicate JUMBF sequence number');
+                } elsif ($seq > 10000) {
+                    $self->Warn('Invalid JUMBF sequence number');
                 } else {
-                    $seq or $self->Warn('Incorrect JUMBF sequence numbering (should start from 0, not 1)');
+                    $seq or $self->Warn('Incorrect JUMBF sequence numbering (should start from 1, not 0)');
                     # add to list of JUMBF chunks
                     $jumbfChunk{$type}[$seq] = substr($$segDataPt, 8 + $hdrLen);
                     # check to see if we have a complete JUMBF box
@@ -8914,7 +9026,6 @@ sub GetTagTable($)
             }
             %$tableName or warn("Can't find table $tableName\n"), return undef;
         }
-        no strict 'refs';
         $table = \%$tableName;
         use strict 'refs';
         &{$$table{INIT_TABLE}}($table) if $$table{INIT_TABLE};
@@ -9212,6 +9323,9 @@ sub AddTagToTable($$;$$)
     # if someone thinks there isn't any tagInfo because a condition wasn't satisfied)
     unless (defined $$tagTablePtr{$tagID} or $specialTags{$tagID}) {
         $$tagTablePtr{$tagID} = $tagInfo;
+        if ($purgeFlag and $$tagInfo{Unknown} and not $$tagInfo{SubDirectory}) {
+            push @purgeTags, $tagInfo;
+        }
     }
     $$tagInfo{AddedUnknown} = 1 if $$tagInfo{Unknown};
     return $tagInfo;
@@ -9225,7 +9339,9 @@ sub AddTagToTable($$;$$)
 # Returns: tag key or undef if tag not found
 # Notes: if value is not defined, it is extracted from DataPt using TagInfo
 #        Format and Count if provided
-# - set MakeTagInfo to add tag info for unknown tags with name made from tag ID
+# - set MakeTagInfo to 1 to add tag info for new tags with name made from tag ID,
+#   or 2 to add only if Unknown option is set
+# 
 sub HandleTag($$$$;%)
 {
     my ($self, $tagTablePtr, $tag, $val, %parms) = @_;
@@ -9248,14 +9364,16 @@ sub HandleTag($$$$;%)
     }
     if ($tagInfo) {
         $subdir = $$tagInfo{SubDirectory};
-    } elsif ($parms{MakeTagInfo}) {
-        $self->VPrint(0, $$self{INDENT}, "[adding $tag]\n") if $verbose;
+    } elsif ($parms{MakeTagInfo} and ($parms{MakeTagInfo} eq '1' or $verbose or $$self{OPTIONS}{Unknown})) {
+        $self->VPrint(0, $$self{INDENT}, "[adding $tag]\n") if $verbose and $parms{MakeTagInfo} eq '1';
         my $name = $tag;
         $name =~ s/([A-Z]) ([A-Z][ A-Z])/${1}_$2/g; # underline between acronyms
         $name =~ s/([^A-Za-z])([a-z])/$1\u$2/g;     # capitalize words
+        $name =~ s/([a-z])_([A-Z])/$1$2/g;          # remove unnecessary underlines
         $name =~ tr/-_a-zA-Z0-9//dc;                # remove illegal characters
         $name = "Tag$name" if length($name) < 2 or $name =~ /^[-0-9]/;
         $tagInfo = { Name => ucfirst($name) };
+        $$tagInfo{Unknown} = 1 unless $parms{MakeTagInfo} eq '1';
         AddTagToTable($tagTablePtr, $tag, $tagInfo);
     } else {
         return undef unless $verbose;
@@ -9267,7 +9385,7 @@ sub HandleTag($$$$;%)
         my $start = $parms{Start} || 0;
         my $dLen = $dataPt ? length($$dataPt) : -1;
         my $size = $parms{Size};
-        $size = $dLen unless defined $size;
+        defined $size or $size = ($dLen > 0 ? $dLen : 0);
         # read from data in memory if possible
         if ($start >= 0 and $start + $size <= $dLen) {
             $format = $$tagInfo{Format} || $$tagTablePtr{FORMAT};
@@ -9277,7 +9395,7 @@ sub HandleTag($$$$;%)
             } elsif (not $$tagInfo{ByteOrder}) {
                 $val = ReadValue($dataPt, $start, $format, $$tagInfo{Count}, $size, \$rational);
             } else {
-                my $oldOrder = GetByteOrder(), SetByteOrder($$tagInfo{ByteOrder});
+                my $oldOrder = SetByteOrder($$tagInfo{ByteOrder});
                 $val = ReadValue($dataPt, $start, $format, $$tagInfo{Count}, $size, \$rational);
                 SetByteOrder($oldOrder);
             }
@@ -9342,6 +9460,7 @@ sub HandleTag($$$$;%)
                 DataPos  => $parms{DataPos},
                 DirStart => $subdirStart,
                 DirLen   => $subdirLen,
+                DirID    => $tag,
                 Parent   => $parms{Parent},
                 Base     => $parms{Base},
                 Multi    => $$subdir{Multi},
@@ -9864,7 +9983,7 @@ sub ProcessBinaryData($$$)
     my $nextIndex = 0;
     my $varSize = 0;
     foreach $index (@tags) {
-        my ($tagInfo, $val, $saveNextIndex, $len, $mask, $wasVar, $rational);
+        my ($tagInfo, $val, $saveNextIndex, $len, $mask, $wasVar, $rational, $offAdj);
         if ($$tagTablePtr{$index}) {
             $tagInfo = $self->GetTagInfo($tagTablePtr, $index);
             unless ($tagInfo) {
@@ -9919,7 +10038,7 @@ sub ProcessBinaryData($$$)
                 $format = $1;
                 $count = $2;
                 # evaluate count to allow count to be based on previous values
-                #### eval Format size (%val, $size, $self)
+                #### eval Format size (%val, $size, $varSize, $self)
                 $count = eval $count;
                 $@ and warn("Format $$tagInfo{Name}: $@"), next;
                 next if $count < 0;
@@ -9974,7 +10093,7 @@ sub ProcessBinaryData($$$)
                 $varSize += $count; # shift subsequent indices
                 unless (defined $val) {
                     $val = substr($$dataPt, $entry+$dirStart, $count);
-                    $val = $self->Decode($val, 'UCS2') if $format eq 'ustring' or $format eq 'ustr32';
+                    $val = $self->Decode($val, 'UTF16') if $format eq 'ustring' or $format eq 'ustr32';
                     $val =~ s/\0.*//s unless $format eq 'undef';  # truncate at null
                 }
                 $binVal = substr($$dataPt, $entry+$dirStart, $count) if $$self{OPTIONS}{SaveBin};
@@ -9998,10 +10117,10 @@ sub ProcessBinaryData($$$)
             } elsif ($varSize != $oldVarSize and $verbose > 2) {
                 my ($tmp, $sign) = ($varSize, '+');
                 $tmp < 0 and $tmp = -$tmp, $sign = '-';
-                $self->VPrint(2, sprintf("$$self{INDENT}\[offsets adjusted by ${sign}0x%.4x after 0x%.4x $$tagInfo{Name}]\n", $tmp, $index));
+                $offAdj = sprintf("$$self{INDENT}\[offsets adjusted by ${sign}0x%.4x after 0x%.4x $$tagInfo{Name}]\n", $tmp, $index);
             }
         }
-        if ($unknown > 1) {
+        if ($unknown > 1 and not $$tagInfo{LookAhead}) {
             # calculate next valid index for unknown tag
             my $ni = int $index;
             $ni += (($formatSize{$format} || 1) * $count) / $increment unless $wasVar;
@@ -10037,6 +10156,7 @@ sub ProcessBinaryData($$$)
                 Extra  => $mask ? sprintf(', mask 0x%.2x',$mask) : undef,
             );
         }
+        $offAdj and $self->VPrint(2, $offAdj);
         # parse nested BinaryData directories
         if ($$tagInfo{SubDirectory}) {
             my $subdir = $$tagInfo{SubDirectory};
@@ -10119,7 +10239,7 @@ sub ProcessBinaryData($$$)
 push @configFiles, $configFile if defined $configFile;
 until ($noConfig) {
     my $config = shift @configFiles;
-    my $file;
+    my ($file, $wasConfig);
     if (not defined $config) {
         $config = '.ExifTool_config';
         # get our home directory (HOMEDRIVE and HOMEPATH are used in Windows cmd shell)
@@ -10130,17 +10250,34 @@ until ($noConfig) {
     } else {
         length $config or last; # filename of "" disables configuration
         $file = $config;
+        $wasConfig = 1;
     }
-    # also check executable directory unless path is absolute
-    $exeDir = ($0 =~ /(.*)[\\\/]/) ? $1 : '.' unless defined $exeDir;
-    -r $file or $config =~ /^\// or $file = "$exeDir/$config";
-    unless (-r $file) {
-        warn("Config file not found\n") if defined $Image::ExifTool::configFile;
-        last;
+    if ($file eq '-') {
+        local *FH;
+        if (open(\*FH, '<-')) {
+            my $buff;
+            my $n = read(\*FH, $buff, 100000000);
+            close \*FH;
+            if ($n == 100000000) {
+                warn("Piped config file is too large\n");
+            } elsif ($n) {
+                eval $buff;
+            } else {
+                undef $@;
+            }
+        }
+    } else {
+        # also check executable directory unless path is absolute
+        $exeDir = ($0 =~ /(.*)[\\\/]/) ? $1 : '.' unless defined $exeDir;
+        -r $file or $config =~ /^\// or $file = "$exeDir/$config";
+        unless (-r $file) {
+            warn("Config file not found\n") if $wasConfig;
+            last;
+        }
+        unshift @INC, '.';      # look in current directory first
+        eval { require $file }; # load the config file
+        shift @INC;
     }
-    unshift @INC, '.';      # look in current directory first
-    eval { require $file }; # load the config file
-    shift @INC;
     # print warning (minus "Compilation failed" part)
     $@ and $_=$@, s/Compilation failed.*//s, warn $_;
     last unless @configFiles;
