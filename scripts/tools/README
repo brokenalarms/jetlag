@@ -25,4 +25,10 @@ gyroflow   Gyroflow (gyroflow.xyz), used for .gyroflow project generation.
            Application Support tools directory, or $PATH) instead of
            downloading, and otherwise installs Gyroflow.app into
            ~/Library/Application Support/Jetlag/tools/. Pass --check to report
-           presence without downloading.
+           presence without downloading. Its VERSION is both the version
+           installed and the minimum accepted. To raise it to the latest stable
+           release in the same major version:
+             scripts/tools/update-gyroflow.sh
+           Pass --check to report versions only.
+           .github/workflows/gyroflow-bump.yml runs it weekly, installs and
+           tests the new version, and opens a PR.

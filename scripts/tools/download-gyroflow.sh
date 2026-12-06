@@ -24,6 +24,9 @@
 # Usage: download-gyroflow.sh [--check] [--configured PATH]
 #   --check   report presence only; never download or write anything
 #
+# JETLAG_GYROFLOW_DMG_URL replaces the release DMG URL (e.g. a file:// URL to a
+# DMG the caller has already verified).
+#
 # Presence is reported on stdout as machine-readable data:
 #   @@present=true|false
 #   @@path=/resolved/path/to/gyroflow      (only when present)
@@ -32,7 +35,7 @@
 set -e
 
 VERSION="1.5.4"
-DMG_URL="https://github.com/gyroflow/gyroflow/releases/download/v${VERSION}/Gyroflow-mac-universal.dmg"
+DMG_URL="${JETLAG_GYROFLOW_DMG_URL:-https://github.com/gyroflow/gyroflow/releases/download/v${VERSION}/Gyroflow-mac-universal.dmg}"
 
 APPLICATIONS_DIR="${JETLAG_APPLICATIONS_DIR:-/Applications}"
 TOOLS_DIR="${JETLAG_TOOLS_DIR:-$HOME/Library/Application Support/Jetlag/tools}"
