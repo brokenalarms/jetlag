@@ -12,7 +12,10 @@
 # never inside Jetlag.app itself — writing into the signed bundle would break
 # its signature.
 #
-# Resolution order (an existing install is reported, never re-downloaded):
+# VERSION is both the version downloaded and the minimum accepted. Candidates
+# are tried in this order; the first at or above VERSION wins, older ones are
+# passed over (an existing install at or above VERSION is reported, never
+# re-downloaded):
 #   1. /Applications/Gyroflow.app
 #   2. the Application Support tools directory above
 #   3. gyroflow on $PATH
@@ -25,6 +28,7 @@
 #   @@present=true|false
 #   @@path=/resolved/path/to/gyroflow      (only when present)
 #   @@source=applications|jetlag-tools|path|configured  (only when present)
+#   @@version=X.Y.Z                         (only when present)
 set -e
 
 VERSION="1.5.4"
@@ -55,28 +59,40 @@ report_present() {
     echo "@@present=true"
     echo "@@path=$1"
     echo "@@source=$2"
+    echo "@@version=$3"
+}
+
+binary_version() {
+    # Echo X.Y.Z from the "Gyroflow v1.6.3" line of "$1 --version". Debug log
+    # lines naming other versions (e.g. Qt's) can precede it on stdout.
+    "$1" --version 2>/dev/null | grep -m 1 -oE '^Gyroflow v[0-9]+\.[0-9]+\.[0-9]+' | sed 's/^Gyroflow v//' || true
+}
+
+at_least_pinned() {
+    [ -n "$1" ] && [ "$(printf '%s\n%s\n' "$VERSION" "$1" | sort -V | head -n 1)" = "$VERSION" ]
+}
+
+TOO_OLD=()
+
+consider() {
+    # Report "$1" as source "$2" when it is new enough; otherwise remember it.
+    local binary="$1" source="$2" version
+    [ -n "$binary" ] || return 1
+    version="$(binary_version "$binary")"
+    if at_least_pinned "$version"; then
+        report_present "$binary" "$source" "$version"
+        return 0
+    fi
+    TOO_OLD+=("$binary (${version:-unknown version})")
+    return 1
 }
 
 resolve() {
-    local found
-    found="$(app_binary "$APPLICATIONS_DIR")"
-    if [ -n "$found" ]; then
-        report_present "$found" applications
-        return 0
-    fi
-    found="$(app_binary "$TOOLS_DIR")"
-    if [ -n "$found" ]; then
-        report_present "$found" jetlag-tools
-        return 0
-    fi
-    found="$(command -v gyroflow || true)"
-    if [ -n "$found" ]; then
-        report_present "$found" path
-        return 0
-    fi
+    consider "$(app_binary "$APPLICATIONS_DIR")" applications && return 0
+    consider "$(app_binary "$TOOLS_DIR")" jetlag-tools && return 0
+    consider "$(command -v gyroflow || true)" path && return 0
     if [ -n "$CONFIGURED" ] && [ -x "$CONFIGURED" ]; then
-        report_present "$CONFIGURED" configured
-        return 0
+        consider "$CONFIGURED" configured && return 0
     fi
     return 1
 }
@@ -84,6 +100,10 @@ resolve() {
 if resolve; then
     exit 0
 fi
+
+for old in "${TOO_OLD[@]}"; do
+    echo "Gyroflow at $old is older than the minimum v${VERSION}" >&2
+done
 
 if [ "$CHECK_ONLY" = true ]; then
     echo "@@present=false"
@@ -127,4 +147,4 @@ if [ -z "$INSTALLED" ]; then
 fi
 
 echo "Installed: $TOOLS_DIR/Gyroflow.app" >&2
-report_present "$INSTALLED" jetlag-tools
+report_present "$INSTALLED" jetlag-tools "$(binary_version "$INSTALLED")"
