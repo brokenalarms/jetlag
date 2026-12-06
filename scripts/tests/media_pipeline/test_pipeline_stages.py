@@ -23,9 +23,8 @@ import pytest
 from lib.media_pipeline import RunOptions, WorkingDir, process_file
 from lib.media_pipeline import stages
 from lib.media_pipeline.stages import Stage, StageOutcome, enabled_stages
-from lib.exiftool import exiftool
 from helpers import SCRIPT_DIR
-from helpers.media import create_insv_with_corrupted_trailer, create_x6_clip, exiftool_refuses_corrupted_insta360_trailer
+from helpers.media import create_insv_with_corrupted_trailer, create_x6_clip
 from helpers.pipeline import create_test_video, get_exif_field, has_tag_cmd, run_in_process, run_pipeline
 
 DEFAULT_TASKS = frozenset({"tag", "gyroflow"})
@@ -383,8 +382,6 @@ class TestInsta360ClipWhoseMetadataCannotBeWritten:
     CLIP = "VID_20261006_002802_00_001.insv"
 
     def _run(self, workspace, profile):
-        if not exiftool_refuses_corrupted_insta360_trailer():
-            pytest.skip("this exiftool predates the Insta360 trailer check (CI's 12.76)")
         create_insv_with_corrupted_trailer(workspace["source"] / self.CLIP,
                                            CreateDate="2026:10:06 07:28:02",
                                            MediaCreateDate="2026:10:06 07:28:02")
@@ -426,18 +423,6 @@ class TestInsta360ClipWhoseMetadataCannotBeWritten:
             f"Actual: birth time {birth}, Expected: 1791271682 (2026-10-06 07:28:02 UTC)"
 
 
-@pytest.fixture
-def vendored_exiftool():
-    """The shared exiftool client, restarted on the vendored binary the app runs
-    rather than whichever exiftool is on PATH, and put back afterwards."""
-    previous = exiftool.binary
-    exiftool.close()
-    exiftool.binary = str(SCRIPT_DIR / "tools" / "exiftool")
-    yield
-    exiftool.close()
-    exiftool.binary = previous
-
-
 class TestInsta360X6ClipIsWritten:
     """With the vendored exiftool (13.64+), an Insta360 X6 clip (firmware 1.1.7)
     takes its corrected metadata like any other clip instead of being skipped:
@@ -447,7 +432,7 @@ class TestInsta360X6ClipIsWritten:
 
     CLIP = "VID_20261006_002802_00_001.insv"
 
-    def test_the_clip_gets_its_corrected_metadata(self, temp_workspace, test_profile, vendored_exiftool):
+    def test_the_clip_gets_its_corrected_metadata(self, temp_workspace, test_profile):
         """Actual: the clip's timestamp_result and the CreationDate it was filed with
         Expected: fixed, not metadata_skipped, with the Perth time written"""
         create_x6_clip(temp_workspace["source"] / self.CLIP,

@@ -15,11 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from helpers import SCRIPT_DIR
-from helpers.media import (
-    create_insv_with_corrupted_trailer, create_test_video, create_x6_clip,
-    exiftool_refuses_corrupted_insta360_trailer,
-)
+from helpers.media import create_insv_with_corrupted_trailer, create_test_video, create_x6_clip
 from lib.exiftool import ExifTool, Insta360TrailerCorrupted, MetadataWriteRefused, exiftool
 from lib.footage import footage_sha256
 from lib.timestamps.sources import read_exif_data
@@ -159,8 +155,6 @@ class TestAMinorRefusalIsRetriedWithM:
     def test_real_exiftool_refuses_a_corrupted_trailer_as_such(self, tmp_path):
         """The real binary on a clip whose trailer overlaps its last atom, with an
         empty record table as the X6 writes it."""
-        if not exiftool_refuses_corrupted_insta360_trailer():
-            pytest.skip("this exiftool predates the Insta360 trailer check (CI's 12.76)")
         clip = tmp_path / "clip.insv"
         create_insv_with_corrupted_trailer(clip)
 
@@ -168,11 +162,8 @@ class TestAMinorRefusalIsRetriedWithM:
             exiftool.write_tags(str(clip), ["-Keys:CreationDate=2026:10:06 15:28:02+08:00"])
 
 
-VENDORED_EXIFTOOL = SCRIPT_DIR / "tools" / "exiftool"
-
-
-def _vendored_read(clip: Path, *tags: str) -> str:
-    return subprocess.run([str(VENDORED_EXIFTOOL), "-ee", "-s3", *tags, str(clip)],
+def _read(clip: Path, *tags: str) -> str:
+    return subprocess.run(["exiftool", "-ee", "-s3", *tags, str(clip)],
                           capture_output=True, text=True, check=True).stdout.strip()
 
 
@@ -189,7 +180,7 @@ class TestTheVendoredExiftoolWritesAnX6Clip:
         Expected: only minor ones, which is what sends write_tags to -m"""
         clip = create_x6_clip(tmp_path / "clip.insv")
 
-        result = subprocess.run([str(VENDORED_EXIFTOOL), "-overwrite_original",
+        result = subprocess.run(["exiftool", "-overwrite_original",
                                  "-Keys:CreationDate=2026:10:06 15:28:02+08:00", str(clip)],
                                 capture_output=True, text=True)
 
@@ -203,12 +194,12 @@ class TestTheVendoredExiftoolWritesAnX6Clip:
         clip = create_x6_clip(tmp_path / "clip.insv")
         footage_before = footage_sha256(clip)
 
-        with ExifTool(binary=str(VENDORED_EXIFTOOL)) as client:
+        with ExifTool() as client:
             written = client.write_tags(str(clip), ["-Keys:CreationDate=2026:10:06 15:28:02+08:00"])
 
         assert written is True, "Actual: nothing written, Expected: the clip written"
-        assert _vendored_read(clip, "-Keys:CreationDate") == "2026:10:06 15:28:02+08:00"
+        assert _read(clip, "-Keys:CreationDate") == "2026:10:06 15:28:02+08:00"
         assert footage_sha256(clip) == footage_before, \
             f"Actual: footage {footage_sha256(clip)}, Expected: unchanged {footage_before}"
-        assert _vendored_read(clip, "-Insta360:Model") == "Insta360 X6", \
+        assert _read(clip, "-Insta360:Model") == "Insta360 X6", \
             "Actual: the trailer lost its model, Expected: Insta360 X6"

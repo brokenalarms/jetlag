@@ -176,6 +176,8 @@ def pytest_configure(config):
     pythonpath = os.environ.get("PYTHONPATH")
     os.environ["PYTHONPATH"] = str(SCRIPT_DIR) + (os.pathsep + pythonpath if pythonpath else "")
 
+    os.environ["PATH"] = str(SCRIPT_DIR / "tools") + os.pathsep + os.environ["PATH"]
+
     for tool, commands in REQUIRED_TOOLS.items():
         if not shutil.which(tool):
             if platform in commands:
