@@ -1,8 +1,12 @@
 import { defineConfig } from 'vite'
+import { prerender } from './prerender.js'
+
+// content.js imports design/product.json, shared with the macOS app.
+const fsAllow = ['..']
 
 export default defineConfig({
-  // content.js imports design/product.json, shared with the macOS app.
-  server: { fs: { allow: ['..'] } },
+  plugins: [prerender({ fsAllow })],
+  server: { fs: { allow: fsAllow } },
   build: {
     outDir: 'dist',
     assetsDir: 'assets',

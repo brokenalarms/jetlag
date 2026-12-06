@@ -16,7 +16,7 @@ import * as download from './sections/download.js'
 import { renderFooter } from './sections/footer.js'
 import { renderBackToTop, initBackToTop } from './components/back-to-top.js'
 import { initMobileNav } from './components/mobile-nav.js'
-import { initTimelineSliders } from './components/timeline.js'
+import { buildScenario, initTimelineSliders } from './components/timeline.js'
 
 export const SECTIONS = [hero, problem, features, audience, howItWorks, pricing, download]
 
@@ -47,7 +47,7 @@ export function initPage() {
     observer.observe(el)
   })
 
-  initTimelineSliders()
+  initTimelineSliders(problem.SCENARIOS.map(s => buildScenario(s.before, s.after)))
   initMobileNav()
   initBackToTop()
 }

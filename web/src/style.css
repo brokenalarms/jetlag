@@ -301,19 +301,18 @@
     border: none;
   }
 
-  /* Scroll-triggered fade-in: elements start invisible and slide up when .in-view is added */
+  /* Scroll-triggered fade-in: elements start invisible and slide up when .in-view is added.
+     Hidden only under html.js, which main.js sets, so the page reads without JavaScript. */
   .card,
   section h2,
   .fade-on-scroll {
-    opacity: 0;
-    transform: translateY(20px);
     transition: opacity 0.5s ease-out, transform 0.5s ease-out;
   }
-  .card.in-view,
-  section h2.in-view,
-  .fade-on-scroll.in-view {
-    opacity: 1;
-    transform: translateY(0);
+  html.js .card:not(.in-view),
+  html.js section h2:not(.in-view),
+  html.js .fade-on-scroll:not(.in-view) {
+    opacity: 0;
+    transform: translateY(20px);
   }
 
   /* Stagger cards within a grid */

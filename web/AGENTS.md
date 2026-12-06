@@ -8,14 +8,14 @@ Vanilla JS with template literals (no framework) — each section is a self-cont
 
 ## Structure
 
-- `src/page.js` — `SECTIONS` (content sections in page order), `renderPage()`, `initPage()`. `main.js` only mounts.
+- `src/page.js` — `SECTIONS` (content sections in page order), `renderPage()`, `initPage()`. `prerender.js` (a Vite plugin) renders `renderPage()` into `index.html`'s `#app` at build time and in dev, so the HTML carries the content without JavaScript; `main.js` only marks `<html>` with `.js` and calls `initPage()`.
 - `src/sections/` — one module per section, exporting its anchor `id` and `render()`. `nav.js` and `footer.js` are the page chrome; `nav.js` owns `NAV_LINKS`.
 - `src/components/` — shared pieces, each exporting `render…()` and, if interactive, `init…()` (section header, timeline, mobile nav, back-to-top).
 - `src/content.js` — price, buy URL, free file limit and other product facts used in more than one place.
 
 ## Tests
 
-`npm test` (Vitest) runs `web/tests/`: timeline maths, token wiring, component behaviour in jsdom, and a page smoke test (unique ids, every `#anchor` has a target, content constants used everywhere).
+`npm test` (Vitest) runs `web/tests/`: timeline maths, token wiring, component behaviour in jsdom, a page smoke test (unique ids, every `#anchor` has a target, content constants used everywhere, the timeline slider working from `initPage()`), and `dist.test.js` against the built `web/dist` — run `npm run build` first (`make test-web` does).
 
 ## Color pipeline
 
