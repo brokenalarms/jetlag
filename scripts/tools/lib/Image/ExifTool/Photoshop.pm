@@ -28,7 +28,7 @@ use strict;
 use vars qw($VERSION $AUTOLOAD $iptcDigestInfo %printFlags);
 use Image::ExifTool qw(:DataAccess :Utils);
 
-$VERSION = '1.72';
+$VERSION = '1.74';
 
 sub ProcessPhotoshop($$$);
 sub WritePhotoshop($$$);
@@ -88,11 +88,11 @@ my %unicodeString = (
         return '<err>' if length($val) < 4;
         my $len = unpack('N', $val) * 2;
         return '<err>' if length($val) < 4 + $len;
-        return $et->Decode(substr($val, 4, $len), 'UCS2', 'MM');
+        return $et->Decode(substr($val, 4, $len), 'UTF16', 'MM');
     },
     ValueConvInv => sub {
         my ($val, $et) = @_;
-        return pack('N', length $val) . $et->Encode($val, 'UCS2', 'MM');
+        return pack('N', length $val) . $et->Encode($val, 'UTF16', 'MM');
     },
 );
 
@@ -238,7 +238,7 @@ my %unicodeString = (
                 last if length($val) < $pos + 4;
                 my $len = unpack("x${pos}N", $val) * 2;
                 last if length($val) < $pos + 4 + $len;
-                push @vals, $et->Decode(substr($val,$pos+4,$len), 'UCS2', 'MM');
+                push @vals, $et->Decode(substr($val,$pos+4,$len), 'UTF16', 'MM');
                 $pos += 4 + $len;
             }
             return \@vals;
@@ -341,13 +341,8 @@ my %unicodeString = (
     0x0440 => { Unknown => 1, Name => 'PathSelectionState' }, #7
     # 0x07d0-0x0bb6 Path information
     0x0bb7 => {
-        Name => 'ClippingPathName',
-        # convert from a Pascal string (ignoring 6 bytes of unknown data after string)
-        ValueConv => q{
-            my $len = ord($val);
-            $val = substr($val, 0, $len+1) if $len < length($val);
-            return Image::ExifTool::Photoshop::ConvertPascalString($self,$val);
-        },
+        Name => 'ClippingPathInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Photoshop::ClippingPathInfo' },
     },
     0x0bb8 => { Unknown => 1, Name => 'OriginPathInfo' }, #7
     # 0x0fa0-0x1387 - plug-in resources (ref 7)
@@ -355,6 +350,38 @@ my %unicodeString = (
     0x1b59 => { Unknown => 1, Name => 'ImageReadyDataSets' }, #7
     0x1f40 => { Unknown => 1, Name => 'LightroomWorkflow' }, #7
     0x2710 => { Unknown => 1, Name => 'PrintFlagsInfo' },
+);
+
+# Photoshop clipping path information (resource 0x0bb7) (ref 7)
+%Image::ExifTool::Photoshop::ClippingPathInfo = (
+    PROCESS_PROC => \&Image::ExifTool::ProcessBinaryData,
+    GROUPS => { 2 => 'Image' },
+    FORMAT => 'int8u',
+    NOTES => q{
+        Information from the clipping path designation.  The flatness and fill
+        rule may be missing from resources written by some software.  Note that
+        the fill rule is ignored by Photoshop itself, but may be used by other
+        software (eg. for prepress).
+    },
+    0 => {
+        Name => 'ClippingPathName',
+        Format => 'var_pstring',
+        ValueConv => '$self->Decode($val, $self->Options("CharsetPhotoshop") || "Latin")',
+    },
+    1 => {
+        Name => 'ClippingPathFlatness',
+        Format => 'fixed32s',
+        Notes => 'flatness tolerance in device pixels',
+    },
+    5 => {
+        Name => 'ClippingPathFillRule',
+        Format => 'int16u',
+        PrintConv => {
+            0 => 'Same as Path',
+            1 => 'Even-odd',
+            2 => 'Nonzero Winding',
+        },
+    },
 );
 
 # Photoshop channel options (ref forum16762)
@@ -628,7 +655,7 @@ my %unicodeString = (
         RawConv => q{
             return '' if length($val) < 4;
             my $len = Get32u(\$val, 0);
-            return $self->Decode(substr($val, 4, $len * 2), 'UCS2');
+            return $self->Decode(substr($val, 4, $len * 2), 'UTF16');
         },
     },
     lyid => {
@@ -708,7 +735,6 @@ my %unicodeString = (
 
 # define reference to IPTCDigest tagInfo hash for convenience
 $iptcDigestInfo = $Image::ExifTool::Photoshop::Main{0x0425};
-
 
 #------------------------------------------------------------------------------
 # AutoLoad our writer routines when necessary

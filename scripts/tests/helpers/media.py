@@ -65,9 +65,10 @@ def create_insta360_file(path: Path, model: str) -> Path:
 
 
 def create_insv_with_corrupted_trailer(path: Path, **exif_tags) -> Path:
-    """A clip shaped like the Insta360 X6's: a valid trailer signature, an empty
-    record table, and a stated length reaching back into the last atom, so
-    exiftool refuses every metadata write as a corrupted Insta360 trailer."""
+    """A clip whose Insta360 trailer is genuinely broken: a valid signature, an
+    empty record table, and a stated length reaching back into the last atom, so
+    exiftool refuses every metadata write as a corrupted Insta360 trailer. It is
+    how an exiftool older than 13.64 sees every X6 clip."""
     create_test_video(path, **exif_tags)
     records = bytes(64)
     overlap = 16
@@ -78,13 +79,45 @@ def create_insv_with_corrupted_trailer(path: Path, **exif_tags) -> Path:
     return path
 
 
+def create_x6_clip(path: Path, **exif_tags) -> Path:
+    """A clip laid out as the Insta360 X6 (firmware 1.1.7) writes one: a movie
+    `meta` written as a full box where exiftool expects a plain box, holding an
+    empty item list, and the Insta360 trailer inside a terminating `inst` box
+    that starts ten bytes before the trailer does. Both measured on a real X6
+    clip, which exiftool before 13.64 refuses as a corrupted Insta360 trailer
+    and 13.64+ writes once -m lets it repair the `meta` box.
+
+    The moov is moved to the end of the file and its old place left as a `free`
+    box of the same size, so no `mdat` moves and every chunk offset still holds.
+    """
+    create_test_video(path, **exif_tags)
+    data = bytearray(Path(path).read_bytes())
+    moov_offset = 0
+    while True:
+        size, box_type = struct.unpack(">I4s", data[moov_offset:moov_offset + 8])
+        if box_type == b"moov":
+            break
+        moov_offset += size
+    handler = struct.pack(">I4s", 33, b"hdlr") + bytes(4) + b"mhlr" + b"mdir" + bytes(13)
+    item_list = struct.pack(">I4s", 8, b"ilst")
+    meta_full_box = struct.pack(">I4s", 12 + len(handler) + len(item_list), b"meta") + bytes(4) + handler + item_list
+    moov = bytearray(data[moov_offset:moov_offset + size]) + meta_full_box
+    struct.pack_into(">I", moov, 0, len(moov))
+    data[moov_offset:moov_offset + size] = struct.pack(">I4s", size, b"free") + bytes(size - 8)
+    data += moov
+    inst_payload = bytes(10) + insta360_trailer("Insta360 X6")
+    data += struct.pack(">I4s", 8 + len(inst_payload), b"inst") + inst_payload
+    Path(path).write_bytes(data)
+    return path
+
+
 _refuses_corrupted_trailer: bool | None = None
 
 
 def exiftool_refuses_corrupted_insta360_trailer() -> bool:
-    """Whether the exiftool in use checks an Insta360 trailer before writing. The
-    app ships 13.50, which does; Ubuntu's packaged 12.76, which CI installs, writes
-    such a clip without a word, so the tests that need the real refusal skip there."""
+    """Whether the exiftool on PATH checks an Insta360 trailer before writing. The
+    vendored one does; Ubuntu's packaged 12.76, which CI installs, writes such a
+    clip without a word, so the tests that need the real refusal skip there."""
     global _refuses_corrupted_trailer
     if _refuses_corrupted_trailer is None:
         d = tempfile.mkdtemp(prefix="pytest_insta360_probe_")

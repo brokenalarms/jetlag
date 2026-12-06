@@ -126,7 +126,7 @@ with no `OffsetTimeOriginal`, or with an unparseable one, stays at row 7.
 
 ### Writing a zoned `DateTimeOriginal` to a still silently drops the zone
 
-Verified against the vendored exiftool 13.50, not assumed. Writing
+Verified against the vendored exiftool 13.65, not assumed. Writing
 `-DateTimeOriginal="2024:03:15 08:30:00+09:00"` to a JPEG stores only the bare digits:
 exiftool does **not** split the zone out into `OffsetTimeOriginal`, does not create
 that tag, and prints no warning — it reports success and discards what will not fit
