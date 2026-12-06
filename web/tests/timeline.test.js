@@ -11,6 +11,7 @@ import {
   CLIP_WIDTH_PCT,
   PAD_MINUTES,
   buildScale,
+  buildScenario,
   buildTicks,
   clipOffset,
   formatMinutes,
@@ -93,5 +94,27 @@ describe('formatMinutes', () => {
     expect(formatMinutes(1440 + 127)).toEqual({ day: 1, time: '02:07' })
     expect(formatMinutes(1439.6)).toEqual({ day: 1, time: '00:00' })
     expect(formatMinutes(65.4)).toEqual({ day: 0, time: '01:05' })
+  })
+})
+
+describe('buildScenario', () => {
+  const before = {
+    clips: [{ time: '08:00', tz: 'a', file: 'x', color: 'blue' }, { time: '15:43', tz: 'b', file: 'y', color: 'green' }],
+    caption: 'broken',
+  }
+  const after = {
+    clips: [{ time: '08:00', tz: 'a', file: 'x', color: 'blue' }, { time: '08:10', tz: 'b', file: 'y', color: 'green' }],
+    caption: 'fixed',
+  }
+
+  // The slider moves each clip from its before to its after position on one shared scale.
+  test('pairs each before clip with its after clip on a shared scale', () => {
+    const scale = buildScale([...before.clips, ...after.clips])
+    const scenario = buildScenario(before, after)
+    expect(scenario.beforeCaption).toBe('broken')
+    expect(scenario.afterCaption).toBe('fixed')
+    expect(scenario.clips.map(c => [c.beforeMin, c.afterMin])).toEqual([[480, 480], [943, 490]])
+    expect(scenario.clips[1].beforeOffset).toBeCloseTo(clipOffset(before.clips[1], scale))
+    expect(scenario.clips[1].afterOffset).toBeCloseTo(clipOffset(after.clips[1], scale))
   })
 })

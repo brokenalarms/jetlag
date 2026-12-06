@@ -7,7 +7,7 @@
 #   make generate      — generate Xcode project from macos/project.yml
 #   make test-scripts  — run script tests (works on Linux and macOS)
 #   make test-macos    — run Swift unit tests (macOS only, requires Xcode)
-#   make test-web      — run the marketing site's tests and build it
+#   make test-web      — build the marketing site and run its tests
 #   make test-design   — check colour sets match design/tokens.json and test the generator
 #   make test          — run all tests available on this platform
 #   make lint          — ruff and pyrefly over scripts/
@@ -117,8 +117,8 @@ lint: $(VENV_STAMP)
 ## Test and build the marketing site
 test-web:
 	npm ci --prefix web --no-audit --no-fund
-	npm test --prefix web
 	npm run build --prefix web
+	npm test --prefix web
 
 ## Colour sets must match design/tokens.json; generator has its own tests
 test-design:

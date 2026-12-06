@@ -79,10 +79,6 @@ function renderAxis(scale) {
   `
 }
 
-// --- Interactive timeline slider ---
-
-const scenarioStore = []
-
 export function formatMinutes(totalMin) {
   const rounded = Math.round(totalMin)
   const day     = Math.floor(rounded / 1440)
@@ -95,28 +91,26 @@ export function formatMinutes(totalMin) {
   }
 }
 
-export function renderInteractiveTimeline(before, after) {
-  const sharedScale = buildScale([...before.clips, ...after.clips])
-  const idx = scenarioStore.length
-
-  const allClips = [...before.clips, ...after.clips]
-  const days     = new Set(allClips.map(c => c.day ?? 0))
-  const multiDay = days.size > 1
-
-  const clipEntries = before.clips.map((bClip, i) => ({
-    before:       bClip,
-    after:        after.clips[i],
-    beforeOffset: clipOffset(bClip, sharedScale),
-    afterOffset:  clipOffset(after.clips[i], sharedScale),
-    beforeMin:    toMinutes(bClip),
-    afterMin:     toMinutes(after.clips[i]),
-  }))
-
-  scenarioStore.push({
-    clips:         clipEntries,
+export function buildScenario(before, after) {
+  const scale = buildScale([...before.clips, ...after.clips])
+  return {
+    scale,
+    clips: before.clips.map((bClip, i) => ({
+      before:       bClip,
+      after:        after.clips[i],
+      beforeOffset: clipOffset(bClip, scale),
+      afterOffset:  clipOffset(after.clips[i], scale),
+      beforeMin:    toMinutes(bClip),
+      afterMin:     toMinutes(after.clips[i]),
+    })),
     beforeCaption: before.caption,
     afterCaption:  after.caption,
-  })
+  }
+}
+
+export function renderInteractiveTimeline({ scale, clips, beforeCaption }, idx) {
+  const days     = new Set(clips.flatMap(c => [c.before.day ?? 0, c.after.day ?? 0]))
+  const multiDay = days.size > 1
 
   return /* html */`
     <div class="timeline-interactive card" data-scenario="${idx}">
@@ -132,7 +126,7 @@ export function renderInteractiveTimeline(before, after) {
         </div>
       </div>
       <div class="space-y-2">
-        ${clipEntries.map(({ before: b, beforeOffset }) => {
+        ${clips.map(({ before: b, beforeOffset }) => {
           const c       = colorMap[b.color]
           const tzClass = b.correct ? 'text-white/25' : 'text-red-400/70'
           const dayTag  = multiDay
@@ -153,8 +147,8 @@ export function renderInteractiveTimeline(before, after) {
           `
         }).join('')}
       </div>
-      ${renderAxis(sharedScale)}
-      <p class="mt-3 text-xs tl-caption text-white/30">${before.caption}</p>
+      ${renderAxis(scale)}
+      <p class="mt-3 text-xs tl-caption text-white/30">${beforeCaption}</p>
       <p class="mt-2 text-[10px] text-white/20 timeline-hint tl-hint flex items-center gap-1.5">
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path d="M2 6h8M8 4l2 2-2 2" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
@@ -165,10 +159,10 @@ export function renderInteractiveTimeline(before, after) {
   `
 }
 
-export function initTimelineSliders() {
+export function initTimelineSliders(scenarios) {
   document.querySelectorAll('.timeline-interactive').forEach(card => {
     const idx  = parseInt(card.dataset.scenario, 10)
-    const data = scenarioStore[idx]
+    const data = scenarios[idx]
     if (!data) return
 
     const range       = card.querySelector('.timeline-range')

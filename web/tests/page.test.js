@@ -10,7 +10,8 @@
  */
 import { beforeAll, describe, expect, test } from 'vitest'
 import { BUY_URL, FREE_FILE_LIMIT, PRICE } from '../src/content.js'
-import { SECTIONS, renderPage } from '../src/page.js'
+import { SECTIONS, initPage, renderPage } from '../src/page.js'
+import { SCENARIOS } from '../src/sections/problem.js'
 
 describe('rendered page', () => {
   beforeAll(() => {
@@ -51,5 +52,34 @@ describe('rendered page', () => {
     const buyLinks = [...document.querySelectorAll('a')].filter(a => /buy/i.test(a.textContent))
     expect(buyLinks.length).toBeGreaterThan(0)
     for (const a of buyLinks) expect(['#pricing', BUY_URL]).toContain(a.getAttribute('href'))
+  })
+})
+
+describe('timeline slider on the rendered page', () => {
+  beforeAll(() => {
+    globalThis.IntersectionObserver = class {
+      observe() {}
+      unobserve() {}
+    }
+    document.body.innerHTML = renderPage()
+    initPage()
+  })
+
+  // The page arrives pre-rendered, so the slider must work from data initPage
+  // supplies rather than from anything collected while rendering.
+  test('dragging the slider moves the clips and switches the caption', () => {
+    const card = document.querySelector('.timeline-interactive')
+    const range = card.querySelector('.timeline-range')
+    const bar = card.querySelectorAll('.tl-bar')[1]
+    const caption = card.querySelector('.tl-caption')
+    const leftBefore = bar.style.left
+    const captionBefore = caption.textContent
+
+    range.value = '100'
+    range.dispatchEvent(new Event('input'))
+
+    expect(bar.style.left).not.toBe(leftBefore)
+    expect(caption.textContent).not.toBe(captionBefore)
+    expect(caption.textContent).toBe(SCENARIOS[0].after.caption)
   })
 })
