@@ -34,7 +34,7 @@
 #   @@version=X.Y.Z                         (only when present)
 set -e
 
-VERSION="1.5.4"
+VERSION="1.7.1"
 DMG_URL="${JETLAG_GYROFLOW_DMG_URL:-https://github.com/gyroflow/gyroflow/releases/download/v${VERSION}/Gyroflow-mac-universal.dmg}"
 
 APPLICATIONS_DIR="${JETLAG_APPLICATIONS_DIR:-/Applications}"
