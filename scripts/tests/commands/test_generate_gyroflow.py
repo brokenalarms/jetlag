@@ -610,6 +610,40 @@ class TestDownloadGyroflowCheck:
         assert "Contents/Resources" not in body
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="installs from a disk image with hdiutil")
+class TestDownloadGyroflowInstall:
+    """download-gyroflow.sh installs from JETLAG_GYROFLOW_DMG_URL when set, so
+    the gyroflow-bump workflow installs exactly the DMG it verified against the
+    release's sha256 digest rather than a second, unverified download."""
+
+    def test_installs_the_app_from_the_given_dmg(self, tmp_path):
+        """The Gyroflow.app inside the DMG at the given file:// URL becomes the
+        Jetlag tools install, and is reported as present at its version."""
+        source = tmp_path / "dmg-source"
+        make_gyroflow_app(source, PINNED_VERSION)
+        dmg = tmp_path / "Gyroflow.dmg"
+        subprocess.run(["hdiutil", "create", "-quiet", "-srcfolder", str(source), "-format", "UDZO",
+                        str(dmg)], check=True)
+        applications = tmp_path / "Applications"
+        tools = tmp_path / "tools"
+        applications.mkdir()
+        env = os.environ.copy()
+        env.update({
+            "JETLAG_APPLICATIONS_DIR": str(applications),
+            "JETLAG_TOOLS_DIR": str(tools),
+            "JETLAG_GYROFLOW_DMG_URL": dmg.as_uri(),
+            "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+        })
+
+        result = subprocess.run([str(DOWNLOAD_GYROFLOW)], capture_output=True, text=True, env=env)
+
+        installed = tools / "Gyroflow.app" / "Contents" / "MacOS" / "gyroflow"
+        assert TestDownloadGyroflowCheck._parse(result.stdout) == {
+            "present": "true", "path": str(installed), "source": "jetlag-tools",
+            "version": PINNED_VERSION,
+        }, result.stderr
+
+
 class TestPreset:
     """Tests for preset passing."""
 
