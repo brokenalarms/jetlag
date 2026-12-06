@@ -1,9 +1,13 @@
 Vendored tools — bundled into the macOS app alongside scripts/.
 
 exiftool   Perl script + lib/ from Image-ExifTool distribution (exiftool.org).
-           Currently v13.65. To update: download a new tar.gz, replace
-           exiftool and lib/. Keep 13.64 or later: older versions cannot
-           write Insta360 X6 clips.
+           Currently v13.65. Keep 13.64 or later: older versions cannot
+           write Insta360 X6 clips. To update to the latest production
+           release in the same major version:
+             scripts/tools/update-exiftool.sh
+           It verifies the tarball against exiftool.org/checksums.txt before
+           replacing exiftool and lib/. Pass --check to report versions only.
+           .github/workflows/exiftool-bump.yml runs it weekly and opens a PR.
 
 tag        macOS Finder tag CLI (github.com/jdberry/tag), MIT licensed.
            Source vendored at tag-src/. Build on macOS:
