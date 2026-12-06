@@ -6,8 +6,6 @@ Gyroflow Toolbox plugin for real-time stabilization.
 
 from __future__ import annotations
 
-import os
-import shutil
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -54,51 +52,27 @@ def has_motion_data(file_path: Path) -> Optional[bool]:
     )
 
 
-def gyroflow_search_locations() -> tuple[Path, Path]:
-    """The two directories that may hold a Gyroflow.app, in resolution order.
-
-    Overridable via JETLAG_APPLICATIONS_DIR / JETLAG_TOOLS_DIR so the app and
-    the tests can point resolution at somewhere other than the real machine.
-    """
-    applications = Path(os.environ.get("JETLAG_APPLICATIONS_DIR", "/Applications"))
-    tools = Path(
-        os.environ.get("JETLAG_TOOLS_DIR")
-        or Path.home() / "Library" / "Application Support" / "Jetlag" / "tools"
-    )
-    return applications, tools
-
-
-def gyroflow_app_binary(containing_dir: Path) -> Optional[str]:
-    """The CLI inside a Gyroflow.app under containing_dir, if it is runnable.
-
-    Gyroflow ships as a full .app: the CLI only works from inside the bundle,
-    where its code signature is valid and the mdk/Qt frameworks it links
-    against are on hand.
-    """
-    binary = containing_dir / "Gyroflow.app" / "Contents" / "MacOS" / "gyroflow"
-    if binary.is_file() and os.access(binary, os.X_OK):
-        return str(binary)
-    return None
+DOWNLOAD_GYROFLOW = Path(__file__).resolve().parents[1] / "tools" / "download-gyroflow.sh"
 
 
 def resolve_gyroflow_binary(configured_path: Optional[str] = None) -> Optional[str]:
-    """Find the gyroflow CLI: /Applications -> Jetlag tools dir -> PATH -> configured.
+    """Find the gyroflow CLI by asking download-gyroflow.sh --check, the one place
+    that knows the resolution order.
 
     Returns the resolved path, or None if not found anywhere.
     """
-    for containing_dir in gyroflow_search_locations():
-        found = gyroflow_app_binary(containing_dir)
-        if found:
-            return found
-
-    path_binary = shutil.which("gyroflow")
-    if path_binary:
-        return path_binary
-
-    if configured_path and os.path.isfile(configured_path):
-        return configured_path
-
-    return None
+    command = [str(DOWNLOAD_GYROFLOW), "--check"]
+    if configured_path:
+        command += ["--configured", configured_path]
+    result = subprocess.run(command, capture_output=True, text=True)
+    report = dict(
+        line[2:].split("=", 1)
+        for line in result.stdout.splitlines()
+        if line.startswith("@@") and "=" in line
+    )
+    if report.get("present") != "true":
+        return None
+    return report.get("path")
 
 
 def generate_gyroflow_project(

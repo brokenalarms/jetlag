@@ -300,7 +300,7 @@ class TestBinaryResolution:
         try:
             os.environ["JETLAG_APPLICATIONS_DIR"] = str(applications)
             os.environ["JETLAG_TOOLS_DIR"] = str(tools)
-            os.environ["PATH"] = str(path_dir) if path_dir else "/nonexistent"
+            os.environ["PATH"] = f"{path_dir}:/usr/bin:/bin" if path_dir else "/usr/bin:/bin"
             yield
         finally:
             for key, value in saved.items():
