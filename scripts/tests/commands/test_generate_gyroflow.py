@@ -7,6 +7,7 @@ Run with: pytest scripts/tests/commands/test_generate_gyroflow.py -v
 
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -39,6 +40,31 @@ def run_generate_gyroflow(args: list[str]) -> subprocess.CompletedProcess:
         text=True,
         cwd=SCRIPT_DIR,
     )
+
+
+def pinned_gyroflow_version() -> str:
+    """The VERSION download-gyroflow.sh downloads and accepts as a minimum."""
+    match = re.search(r'^VERSION="([0-9.]+)"$', DOWNLOAD_GYROFLOW.read_text(), re.MULTILINE)
+    assert match, "download-gyroflow.sh declares no VERSION"
+    return match.group(1)
+
+
+PINNED_VERSION = pinned_gyroflow_version()
+NEWER_VERSION = f"{int(PINNED_VERSION.split('.')[0]) + 1}.0.0"
+OLDER_VERSION = "0.0.1"
+
+
+def make_gyroflow_binary(binary: Path, version: str = NEWER_VERSION) -> Path:
+    """A stand-in gyroflow CLI that answers --version like the real one."""
+    binary.parent.mkdir(parents=True, exist_ok=True)
+    binary.write_text(f'#!/bin/bash\necho "Gyroflow v{version}"\n')
+    binary.chmod(0o755)
+    return binary
+
+
+def make_gyroflow_app(root: Path, version: str = NEWER_VERSION) -> Path:
+    """A stand-in Gyroflow.app under root; returns its CLI binary."""
+    return make_gyroflow_binary(root / "Gyroflow.app" / "Contents" / "MacOS" / "gyroflow", version)
 
 
 def get_test_preset() -> str:
@@ -277,22 +303,6 @@ class TestBinaryResolution:
     walks real installs in a fixed order — /Applications, the Jetlag-managed
     Application Support tools dir, $PATH, then the configured path."""
 
-    @staticmethod
-    def _make_app(root: Path) -> Path:
-        """Build a synthetic Gyroflow.app under root and return its CLI binary."""
-        binary = root / "Gyroflow.app" / "Contents" / "MacOS" / "gyroflow"
-        binary.parent.mkdir(parents=True)
-        binary.write_text("#!/bin/bash\necho gyroflow")
-        binary.chmod(0o755)
-        return binary
-
-    @staticmethod
-    def _make_path_binary(root: Path) -> Path:
-        binary = root / "gyroflow"
-        binary.write_text("#!/bin/bash\necho gyroflow")
-        binary.chmod(0o755)
-        return binary
-
     @contextmanager
     def _isolated(self, applications: Path, tools: Path, path_dir: Optional[Path] = None):
         """Point resolution at synthetic directories instead of the real machine."""
@@ -319,10 +329,10 @@ class TestBinaryResolution:
             path_dir = root / "bin"
             for d in (applications, tools, path_dir):
                 d.mkdir()
-            expected = self._make_app(applications)
-            self._make_app(tools)
-            self._make_path_binary(path_dir)
-            configured = self._make_path_binary(root)
+            expected = make_gyroflow_app(applications)
+            make_gyroflow_app(tools)
+            make_gyroflow_binary(path_dir / "gyroflow")
+            configured = make_gyroflow_binary(root / "gyroflow")
 
             with self._isolated(applications, tools, path_dir):
                 assert generate_gyroflow.resolve_gyroflow_binary(str(configured)) == str(expected)
@@ -337,9 +347,9 @@ class TestBinaryResolution:
             path_dir = root / "bin"
             for d in (applications, tools, path_dir):
                 d.mkdir()
-            expected = self._make_app(tools)
-            self._make_path_binary(path_dir)
-            configured = self._make_path_binary(root)
+            expected = make_gyroflow_app(tools)
+            make_gyroflow_binary(path_dir / "gyroflow")
+            configured = make_gyroflow_binary(root / "gyroflow")
 
             with self._isolated(applications, tools, path_dir):
                 assert generate_gyroflow.resolve_gyroflow_binary(str(configured)) == str(expected)
@@ -354,8 +364,8 @@ class TestBinaryResolution:
             path_dir = root / "bin"
             for d in (applications, tools, path_dir):
                 d.mkdir()
-            expected = self._make_path_binary(path_dir)
-            configured = self._make_path_binary(root)
+            expected = make_gyroflow_binary(path_dir / "gyroflow")
+            configured = make_gyroflow_binary(root / "gyroflow")
 
             with self._isolated(applications, tools, path_dir):
                 assert generate_gyroflow.resolve_gyroflow_binary(str(configured)) == str(expected)
@@ -369,7 +379,7 @@ class TestBinaryResolution:
             tools = root / "tools"
             for d in (applications, tools):
                 d.mkdir()
-            configured = self._make_path_binary(root)
+            configured = make_gyroflow_binary(root / "gyroflow")
 
             with self._isolated(applications, tools):
                 assert generate_gyroflow.resolve_gyroflow_binary(str(configured)) == str(configured)
@@ -387,6 +397,22 @@ class TestBinaryResolution:
             with self._isolated(applications, tools):
                 assert generate_gyroflow.resolve_gyroflow_binary("/no/such/binary") is None
 
+    def test_returns_none_when_only_too_old_installs_exist(self):
+        """An install older than the pinned version is not used, so the caller
+        skips as if Gyroflow were absent and the app offers the install."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            applications = root / "Applications"
+            tools = root / "tools"
+            path_dir = root / "bin"
+            make_gyroflow_app(applications, OLDER_VERSION)
+            make_gyroflow_app(tools, OLDER_VERSION)
+            make_gyroflow_binary(path_dir / "gyroflow", OLDER_VERSION)
+            configured = make_gyroflow_binary(root / "gyroflow", OLDER_VERSION)
+
+            with self._isolated(applications, tools, path_dir):
+                assert generate_gyroflow.resolve_gyroflow_binary(str(configured)) is None
+
 
 class TestDownloadGyroflowCheck:
     """Tests for scripts/tools/download-gyroflow.sh --check, the presence probe
@@ -400,14 +426,6 @@ class TestDownloadGyroflowCheck:
             for line in stdout.splitlines()
             if line.startswith("@@") and "=" in line
         )
-
-    @staticmethod
-    def _make_app(root: Path) -> Path:
-        binary = root / "Gyroflow.app" / "Contents" / "MacOS" / "gyroflow"
-        binary.parent.mkdir(parents=True)
-        binary.write_text("#!/bin/bash\necho gyroflow")
-        binary.chmod(0o755)
-        return binary
 
     def _run_check(self, applications: Path, tools: Path, path_dir: Optional[Path] = None,
                    extra_args: Optional[list[str]] = None) -> subprocess.CompletedProcess:
@@ -445,7 +463,7 @@ class TestDownloadGyroflowCheck:
             tools = root / "tools"
             for d in (applications, tools):
                 d.mkdir()
-            expected = self._make_app(applications)
+            expected = make_gyroflow_app(applications)
 
             fields = self._parse(self._run_check(applications, tools).stdout)
 
@@ -462,7 +480,7 @@ class TestDownloadGyroflowCheck:
             tools = root / "tools"
             for d in (applications, tools):
                 d.mkdir()
-            expected = self._make_app(tools)
+            expected = make_gyroflow_app(tools)
 
             fields = self._parse(self._run_check(applications, tools).stdout)
 
@@ -479,9 +497,7 @@ class TestDownloadGyroflowCheck:
             path_dir = root / "bin"
             for d in (applications, tools, path_dir):
                 d.mkdir()
-            expected = path_dir / "gyroflow"
-            expected.write_text("#!/bin/bash\necho gyroflow")
-            expected.chmod(0o755)
+            expected = make_gyroflow_binary(path_dir / "gyroflow")
 
             fields = self._parse(self._run_check(applications, tools, path_dir).stdout)
 
@@ -497,9 +513,7 @@ class TestDownloadGyroflowCheck:
             tools = root / "tools"
             for d in (applications, tools):
                 d.mkdir()
-            configured = root / "gyroflow"
-            configured.write_text("#!/bin/bash\necho gyroflow")
-            configured.chmod(0o755)
+            configured = make_gyroflow_binary(root / "gyroflow")
 
             fields = self._parse(self._run_check(
                 applications, tools, extra_args=["--configured", str(configured)]
@@ -508,6 +522,85 @@ class TestDownloadGyroflowCheck:
             assert fields["present"] == "true"
             assert fields["path"] == str(configured)
             assert fields["source"] == "configured"
+
+    def _empty_dirs(self, root: Path) -> tuple[Path, Path]:
+        applications = root / "Applications"
+        tools = root / "tools"
+        for d in (applications, tools):
+            d.mkdir()
+        return applications, tools
+
+    def test_older_applications_install_passed_over_for_sufficient_tools_install(self):
+        """An /Applications install below the pinned version is skipped in
+        favour of a Jetlag-managed copy that meets it."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            applications, tools = self._empty_dirs(Path(tmpdir))
+            make_gyroflow_app(applications, OLDER_VERSION)
+            expected = make_gyroflow_app(tools, PINNED_VERSION)
+
+            fields = self._parse(self._run_check(applications, tools).stdout)
+
+            assert fields["present"] == "true"
+            assert fields["path"] == str(expected)
+            assert fields["source"] == "jetlag-tools"
+            assert fields["version"] == PINNED_VERSION
+
+    @pytest.mark.parametrize("version", [PINNED_VERSION, NEWER_VERSION])
+    def test_install_at_or_above_pinned_version_accepted_and_versioned(self, version: str):
+        """An install exactly at the pinned version, or newer (e.g. a Homebrew
+        cask), is used as-is and its version is reported."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            applications, tools = self._empty_dirs(Path(tmpdir))
+            expected = make_gyroflow_app(applications, version)
+
+            fields = self._parse(self._run_check(applications, tools).stdout)
+
+            assert fields["present"] == "true"
+            assert fields["path"] == str(expected)
+            assert fields["version"] == version
+
+    def test_only_too_old_install_reports_absent_and_names_it(self):
+        """With only an install below the pinned version, --check reports it
+        absent so the app offers the install, writes nothing, and says on
+        stderr which install is too old and what the minimum is."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            applications, tools = self._empty_dirs(Path(tmpdir))
+            old = make_gyroflow_app(applications, OLDER_VERSION)
+
+            result = self._run_check(applications, tools)
+
+            assert self._parse(result.stdout)["present"] == "false"
+            assert list(tools.iterdir()) == []
+            assert str(old) in result.stderr
+            assert OLDER_VERSION in result.stderr
+            assert PINNED_VERSION in result.stderr
+
+    def test_unreadable_version_counts_as_too_old(self):
+        """A binary whose --version gives no X.Y.Z is treated as too old."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            applications, tools = self._empty_dirs(Path(tmpdir))
+            binary = make_gyroflow_app(applications)
+            binary.write_text("#!/bin/bash\necho gyroflow\n")
+
+            fields = self._parse(self._run_check(applications, tools).stdout)
+
+            assert fields["present"] == "false"
+
+    def test_version_read_past_debug_log_lines(self):
+        """The real CLI logs other versions (e.g. Qt 6.4.3) before its own
+        "Gyroflow vX.Y.Z" line; only Gyroflow's own version is judged."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            applications, tools = self._empty_dirs(Path(tmpdir))
+            binary = make_gyroflow_app(applications)
+            binary.write_text(
+                "#!/bin/bash\n"
+                "echo '[DEBUG] gyroflow: [in main] Qt version: 99.4.3'\n"
+                f"echo 'Gyroflow v{OLDER_VERSION}'\n"
+            )
+
+            fields = self._parse(self._run_check(applications, tools).stdout)
+
+            assert fields["present"] == "false"
 
     def test_install_target_is_never_inside_the_app_bundle(self):
         """The installer writes to Application Support, never into the signed
