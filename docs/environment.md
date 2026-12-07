@@ -16,16 +16,16 @@ The full toolchain: Xcode, Homebrew, `bd`.
 
 Scripts and the web site only. Sessions usually run as root.
 
-- **Script tests:** `exiftool` is vendored in `scripts/tools/` but is not on `PATH`, and several tests call it directly. Run:
+- **Script tests:** the suite puts the vendored `scripts/tools/exiftool` on `PATH` itself. Run:
 
   ```bash
-  PATH=$PWD/scripts/tools:$PATH make test-scripts
+  make test-scripts
   ```
 
   `make test-scripts` stops at the first failure (`-x`). To see every failure, run pytest directly after the venv exists:
 
   ```bash
-  PATH=$PWD/scripts/tools:$PATH scripts/.venv/bin/pytest scripts/tests -q -n auto
+  scripts/.venv/bin/pytest scripts/tests -q -n auto
   ```
 
 - **Known failures as root:** root ignores `chmod 000`, so the tests that make a file unreadable to force a failure see it succeed instead. These three fail in a root container and pass on macOS; anything else failing is a real regression:
@@ -50,4 +50,10 @@ Scripts and the web site only. Sessions usually run as root.
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pull requests on Ubuntu, not as root: the `test` job installs `ffmpeg` and `exiftool` with apt, then runs `make test-scripts` and `make lint`; the `web-design` job runs `make test-web` and `make test-design`. It does not build or test the macOS app.
+`.github/workflows/ci.yml` runs on pull requests on Ubuntu, not as root: the `test` job installs `ffmpeg` and `rsync` with apt, then runs `make test-scripts` (which uses the vendored `scripts/tools/exiftool`) and `make lint`; the `web-design` job runs `make test-web` and `make test-design`. It does not build or test the macOS app.
+
+`.github/workflows/exiftool-bump.yml` runs weekly and on demand; it opens a PR bumping the vendored ExifTool to the latest production release in the same major version, after `make test-scripts` and `make lint` pass.
+
+`.github/workflows/gyroflow-bump.yml` runs weekly and on demand, on macOS; it opens a PR raising `VERSION` in `scripts/tools/download-gyroflow.sh` to the latest stable release in the same major version, after installing the sha256-verified DMG and passing `test_generate_gyroflow.py`.
+
+Neither workflow ever takes a new major version automatically.
