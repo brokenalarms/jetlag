@@ -23,6 +23,12 @@ the same order and files media into the same folder structure. The value is
 consistency: no import-by-import decisions, and a library that looks the same after
 every trip.
 
+That structure is one source library, the single source of truth for all source
+footage: by camera, then year, trip and day (`Source Video/GoPro/2025/Japan/2025-10-05`).
+Footage is never filed into a project. Every project imports from the library by
+reference, so a clip shot for one edit is just as findable for the next, and any
+project can point at the same source directory.
+
 ### 3. Verify: no guesswork before you wipe the card
 
 Before a card is wiped, Jetlag checks that every file on it is backed up in each of the

@@ -15,9 +15,10 @@ const groups = [
   },
   {
     job: 'Organize',
-    title: 'Files always where you expect them',
+    title: 'One library for all your footage',
     features: [
-      { title: 'One workflow, every time', description: 'Jetlag is opinionated: every import runs the same steps in the same order, copying off the card, tagging with the camera, aligning the time and filing into Year / Trip / Date folders. Your library looks the same after every trip.' },
+      { title: 'One source of truth, never locked in a project', description: 'Every import lands in one source library, by camera, then year, trip and day: Source Video / GoPro / 2025 / Japan / 2025-10-05. Every project imports from it by reference, so a clip shot for one edit is just as easy to find for the next.' },
+      { title: 'One workflow, every time', description: 'Jetlag is opinionated: every import runs the same steps in the same order, copying off the card, tagging with the camera, aligning the time and filing into the library. It looks the same after every trip.' },
       { title: 'Set up each camera once', description: 'A profile remembers where the card mounts, which files to take and the camera to tag them with. After that, an import is pick the profile, pick where you were, go.' },
     ],
   },
