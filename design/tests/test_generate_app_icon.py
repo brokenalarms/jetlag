@@ -91,7 +91,7 @@ class CommittedFilesTests(unittest.TestCase):
 
     # The playhead is drawn in the brand pink from design/tokens.json.
     def test_playhead_colour_comes_from_tokens(self):
-        self.assertIn(f'fill="{gen.token_hex("neon-pink")}"', gen.favicon_svg())
+        self.assertIn(f'fill="{gen.token_hex("accent")}"', gen.favicon_svg())
 
 
 @unittest.skipUnless(HAVE_PILLOW, "Pillow not installed")

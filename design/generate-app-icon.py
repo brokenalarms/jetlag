@@ -54,7 +54,7 @@ def hex_rgb(value):
     return tuple(int(value[i:i + 2], 16) for i in (0, 2, 4))
 
 
-PLAYHEAD = token_hex("neon-pink")
+PLAYHEAD = token_hex("accent")
 INK = token_hex("bg-primary")
 TILE = "#ffffff"
 TILE_EDGE = "#dddddd"          # hairline round the tile, so it holds on white pages

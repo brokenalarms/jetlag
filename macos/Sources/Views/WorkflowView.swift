@@ -25,10 +25,9 @@ struct WorkflowView: View {
                         .filter { $0.isAlwaysOn || session.enabledSteps.contains($0) }
                         .map { Chip(id: $0.id, icon: $0.systemImage, label: $0.label, tint: $0.iconColor) })
                         .padding(.vertical, Theme.Space.lg)
-                    Rectangle()
-                        .fill(Theme.Text.primaryColor.opacity(Theme.Tint.rule))
-                        .frame(height: Theme.Stroke.hairline)
-                        .shadow(color: Theme.Surface.shadow, radius: Theme.Shadow.radius, y: Theme.Shadow.offsetY)
+                    // The system divider, not a drawn rule and shadow: on macOS 26 the scroll
+                    // view below adds its own edge effect, which a drawn shadow would double.
+                    Divider()
                 }
             }
             .padding(.horizontal, Theme.Space.xxxl)

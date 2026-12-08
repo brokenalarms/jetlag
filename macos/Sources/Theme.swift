@@ -2,14 +2,18 @@ import AppKit
 import SwiftUI
 
 enum Theme {
+    /// One brand accent for every workflow step. Steps are told apart by their SF Symbol,
+    /// not by hue; colour beyond this accent is kept for status (`Status`).
+    /// `AccentColor` has a darker light-mode appearance, generated from design/tokens.json.
     enum Accent {
-        static let ingest = Color("NeonCyan")
-        static let tag = Color("NeonPink")
-        static let fixTimestamps = Color("NeonYellow")
-        static let organize = Color.accentColor
-        static let gyroflow = Color("NeonPurple")
-        static let archiveSource = Color("NeonCyan")
-        static let highlight = Color("NeonCyan")
+        static let brand = Color.accentColor
+        static let ingest = brand
+        static let tag = brand
+        static let fixTimestamps = brand
+        static let organize = brand
+        static let gyroflow = brand
+        static let archiveSource = brand
+        static let highlight = brand
     }
 
     enum Text {
@@ -34,12 +38,9 @@ enum Theme {
         static let separator = SeparatorShapeStyle.separator
         static let log = Color(nsColor: .textBackgroundColor).opacity(Tint.logBackground)
         static let logTextView = NSColor.clear
-        static let shadow = Color.black.opacity(Tint.shadow)
     }
 
     enum Tint {
-        static let rule = 0.12
-        static let shadow = 0.08
         static let stripe = 0.06
         static let tick = 0.25
         static let headerAlwaysOn = 0.03
@@ -99,11 +100,6 @@ enum Theme {
         static let hairline = 1.0
     }
 
-    enum Shadow {
-        static let radius = 2.0
-        static let offsetY = 1.0
-    }
-
     enum Typography {
         static let body = Font.body
         static let bodyMono = Font.system(.body, design: .monospaced)
@@ -117,16 +113,18 @@ enum Theme {
         static let stepMedium = Font.system(size: 12, weight: .medium)
         static let file = Font.system(size: 11)
         static let fileMono = Font.system(size: 11, design: .monospaced)
-        static let detailIcon = Font.system(size: 10)
-        static let detail = Font.system(size: 9)
-        static let chip = Font.system(size: 10, weight: .medium)
-        static let chipIcon = Font.system(size: 9)
-        static let chipSeparator = Font.system(size: 7, weight: .bold)
+        /// 10 pt is the smallest text macOS's guidelines allow; nothing here goes below it.
+        static let minimumSize: CGFloat = 10
+        static let detailIcon = Font.system(size: minimumSize)
+        static let detail = Font.system(size: minimumSize)
+        static let chip = Font.system(size: minimumSize, weight: .medium)
+        static let chipIcon = Font.system(size: minimumSize)
+        static let chipSeparator = Font.system(size: minimumSize, weight: .bold)
         static let badge = Font.system(size: 10, weight: .medium)
 
         static let nsFileMono = NSFont.monospacedSystemFont(ofSize: 11, weight: .regular)
         static let nsFile = NSFont.systemFont(ofSize: 11)
-        static let nsDetail = NSFont.systemFont(ofSize: 9)
+        static let nsDetail = NSFont.systemFont(ofSize: minimumSize)
         static let nsLog = nsFileMono
     }
 }

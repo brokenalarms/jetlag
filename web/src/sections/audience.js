@@ -2,9 +2,9 @@ import { renderSectionHeader } from '../components/section-header.js'
 
 const audiences = [
   {
-    cardClasses: 'border-neon-pink/15 bg-neon-pink/5 hover:border-neon-pink/25 hover:bg-neon-pink/8',
-    iconClasses: 'bg-neon-pink/15 text-neon-pink',
-    taglineClass: 'text-neon-pink',
+    cardClasses: 'border-accent/15 bg-accent/5 hover:border-accent/25 hover:bg-accent/8',
+    iconClasses: 'bg-accent/15 text-accent',
+    taglineClass: 'text-accent',
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
       <path d="M12 3C9.5 5.5 8 8.5 8 12C8 15.5 9.5 18.5 12 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -32,9 +32,9 @@ const audiences = [
     description: "GoPro on the bars, phone in the hip pack. Multi-week routes cross timezones every few days, and your editor won't know that unless Jetlag tells it. Cross a border, and your footage stays true to the ride.",
   },
   {
-    cardClasses: 'border-amber-500/20 bg-amber-500/5 hover:border-amber-500/35 hover:bg-amber-500/8',
-    iconClasses: 'bg-amber-500/15 text-amber-400',
-    taglineClass: 'text-amber-400',
+    cardClasses: 'border-neon-green-500/20 bg-neon-green-500/5 hover:border-neon-green-500/35 hover:bg-neon-green-500/8',
+    iconClasses: 'bg-neon-green-500/15 text-neon-green-400',
+    taglineClass: 'text-neon-green-400',
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <rect x="5" y="8" width="12" height="13" rx="2.5" stroke="currentColor" stroke-width="1.5"/>
       <path d="M9 8V5C9 4 10 3 12 3C14 3 15 4 15 5V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>

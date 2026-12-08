@@ -7,9 +7,9 @@ export function render() {
     <section id="${id}" class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 pt-24 pb-16">
       <!-- Background glows: pink centre, green lower-left, pink upper-right -->
       <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <div class="h-[600px] w-[600px] rounded-full bg-neon-pink/10 blur-3xl"></div>
-        <div class="absolute h-[400px] w-[400px] rounded-full bg-amber-500/10 blur-3xl -translate-x-48 translate-y-32"></div>
-        <div class="absolute h-[300px] w-[300px] rounded-full bg-neon-pink/8 blur-3xl translate-x-48 -translate-y-16"></div>
+        <div class="h-[600px] w-[600px] rounded-full bg-accent/10 blur-3xl"></div>
+        <div class="absolute h-[400px] w-[400px] rounded-full bg-neon-green-500/10 blur-3xl -translate-x-48 translate-y-32"></div>
+        <div class="absolute h-[300px] w-[300px] rounded-full bg-accent/8 blur-3xl translate-x-48 -translate-y-16"></div>
       </div>
 
       <!-- Badge -->
@@ -46,7 +46,7 @@ export function render() {
       </div>
 
       <!-- Trust line -->
-      <p class="animate-fade-up opacity-0 mt-6 text-sm text-white/30" style="animation-delay: 0.6s">
+      <p class="animate-fade-up opacity-0 mt-6 text-sm text-white/55" style="animation-delay: 0.6s">
         Native on Apple Silicon &nbsp;·&nbsp; No subscription &nbsp;·&nbsp; Free tier included
       </p>
 
@@ -58,44 +58,46 @@ export function render() {
             <div class="h-3 w-3 rounded-full bg-red-500/70"></div>
             <div class="h-3 w-3 rounded-full bg-yellow-500/70"></div>
             <div class="h-3 w-3 rounded-full bg-green-500/70"></div>
-            <span class="ml-3 text-xs text-white/25 font-mono">Jetlag — Workflow</span>
+            <span class="ml-3 text-xs text-white/55 font-mono">Jetlag — Workflow</span>
           </div>
           <!-- Fake app content -->
           <div class="grid grid-cols-1 sm:grid-cols-[180px_1fr] min-h-[240px]">
             <!-- Sidebar -->
             <div class="border-b sm:border-b-0 sm:border-r border-white/8 p-4 flex sm:block gap-2 sm:space-y-1">
-              <div class="flex items-center gap-2 rounded-lg bg-neon-pink/15 px-3 py-2">
-                <div class="h-4 w-4 rounded bg-neon-pink/50"></div>
-                <span class="text-xs text-neon-pink font-medium">Workflow</span>
+              <div class="flex items-center gap-2 rounded-lg bg-accent/15 px-3 py-2">
+                <div class="h-4 w-4 rounded bg-accent/50"></div>
+                <span class="text-xs text-accent font-medium">Workflow</span>
               </div>
-              <div class="flex items-center gap-2 rounded-lg px-3 py-2">
-                <div class="h-4 w-4 rounded bg-white/15"></div>
-                <span class="text-xs text-white/40">Profiles</span>
-              </div>
+              ${['Profiles', 'Verify'].map(name => /* html */`
+                <div class="flex items-center gap-2 rounded-lg px-3 py-2">
+                  <div class="h-4 w-4 rounded bg-white/15"></div>
+                  <span class="text-xs text-white/60">${name}</span>
+                </div>
+              `).join('')}
             </div>
             <!-- Main content -->
             <div class="p-5 space-y-4">
               <div class="space-y-2">
-                <div class="text-xs text-white/30 uppercase tracking-widest font-medium">Profile</div>
+                <div class="text-xs text-white/55 uppercase tracking-widest font-medium">Profile</div>
                 <div class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/70">
-                  <div class="h-2 w-2 rounded-full bg-amber-400"></div>
+                  <div class="h-2 w-2 rounded-full bg-neon-green-400"></div>
                   GoPro HERO12
                 </div>
               </div>
               <div class="space-y-2">
-                <div class="text-xs text-white/30 uppercase tracking-widest font-medium">Pipeline</div>
+                <div class="text-xs text-white/55 uppercase tracking-widest font-medium">Pipeline</div>
                 <div class="flex items-center gap-1">
-                  ${['Import', 'Tag', 'Fix Time', 'Organize', 'Gyroflow'].map((step, i) => /* html */`
-                    <div class="rounded px-2 py-1 text-xs font-medium ${i === 0 || i === 2 ? 'bg-neon-pink/20 text-neon-pink' : i < 4 ? 'bg-amber-500/20 text-amber-300' : 'bg-white/5 text-white/30'}">${step}</div>
-                    ${i < 4 ? '<div class="text-white/20 text-xs">›</div>' : ''}
+                  ${['Ingest', 'Tag', 'Set Timestamps', 'Organize', 'Gyroflow'].map((step, i) => /* html */`
+                    <div class="rounded px-2 py-1 text-xs font-medium ${i === 0 || i === 2 ? 'bg-accent/20 text-accent' : i < 4 ? 'bg-neon-green-500/20 text-neon-green-300' : 'bg-white/5 text-white/55'}">${step}</div>
+                    ${i < 4 ? '<div class="text-white/55 text-xs">›</div>' : ''}
                   `).join('')}
                 </div>
               </div>
-              <div class="mt-2 rounded-xl bg-neutral-950/60 p-3 font-mono text-xs leading-relaxed text-white/40">
+              <div class="mt-2 rounded-xl bg-neutral-950/60 p-3 font-mono text-xs leading-relaxed text-white/55">
                 <span class="text-green-400/80">✓</span> GH012345.MP4 &nbsp; birth → 2024-03-15 08:07:22 +0800<br>
                 <span class="text-green-400/80">✓</span> IMG_0923.MOV &nbsp; birth → 2024-03-15 08:09:44 +0800<br>
                 <span class="text-green-400/80">✓</span> DJI_0011.MP4 &nbsp; birth → 2024-03-15 08:11:03 +0800<br>
-                <span class="text-neon-pink/60">→</span> 3 files processed, 0 errors
+                <span class="text-accent/60">→</span> 3 files processed, 0 errors
               </div>
             </div>
           </div>

@@ -36,7 +36,7 @@ export function render() {
 
         <div class="relative">
           <!-- Connecting line -->
-          <div class="absolute left-[26px] top-12 bottom-12 w-px bg-gradient-to-b from-neon-pink/50 via-amber-500/30 to-transparent hidden sm:block"></div>
+          <div class="absolute left-[26px] top-12 bottom-12 w-px bg-gradient-to-b from-accent/50 via-neon-green-500/30 to-transparent hidden sm:block"></div>
 
           <div class="space-y-8">
             ${steps.map((step, i) => /* html */`
@@ -44,8 +44,8 @@ export function render() {
                 <div class="relative flex-shrink-0 z-10">
                   <div class="flex h-[52px] w-[52px] items-center justify-center rounded-xl border font-mono text-sm font-bold bg-neutral-950
                     ${i % 2 === 0
-                      ? 'border-neon-pink/50 text-neon-pink'
-                      : 'border-amber-500/50 text-amber-400'}">
+                      ? 'border-accent/50 text-accent'
+                      : 'border-neon-green-500/50 text-neon-green-400'}">
                     ${step.number}
                   </div>
                 </div>
@@ -60,17 +60,17 @@ export function render() {
 
         <!-- Workflow diagram note -->
         <div class="mt-14 rounded-2xl border border-white/8 bg-white/4 p-6">
-          <p class="text-xs uppercase tracking-widest text-white/30 font-medium mb-4">Pipeline overview</p>
+          <p class="text-xs uppercase tracking-widest text-white/55 font-medium mb-4">Pipeline overview</p>
           <div class="flex flex-wrap items-center gap-2 text-sm">
             ${['Import from card', 'Tag', 'Fix timestamps', 'Organize by date', 'Generate Gyroflow'].map((step, i, arr) => /* html */`
               <span class="rounded-lg border px-3 py-1.5 text-xs font-medium
                 ${i % 2 === 0
-                  ? 'border-neon-pink/20 bg-neon-pink/8 text-neon-pink/80'
-                  : 'border-amber-500/20 bg-amber-500/8 text-amber-300/80'}">${step}</span>
-              ${i < arr.length - 1 ? '<span class="text-white/20 text-xs">→</span>' : ''}
+                  ? 'border-accent/20 bg-accent/8 text-accent/80'
+                  : 'border-neon-green-500/20 bg-neon-green-500/8 text-neon-green-300/80'}">${step}</span>
+              ${i < arr.length - 1 ? '<span class="text-white/55 text-xs">→</span>' : ''}
             `).join('')}
           </div>
-          <p class="mt-4 text-xs text-white/35">
+          <p class="mt-4 text-xs text-white/55">
             Each step is independently toggleable. Run just timestamp fixing on existing footage,
             or run the full import → organize → gyroflow pipeline from a memory card.
           </p>
