@@ -1,35 +1,33 @@
 import { renderSectionHeader } from '../components/section-header.js'
 
-const features = [
+/**
+ * Features grouped by the three jobs Jetlag does, so the main benefit (getting
+ * every clip's time right) leads instead of sharing equal weight with the rest.
+ */
+const groups = [
   {
-    icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 2v4M10 14v4M2 10h4M14 10h4M4.93 4.93l2.83 2.83M12.24 12.24l2.83 2.83M4.93 15.07l2.83-2.83M12.24 7.76l2.83-2.83" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
-    title: 'Camera-aware timestamp fixing',
-    description: 'Understands GoPro FAT quirks, iPhone UTC offsets, DJI timezone handling, and Insta360 INSV files. Reads EXIF DateTimeOriginal as the source of truth — never overwrites it.',
+    job: 'Sync',
+    title: 'Every clip at its real moment',
+    features: [
+      { title: 'Camera-aware timestamp fixing', description: 'Understands GoPro FAT quirks, iPhone UTC offsets, DJI timezone handling, and Insta360 INSV files. Reads EXIF DateTimeOriginal as the source of truth — never overwrites it.' },
+      { title: '"Content Created" sync', description: 'Sets both the EXIF Keys:CreationDate field and the macOS file birth time — the two timestamps that populate "Content Created" on import and in the media browser.' },
+    ],
   },
   {
-    icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="5" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6 5V4a1 1 0 011-1h6a1 1 0 011 1v1" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v4M8 11h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
-    title: '"Content Created" sync',
-    description: 'Sets both the EXIF Keys:CreationDate field and the macOS file birth time — the two timestamps that populate "Content Created" on import and in the media browser.',
+    job: 'Organize',
+    title: 'Footage filed the same way every time',
+    features: [
+      { title: 'Smart date-based organization', description: 'Moves files into YYYY/GROUP/YYYY-MM-DD folders automatically. Cleans up empty source directories. Processes files alphabetically so interrupted runs are safely resumable.' },
+      { title: 'Camera profiles', description: 'Save per-camera settings: file extensions, import directory, EXIF make/model filters, Gyroflow presets. Switch between GoPro, iPhone, drone, and cinema with one click.' },
+    ],
   },
   {
-    icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 4h4v4H4zM12 4h4v4h-4zM4 12h4v4H4zM12 12h4v4h-4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
-    title: 'Camera profiles',
-    description: 'Save per-camera settings: file extensions, import directory, EXIF make/model filters, Gyroflow presets. Switch between GoPro, iPhone, drone, and cinema with one click.',
-  },
-  {
-    icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 10l4 4 10-10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    title: 'Smart date-based organization',
-    description: 'Moves files into YYYY/GROUP/YYYY-MM-DD folders automatically. Cleans up empty source directories. Processes files alphabetically so interrupted runs are safely resumable.',
-  },
-  {
-    icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
-    title: 'Dry-run mode',
-    description: 'Preview every change before it happens. See exactly which fields will be written, which files will move, and what the final timestamps will be — without touching a single file.',
-  },
-  {
-    icon: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 10h10M5 6h10M5 14h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
-    title: 'Gyroflow project generation',
-    description: 'Automatically creates .gyroflow project files for the Gyroflow Toolbox plugin on footage with embedded gyro data. Non-fatal when gyro data is absent.',
+    job: 'Check and stabilize',
+    title: 'Ready for the edit, nothing left to chance',
+    features: [
+      { title: 'Dry-run mode', description: 'Preview every change before it happens. See exactly which fields will be written, which files will move, and what the final timestamps will be — without touching a single file.' },
+      { title: 'Gyroflow project generation', description: 'Automatically creates .gyroflow project files for the Gyroflow Toolbox plugin on footage with embedded gyro data. Non-fatal when gyro data is absent.' },
+    ],
   },
 ]
 
@@ -46,12 +44,19 @@ export function render() {
           introClass: 'max-w-xl text-base text-white/50',
         })}
 
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          ${features.map(f => /* html */`
-            <div class="card group transition-all hover:border-white/15 hover:bg-white/6">
-              <div class="feature-icon mb-4">${f.icon}</div>
-              <h3 class="text-base font-semibold text-white mb-2">${f.title}</h3>
-              <p class="text-sm leading-relaxed text-white/50">${f.description}</p>
+        <div class="grid gap-10 md:grid-cols-3">
+          ${groups.map((g, i) => /* html */`
+            <div class="fade-on-scroll border-t border-accent/40 pt-6">
+              <p class="text-xs font-semibold uppercase tracking-widest text-accent">${String(i + 1).padStart(2, '0')} · ${g.job}</p>
+              <h3 class="font-display mt-2 text-xl font-semibold text-white">${g.title}</h3>
+              <dl class="mt-6 space-y-6">
+                ${g.features.map(f => /* html */`
+                  <div>
+                    <dt class="text-base font-semibold text-white">${f.title}</dt>
+                    <dd class="mt-1.5 text-sm leading-relaxed text-white/60">${f.description}</dd>
+                  </div>
+                `).join('')}
+              </dl>
             </div>
           `).join('')}
         </div>
