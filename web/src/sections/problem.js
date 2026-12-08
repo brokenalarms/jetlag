@@ -49,21 +49,21 @@ export const SCENARIOS = [
   },
   {
     num: '03',
-    title: 'Drone footage offset by an entire timezone',
-    body: `DJI drones store MediaCreateDate in UTC. Many editors read that integer field and treat it as local time. Shoot at sunset (18:07) in Tokyo (+09:00) and the clip lands at 09:07 — nine hours early, as if filmed before dawn. The same issue affects any camera that correctly stores UTC but whose timezone context is then lost on import.`,
+    title: 'Camera that records no time zone, edited back home',
+    body: `Your iPhone stores its time zone with every clip. Many cameras only store the time shown on their screen. Your editor has to guess that camera's zone and picks the one you are editing in, so back home in London a Tokyo sunset clip (18:09, +09:00) lands at 03:09 the next morning, nine hours after the phone clip filmed beside it.`,
     before: {
       clips: [
-        { day: 0, time: '18:07', tz: '[+09:00]',       correct: true,  file: 'iphone_sunset.MOV', color: 'green'  },
-        { day: 0, time: '09:07', tz: '[UTC→local  ✗]', correct: false, file: 'DJI_0011.MP4',       color: 'purple' },
+        { day: 0, time: '18:07', tz: '[+09:00]',        correct: true,  file: 'IMG_1204.MOV', color: 'green'  },
+        { day: 1, time: '03:09', tz: '[no tz → London  ✗]', correct: false, file: 'C0042.MP4',    color: 'purple' },
       ],
-      caption: 'Drone appears 9 hours early — UTC timestamp misread as local time',
+      caption: 'Camera clip lands 9 hours late — no time zone stored, read as London time',
     },
     after: {
       clips: [
-        { day: 0, time: '18:07', tz: '[+09:00]', correct: true, file: 'iphone_sunset.MOV', color: 'green'  },
-        { day: 0, time: '18:09', tz: '[+09:00]', correct: true, file: 'DJI_0011.MP4',      color: 'purple' },
+        { day: 0, time: '18:07', tz: '[+09:00]', correct: true, file: 'IMG_1204.MOV', color: 'green'  },
+        { day: 0, time: '18:09', tz: '[+09:00]', correct: true, file: 'C0042.MP4',    color: 'purple' },
       ],
-      caption: 'Drone and iPhone land at the same sunset moment',
+      caption: 'Both clips land at the same Tokyo sunset',
     },
   },
 ]
