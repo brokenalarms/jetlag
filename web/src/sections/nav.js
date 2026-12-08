@@ -12,7 +12,7 @@ export function renderNav() {
     <nav class="fixed top-0 z-50 w-full border-b border-white/6 bg-neutral-950/80 backdrop-blur-xl">
       <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <a href="#" class="flex items-center gap-2 text-white no-underline">
-          <img src="/apple-touch-icon.png" width="28" height="28" alt="" aria-hidden="true" class="rounded-md">
+          <img src="/favicon.svg" width="28" height="28" alt="" aria-hidden="true">
           <span class="text-base font-bold tracking-tight">Jetlag</span>
         </a>
 

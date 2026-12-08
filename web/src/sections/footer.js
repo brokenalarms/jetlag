@@ -6,7 +6,7 @@ export function renderFooter() {
       <div class="mx-auto max-w-6xl">
         <div class="flex flex-col items-center justify-between gap-6 sm:flex-row">
           <div class="flex items-center gap-2">
-            <img src="/apple-touch-icon.png" width="22" height="22" alt="" aria-hidden="true" class="rounded-md">
+            <img src="/favicon.svg" width="22" height="22" alt="" aria-hidden="true">
             <span class="text-sm font-bold text-white">Jetlag</span>
           </div>
 
