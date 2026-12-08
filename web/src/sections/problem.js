@@ -106,8 +106,8 @@ export function render() {
             moment they were captured, correctly relative to each other.
           </p>
           <p class="text-sm leading-relaxed text-white/55">
-            What can't be fixed: if your device clock was set to the wrong hour — not just the wrong
-            timezone — there's no metadata to recover the true capture time from.
+            What metadata can't tell you: if a camera clock was set to the wrong hour — not just the wrong
+            timezone — nothing in the file says by how much. If you know the drift, one time offset shifts the whole batch.
           </p>
         </div>
 

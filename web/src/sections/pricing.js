@@ -2,11 +2,10 @@ import { renderSectionHeader } from '../components/section-header.js'
 import { BUY_URL, FREE_FILE_LIMIT, PRICE } from '../content.js'
 
 const freeFeatures = [
-  'Full pipeline: import, tag, fix timestamps, organize',
-  'All camera profiles (GoPro, iPhone, DJI, Insta360…)',
-  'Dry-run preview mode',
-  'Date-based folder organization',
-  `Up to ${FREE_FILE_LIMIT} files per run`,
+  'Full pipeline: copy, tag, set timestamps, file by date, Gyroflow',
+  'Profiles for every camera you own',
+  'Preview every change before it applies',
+  'Verify cards against every backup, with no file limit',
 ]
 
 const proFeatures = [
@@ -111,7 +110,7 @@ export function render() {
         <!-- FAQ -->
         <div class="mt-16 grid gap-4 sm:grid-cols-2 max-w-3xl mx-auto">
           ${[
-            [`What is the ${FREE_FILE_LIMIT}-file limit?`, `The free version processes up to ${FREE_FILE_LIMIT} files per pipeline run. For most day trips with one or two cameras, that's plenty. Pro removes the limit entirely.`],
+            [`What is the ${FREE_FILE_LIMIT}-file limit?`, `The free version imports up to ${FREE_FILE_LIMIT} files per run. For most day trips with one or two cameras, that's plenty. Verify has no limit. Pro removes the import limit entirely.`],
             ['Is it really a one-time purchase?', 'Yes. Pay once, use Jetlag Pro forever. No monthly fee, no annual renewal.'],
             ['Does it run natively on Apple Silicon?', 'Yes, no Rosetta. Jetlag is a native SwiftUI app — no Electron, no web runtime.'],
             ['Can I try it before buying?', `Yes. Download the free version and run it on your footage. The full pipeline works — you're only limited to ${FREE_FILE_LIMIT} files per run.`],

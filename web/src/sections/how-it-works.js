@@ -3,23 +3,28 @@ import { renderSectionHeader } from '../components/section-header.js'
 const steps = [
   {
     number: '01',
-    title: 'Connect your SD card',
-    description: 'Plug in your memory card or point Jetlag at any folder of raw footage. It reads your camera profile to know which file extensions to look for.',
+    title: 'Plug in the card',
+    description: 'Or point Jetlag at any folder of footage or photos. The camera profile says which files to take and which sidecars go with them.',
   },
   {
     number: '02',
-    title: 'Pick a profile & timezone',
-    description: 'Select the camera profile you set up once. Set the timezone where you shot (the offset that goes with DateTimeOriginal). That\'s it.',
+    title: 'Say where you shot',
+    description: 'Pick the profile, then the country or timezone, and a trip name if you want one. Filenames can be the time source for cameras that write the time into them.',
   },
   {
     number: '03',
-    title: 'Dry run, then apply',
-    description: 'Preview every timestamp change and file move before committing. When you\'re satisfied, hit Apply. Jetlag processes one file at a time — safe to interrupt.',
+    title: 'Preview, then apply',
+    description: 'See every timestamp change and file move before anything happens. Apply copies each file off the card, fixes it and files it, one file at a time, so a cut-off run is safe to resume.',
   },
   {
     number: '04',
+    title: 'Verify, then wipe',
+    description: 'Once your backups have run, Verify checks every file on the card against every backup location. When it says every file is on every location, the card is safe to format.',
+  },
+  {
+    number: '05',
     title: 'Import to your editor',
-    description: 'Drag your organized folder into your video editor. The "Content Created" column shows the corrected shoot times and your multi-camera timeline just… works.',
+    description: 'Import the dated folders by reference. "Content Created" shows when each clip was really shot, and footage from every camera interleaves on the timeline.',
   },
 ]
 
@@ -31,7 +36,7 @@ export function render() {
       <div class="mx-auto max-w-5xl">
         ${renderSectionHeader({
           label: 'How it works',
-          title: 'From card to cut in four steps',
+          title: 'From card to cut in five steps',
         })}
 
         <div class="relative">
@@ -62,7 +67,7 @@ export function render() {
         <div class="mt-14 rounded-2xl border border-white/8 bg-white/4 p-6">
           <p class="text-xs uppercase tracking-widest text-white/55 font-medium mb-4">Pipeline overview</p>
           <div class="flex flex-wrap items-center gap-2 text-sm">
-            ${['Import from card', 'Tag', 'Fix timestamps', 'Organize by date', 'Generate Gyroflow'].map((step, i, arr) => /* html */`
+            ${['Copy from card', 'Tag', 'Set timestamps', 'File by date', 'Gyroflow', 'Archive source'].map((step, i, arr) => /* html */`
               <span class="rounded-lg border px-3 py-1.5 text-xs font-medium
                 ${i % 2 === 0
                   ? 'border-accent/20 bg-accent/8 text-accent/80'
@@ -71,8 +76,8 @@ export function render() {
             `).join('')}
           </div>
           <p class="mt-4 text-xs text-white/55">
-            Each step is independently toggleable. Run just timestamp fixing on existing footage,
-            or run the full import → organize → gyroflow pipeline from a memory card.
+            Copying, timestamps and filing run every time; tagging, Gyroflow and archiving the source
+            are yours to switch off. The source is only read: every change is made to the copies.
           </p>
         </div>
       </div>
