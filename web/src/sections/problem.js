@@ -31,7 +31,7 @@ export const SCENARIOS = [
   {
     num: '02',
     title: 'GoPro shot ten minutes after iPhone — appearing seven hours later',
-    body: `You shoot a market stall on your iPhone at 08:00, then pull out the GoPro ten minutes later. GoPro doesn't embed a timezone in DateTimeOriginal. Your editor falls back to the file's birth time, which gets set to whenever you copied the SD card — hours after the fact. The right time is in the file; it just needs pairing with your timezone.`,
+    body: `You shoot a market stall on your iPhone at 08:00, then pull out the GoPro ten minutes later. GoPro doesn't embed a timezone in DateTimeOriginal. Editors that date clips by when the file was created, or fall back to it when they can't read the capture time, use the moment you copied the SD card — hours after the fact. The right time is in the file; it just needs pairing with your timezone.`,
     before: {
       clips: [
         { day: 0, time: '08:00', tz: '[+08:00]',   correct: true,  file: 'IMG_0812.MOV', color: 'green' },
@@ -50,7 +50,7 @@ export const SCENARIOS = [
   {
     num: '03',
     title: 'A time zone your editor can\'t read',
-    body: `Your iPhone stores its time zone with every clip. Many cameras leave it out, or write it in their own format your editor doesn't recognise. Either way the editor guesses, picks the zone you are editing in, and back home in London a Tokyo sunset clip (18:09, +09:00) lands at 03:09 the next morning, nine hours after the phone clip filmed beside it.`,
+    body: `Your iPhone stores its time zone with every clip. Many cameras leave it out, or write it in a custom format your editor doesn't recognize. Either way the editor guesses, picks the zone you are editing in, and back home in London a Tokyo sunset clip (18:09, +09:00) lands at 03:09 the next morning, nine hours after the phone clip filmed beside it.`,
     before: {
       clips: [
         { day: 0, time: '18:07', tz: '[+09:00]',        correct: true,  file: 'IMG_1204.MOV', color: 'green'  },

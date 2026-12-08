@@ -19,7 +19,7 @@ const groups = [
     features: [
       { title: 'One shared library, not a copy per project', description: 'All source footage lives in one library, by camera, then year, trip and day: Source Video / GoPro / 2025 / Japan / 2025-10-05, apart from any project. Projects reference it, so footage stays easy to reuse in the next edit instead of being duplicated into each one over time.' },
       { title: 'One workflow, every time', description: 'Jetlag gives you an opinionated workflow: every import runs the same steps in the same order, copying off the card, tagging with the camera, aligning the time and filing into the library. It looks the same after every trip.' },
-      { title: 'Set up each camera once', description: 'Point Jetlag at a card and it reads which camera shot it. The profile keeps where the card mounts, which files and sidecar files to take, and the tags to add. After that, pick the profile for that camera, say where you shot, and go.' },
+      { title: 'Set up each camera once', description: 'Point Jetlag at a card and it reads which camera shot it. The profile keeps where the card mounts, which files to take, and the tags to add. After that, pick the profile for that camera, say where you shot, and go.' },
       { title: 'Gyroflow projects, made for you', description: 'For cameras that record gyro data, like GoPro and Insta360, Jetlag writes a Gyroflow stabilization project beside each clip with your zoom settings. Turn it on per camera; it needs Gyroflow installed.' },
     ],
   },
@@ -27,7 +27,7 @@ const groups = [
     job: 'Verify',
     title: 'Make sure your card is backed up before you wipe it',
     features: [
-      { title: 'Backed up everywhere you require', description: 'Choose the locations every file must be on: a drive, a NAS, both, or more. Verify checks every file on the card against each one and lists anything missing. When every file is on every location, the card is safe to wipe.' },
+      { title: 'Backed up everywhere you require', description: 'Choose where every file must make it to for your own peace of mind: a drive, a NAS, cloud storage, or all of them. Verify checks every file on the card against each one and lists anything missing. When every file is on every location, the card is safe to wipe.' },
       { title: 'Finds your files even after the import changed them', description: 'Verify compares the footage itself, so it still finds a clip that Jetlag renamed or rewrote, and can hash each copy against the card if you want certainty.' },
     ],
   },

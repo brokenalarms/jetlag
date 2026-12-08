@@ -4,7 +4,7 @@ const steps = [
   {
     number: '01',
     title: 'Plug in the card',
-    description: 'Or point Jetlag at any folder of footage or photos. The camera profile says which files to take and which sidecars go with them.',
+    description: 'Or point Jetlag at any folder of footage or photos. The camera profile says which files to take.',
   },
   {
     number: '02',
