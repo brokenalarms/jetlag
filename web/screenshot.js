@@ -60,7 +60,9 @@ await new Promise((resolve, reject) => {
   server.on('error', reject)
 })
 
-const browser = await chromium.launch()
+// CHROMIUM_PATH points at a Chromium other than the pinned Playwright's own
+// build, e.g. a container's preinstalled browser (see docs/environment.md).
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
 const page = await browser.newPage()
 await page.setViewportSize({ width: 1440, height: 900 })
 await page.goto('http://localhost:4173')
