@@ -11,6 +11,10 @@ website always share the same hex values from a single source of truth.
 
 COLORSET_MAP lists every token the app reads (Theme.swift). The background
 tokens are web-only: the app uses system backgrounds.
+
+Each color set has two appearances: the token's value for dark mode, and its
+"light-mode" value for light mode, where the bright dark-mode value would be
+unreadable on a white window. Every mapped token must have a light-mode value.
 """
 import argparse
 import json
@@ -19,10 +23,6 @@ import sys
 
 COLORSET_MAP = {
     "accent":       "AccentColor",
-    "neon-pink":    "NeonPink",
-    "neon-yellow":  "NeonYellow",
-    "neon-cyan":    "NeonCyan",
-    "neon-purple":  "NeonPurple",
 }
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -35,52 +35,57 @@ def hex_to_rgb_float(hex_color: str) -> tuple[float, float, float]:
     return int(h[0:2], 16) / 255.0, int(h[2:4], 16) / 255.0, int(h[4:6], 16) / 255.0
 
 
-def make_colorset(hex_color: str) -> dict:
+def _color(hex_color: str) -> dict:
     r, g, b = hex_to_rgb_float(hex_color)
     return {
+        "color-space": "srgb",
+        "components": {
+            "alpha": "1.000",
+            "red":   f"{r:.3f}",
+            "green": f"{g:.3f}",
+            "blue":  f"{b:.3f}",
+        },
+    }
+
+
+def make_colorset(dark_hex: str, light_hex: str) -> dict:
+    return {
         "colors": [
+            {"color": _color(light_hex), "idiom": "universal"},
             {
-                "color": {
-                    "color-space": "srgb",
-                    "components": {
-                        "alpha": "1.000",
-                        "red":   f"{r:.3f}",
-                        "green": f"{g:.3f}",
-                        "blue":  f"{b:.3f}",
-                    },
-                },
+                "appearances": [{"appearance": "luminosity", "value": "dark"}],
+                "color": _color(dark_hex),
                 "idiom": "universal",
-            }
+            },
         ],
         "info": {"author": "xcode", "version": 1},
     }
 
 
-def colorset_text(hex_color: str) -> str:
-    return json.dumps(make_colorset(hex_color), indent=2) + "\n"
+def colorset_text(dark_hex: str, light_hex: str) -> str:
+    return json.dumps(make_colorset(dark_hex, light_hex), indent=2) + "\n"
 
 
 def contents_path(colorset_name: str) -> str:
     return os.path.join(XCASSETS_PATH, f"{colorset_name}.colorset", "Contents.json")
 
 
-def write(colors: dict) -> None:
+def write(colors: dict, light: dict) -> None:
     for token_key, colorset_name in COLORSET_MAP.items():
-        hex_color = colors[token_key]
         path = contents_path(colorset_name)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w") as f:
-            f.write(colorset_text(hex_color))
-        print(f"  {colorset_name}.colorset  ({hex_color})")
+            f.write(colorset_text(colors[token_key], light[token_key]))
+        print(f"  {colorset_name}.colorset  (dark {colors[token_key]}, light {light[token_key]})")
     print("Done.")
 
 
-def check(colors: dict) -> int:
+def check(colors: dict, light: dict) -> int:
     """Return the number of color sets that are missing or differ from tokens."""
     drifted = 0
     for token_key, colorset_name in COLORSET_MAP.items():
         path = contents_path(colorset_name)
-        expected = make_colorset(colors[token_key])
+        expected = make_colorset(colors[token_key], light[token_key])
         try:
             with open(path) as f:
                 actual = json.load(f)
@@ -105,11 +110,12 @@ def main() -> None:
     args = parser.parse_args()
 
     with open(TOKENS_PATH) as f:
-        colors = json.load(f)["colors"]
+        tokens = json.load(f)
+    colors, light = tokens["colors"], tokens["light-mode"]
 
     if args.check:
-        sys.exit(1 if check(colors) else 0)
-    write(colors)
+        sys.exit(1 if check(colors, light) else 0)
+    write(colors, light)
 
 
 if __name__ == "__main__":

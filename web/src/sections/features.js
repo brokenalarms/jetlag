@@ -58,16 +58,16 @@ export function render() {
 
         <!-- Camera logos strip -->
         <div class="mt-14 text-center">
-          <p class="text-xs uppercase tracking-widest text-white/25 font-medium mb-6">Works with footage from</p>
+          <p class="text-xs uppercase tracking-widest text-white/55 font-medium mb-6">Works with footage from</p>
           <div class="flex flex-wrap items-center justify-center gap-8">
             ${['GoPro', 'iPhone', 'DJI', 'Insta360', 'Sony', 'Canon'].map(cam => /* html */`
-              <span class="text-sm font-semibold text-white/30">${cam}</span>
+              <span class="text-sm font-semibold text-white/55">${cam}</span>
             `).join('')}
           </div>
         </div>
 
         <!-- Import by reference callout -->
-        <div class="mt-10 rounded-2xl border border-neon-pink/20 bg-neon-pink/5 p-6">
+        <div class="mt-10 rounded-2xl border border-accent/20 bg-accent/5 p-6">
           <div class="flex gap-4 items-start">
             <div class="feature-icon flex-shrink-0">
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">

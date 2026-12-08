@@ -71,7 +71,7 @@ function renderAxis(scale) {
           <div class="absolute top-0 flex flex-col items-center"
                style="left:${pct}%; transform:translateX(-50%)">
             <div class="h-1.5 w-px ${isNewDay ? 'bg-white/20' : 'bg-white/10'}"></div>
-            <div class="text-[9px] mt-0.5 whitespace-nowrap ${isNewDay ? 'text-white/30' : 'text-white/20'}">${label}</div>
+            <div class="text-[9px] mt-0.5 whitespace-nowrap ${isNewDay ? 'text-white/55' : 'text-white/55'}">${label}</div>
           </div>
         `).join('')}
       </div>
@@ -121,22 +121,22 @@ export function renderInteractiveTimeline({ scale, clips, beforeCaption }, idx) 
         </div>
         <input type="range" min="0" max="100" value="0" class="timeline-range flex-1">
         <div class="flex items-center gap-2 flex-shrink-0">
-          <span class="text-xs font-semibold uppercase tracking-widest text-white/20 tl-after-label">After</span>
-          <div class="h-2 w-2 rounded-full bg-neon-pink/30 tl-dot-after"></div>
+          <span class="text-xs font-semibold uppercase tracking-widest text-white/55 tl-after-label">After</span>
+          <div class="h-2 w-2 rounded-full bg-accent/30 tl-dot-after"></div>
         </div>
       </div>
       <div class="space-y-2">
         ${clips.map(({ before: b, beforeOffset }) => {
           const c       = colorMap[b.color]
-          const tzClass = b.correct ? 'text-white/25' : 'text-red-400/70'
+          const tzClass = b.correct ? 'text-white/55' : 'text-red-400/70'
           const dayTag  = multiDay
-            ? `<div class="text-[9px] text-white/20 mb-0.5 tl-day">Day ${(b.day ?? 0) + 1}</div>`
+            ? `<div class="text-[9px] text-white/55 mb-0.5 tl-day">Day ${(b.day ?? 0) + 1}</div>`
             : ''
           return /* html */`
             <div class="flex items-center gap-2 sm:gap-3">
               <div class="w-20 sm:w-28 text-right font-mono leading-tight flex-shrink-0">
                 ${dayTag}
-                <div class="text-[10px] sm:text-xs text-white/35 tl-time">${b.time}</div>
+                <div class="text-[10px] sm:text-xs text-white/55 tl-time">${b.time}</div>
                 <div class="text-[9px] sm:text-[10px] tl-tz ${tzClass}">${b.tz}</div>
               </div>
               <div class="relative h-7 flex-1 min-w-0">
@@ -148,8 +148,8 @@ export function renderInteractiveTimeline({ scale, clips, beforeCaption }, idx) 
         }).join('')}
       </div>
       ${renderAxis(scale)}
-      <p class="mt-3 text-xs tl-caption text-white/30">${beforeCaption}</p>
-      <p class="mt-2 text-[10px] text-white/20 timeline-hint tl-hint flex items-center gap-1.5">
+      <p class="mt-3 text-xs tl-caption text-white/55">${beforeCaption}</p>
+      <p class="mt-2 text-[10px] text-white/55 timeline-hint tl-hint flex items-center gap-1.5">
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path d="M2 6h8M8 4l2 2-2 2" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
@@ -201,13 +201,13 @@ export function initTimelineSliders(scenarios) {
 
       const isAfter = t >= 0.5
       caption.textContent = isAfter ? data.afterCaption : data.beforeCaption
-      caption.className   = `mt-3 text-xs tl-caption ${isAfter ? 'text-' : 'text-white/30'}`
+      caption.className   = `mt-3 text-xs tl-caption ${isAfter ? 'text-' : 'text-white/55'}`
 
       beforeLabel.className = `text-xs font-semibold uppercase tracking-widest tl-before-label ${t < 0.5 ? 'text-red-400/80' : 'text-red-400/30'}`
-      afterLabel.className  = `text-xs font-semibold uppercase tracking-widest tl-after-label ${t >= 0.5 ? 'text-green-400' : 'text-white/20'}`
+      afterLabel.className  = `text-xs font-semibold uppercase tracking-widest tl-after-label ${t >= 0.5 ? 'text-green-400' : 'text-white/55'}`
 
       dotBefore.className = `h-2 w-2 rounded-full tl-dot bg-red-400`
-      dotAfter.className  = `h-2 w-2 rounded-full tl-dot-after ${t >= 0.5 ? 'bg-green-500/30': 'bg-neon-pink'}`
+      dotAfter.className  = `h-2 w-2 rounded-full tl-dot-after ${t >= 0.5 ? 'bg-green-500/30': 'bg-accent'}`
 
       card.classList.toggle('timeline-active', t >= 0.5)
       range.classList.toggle('past-half', t >= 0.5)

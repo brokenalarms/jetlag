@@ -29,7 +29,7 @@ describe('cssVariables', () => {
   test('emits one variable per token', () => {
     const vars = cssVariables(tokens.colors)
     expect(Object.keys(vars)).toEqual(Object.keys(tokens.colors).map(name => `--${name}`))
-    expect(vars['--neon-pink']).toBe('255 45 120')
+    expect(vars['--accent']).toBe('255 45 120')
   })
 })
 

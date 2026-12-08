@@ -14,17 +14,12 @@ export default {
         mono: ['"SF Mono"', '"Fira Code"', 'Consolas', 'monospace'],
       },
       colors: {
-        // "amber" key kept so existing section classes (text-amber-400, bg-amber-500/x) pick up the new neon values
-        amber: {
+        // The one brand accent and its lighter shades, from design/tokens.json.
+        accent: {
+          DEFAULT: tokens.colors['accent'],
           300: tokens.colors['accent-lighter'],
           400: tokens.colors['accent-light'],
           500: tokens.colors['accent'],
-        },
-        neon: {
-          pink:   tokens.colors['neon-pink'],
-          yellow: tokens.colors['neon-yellow'],
-          cyan:   tokens.colors['neon-cyan'],
-          purple: tokens.colors['neon-purple'],
         },
         neutral: {
           850: tokens.colors['bg-elevated'],

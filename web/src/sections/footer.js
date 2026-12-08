@@ -10,14 +10,14 @@ export function renderFooter() {
             <span class="text-sm font-bold text-white">Jetlag</span>
           </div>
 
-          <div class="flex items-center gap-8 text-sm text-white/35">
+          <div class="flex items-center gap-8 text-sm text-white/55">
             <a href="#features" class="hover:text-white/70 transition-colors">Features</a>
             <a href="#pricing" class="hover:text-white/70 transition-colors">Pricing</a>
             <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer" class="hover:text-white/70 transition-colors">GitHub</a>
             <a href="${SUPPORT_URL}" target="_blank" rel="noopener noreferrer" class="hover:text-white/70 transition-colors">Support</a>
           </div>
 
-          <p class="text-xs text-white/25">
+          <p class="text-xs text-white/55">
             &copy; ${new Date().getFullYear()} Jetlag. Made for filmmakers.
           </p>
         </div>

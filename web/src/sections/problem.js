@@ -85,7 +85,7 @@ export function render() {
           ${SCENARIOS.map((s, idx) => /* html */`
             <div>
               <div class="mb-5 flex gap-3 items-start">
-                <span class="mt-0.5 flex-shrink-0 font-mono text-xs font-bold text-amber-400/80 border border-amber-500/25 rounded px-1.5 py-0.5 leading-tight">${s.num}</span>
+                <span class="mt-0.5 flex-shrink-0 font-mono text-xs font-bold text-accent-400/80 border border-accent-500/25 rounded px-1.5 py-0.5 leading-tight">${s.num}</span>
                 <div>
                   <h3 class="text-base font-semibold text-white mb-1.5">${s.title}</h3>
                   <p class="text-sm leading-relaxed text-white/50 max-w-2xl">${s.body}</p>
@@ -98,14 +98,14 @@ export function render() {
 
         <!-- What Jetlag actually fixes -->
         <div class="mt-14 max-w-3xl mx-auto rounded-2xl border border-white/8 bg-white/3 px-6 py-5 space-y-2">
-          <p class="text-sm leading-relaxed text-white/45">
+          <p class="text-sm leading-relaxed text-white/55">
             <span class="font-semibold text-white/70">What actually gets corrected.</span>
             Jetlag fixes timezone labelling relative to UTC — a clip shot at 10am in Seoul is stamped
             10:00+09:00 (01:00 UTC). It will display as 10am in Seoul, 2am in Berlin, 6pm the day before
             in New York — wherever your editor's timezone is set. Clips slot into the timeline at the
             moment they were captured, correctly relative to each other.
           </p>
-          <p class="text-sm leading-relaxed text-white/35">
+          <p class="text-sm leading-relaxed text-white/55">
             What can't be fixed: if your device clock was set to the wrong hour — not just the wrong
             timezone — there's no metadata to recover the true capture time from.
           </p>

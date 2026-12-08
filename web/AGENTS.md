@@ -21,9 +21,9 @@ Vanilla JS with template literals (no framework) — each section is a self-cont
 
 `design/tokens.json` is the single source of truth for colors, shared between web and the macOS app. Don't define colors in CSS or Tailwind config directly — always go through tokens. The pipeline:
 
-- Web: `design/tokens.json` → `web/tokens.js` → `tailwind.config.js` at build time. Tokens become Tailwind colours (`neon-*`, `amber-*` for the accent shades, `neutral-850/925/950` for the backgrounds) and `:root` CSS variables holding `r g b` triplets. In `style.css` write `rgb(var(--neon-pink))` or `rgb(var(--neon-pink) / 0.3)`, never a hex or `rgba(...)` of a token colour.
+- Web: `design/tokens.json` → `web/tokens.js` → `tailwind.config.js` at build time. Tokens become Tailwind colours (`accent`, with `accent-300/400/500` for its shades, and `neutral-850/925/950` for the backgrounds) and `:root` CSS variables holding `r g b` triplets. In `style.css` write `rgb(var(--accent))` or `rgb(var(--accent) / 0.3)`, never a hex or `rgba(...)` of a token colour. The site has one brand colour, the accent; other hues are only for meaning (success and failure in the timeline).
 - macOS app: `design/tokens.json` → `design/generate-colorsets.py` → `Assets.xcassets` color sets. `python3 design/generate-colorsets.py --check` exits 1 if the colour sets have drifted from the tokens.
-- App icon, favicons and the nav/footer logo: `design/generate-app-icon.py` draws the mark (globe and playhead) from one geometry, in the `neon-pink` and `bg-primary` tokens, and writes `AppIcon.png`, `apple-touch-icon.png`, `favicon.png` and `favicon.svg`.
+- App icon, favicons and the nav/footer logo: `design/generate-app-icon.py` draws the mark (globe and playhead) from one geometry, in the `accent` and `bg-primary` tokens, and writes `AppIcon.png`, `apple-touch-icon.png`, `favicon.png` and `favicon.svg`.
 
 Changing a color in `tokens.json` updates the website at the next build; re-run `generate-colorsets.py` for the app.
 

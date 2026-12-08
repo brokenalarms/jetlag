@@ -18,7 +18,7 @@ const proFeatures = [
 
 function checkIcon(color = 'pink') {
   const colors = {
-    pink:  'text-neon-pink',
+    pink:  'text-accent',
     white: 'text-white/60',
   }
   return /* html */`
@@ -49,7 +49,7 @@ export function render() {
               <div class="mt-3 flex items-baseline gap-1">
                 <span class="text-4xl font-bold text-white">Free</span>
               </div>
-              <p class="mt-2 text-sm text-white/45">Start using Jetlag today, no purchase required.</p>
+              <p class="mt-2 text-sm text-white/55">Start using Jetlag today, no purchase required.</p>
             </div>
 
             <ul class="flex-1 space-y-3 mb-8">
@@ -59,8 +59,8 @@ export function render() {
                   <span>${f}</span>
                 </li>
               `).join('')}
-              <li class="flex items-start gap-3 text-sm text-white/35 mt-2 pt-2 border-t border-white/8">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-white/25 flex-shrink-0 mt-0.5" aria-hidden="true">
+              <li class="flex items-start gap-3 text-sm text-white/55 mt-2 pt-2 border-t border-white/8">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-white/55 flex-shrink-0 mt-0.5" aria-hidden="true">
                   <path d="M4 8h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                 </svg>
                 <span>${FREE_FILE_LIMIT}-file limit per run</span>
@@ -73,18 +73,18 @@ export function render() {
           </div>
 
           <!-- Pro tier -->
-          <div class="relative rounded-2xl border border-neon-pink/30 bg-gradient-to-b from-neon-pink/8 to-transparent p-6 flex flex-col glow-amber">
+          <div class="relative rounded-2xl border border-accent/30 bg-gradient-to-b from-accent/8 to-transparent p-6 flex flex-col glow-accent">
             <div class="absolute -top-3 left-6">
-              <span class="rounded-full bg-neon-pink px-3 py-1 text-xs font-bold text-white uppercase tracking-wide">Most popular</span>
+              <span class="rounded-full bg-accent px-3 py-1 text-xs font-bold text-white uppercase tracking-wide">Most popular</span>
             </div>
 
             <div class="mb-6 mt-2">
               <h3 class="text-lg font-bold text-white">Jetlag Pro</h3>
               <div class="mt-3 flex items-baseline gap-1">
                 <span class="text-4xl font-bold text-white">${PRICE}</span>
-                <span class="text-sm text-white/40">one time</span>
+                <span class="text-sm text-white/55">one time</span>
               </div>
-              <p class="mt-2 text-sm text-white/45">Unlock unlimited processing, forever.</p>
+              <p class="mt-2 text-sm text-white/55">Unlock unlimited processing, forever.</p>
             </div>
 
             <ul class="flex-1 space-y-3 mb-8">
@@ -99,13 +99,13 @@ export function render() {
             <a href="${BUY_URL}" class="btn-primary w-full justify-center">
               Buy Jetlag Pro — ${PRICE}
             </a>
-            <p class="mt-3 text-center text-xs text-white/30">Secure checkout via Paddle. Instant license delivery.</p>
+            <p class="mt-3 text-center text-xs text-white/55">Secure checkout via Paddle. Instant license delivery.</p>
           </div>
         </div>
 
         <!-- License key entry -->
         <div class="mt-10 mx-auto max-w-md text-center">
-          <p class="text-sm text-white/40 mb-4">Already purchased? Activate your license in the app via <strong class="text-white/60">Preferences → License</strong>, or enter your key directly when prompted on first use.</p>
+          <p class="text-sm text-white/55 mb-4">Already purchased? Activate your license in the app via <strong class="text-white/60">Preferences → License</strong>, or enter your key directly when prompted on first use.</p>
         </div>
 
         <!-- FAQ -->
@@ -118,7 +118,7 @@ export function render() {
           ].map(([q, a]) => /* html */`
             <div class="card">
               <h4 class="text-sm font-semibold text-white mb-2">${q}</h4>
-              <p class="text-sm text-white/45 leading-relaxed">${a}</p>
+              <p class="text-sm text-white/55 leading-relaxed">${a}</p>
             </div>
           `).join('')}
         </div>
