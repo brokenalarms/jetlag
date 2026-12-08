@@ -2,7 +2,7 @@
 
 ## Design intent
 
-The site uses an 80s neon/retro aesthetic — spray-paint headline effects, VHS scanlines, CRT screen boxes, dark backgrounds with neon accent colors. This is intentional; don't "clean it up" or modernize the visual style.
+The site is dark with one pink accent (the app icon's playhead colour). Headlines are plain type in Space Grotesk (bundled, not fetched); motion is limited to entrance fades and scroll reveals, all of which the `prefers-reduced-motion` rule in `style.css` turns off, and nothing loops. The earlier neon effects (spray-paint glow, VHS scanlines and glitch, CRT box, gradient text) were removed for legibility and WCAG 2.2.2; `web/tests/dist.test.js` holds the motion rules.
 
 Vanilla JS with template literals (no framework) — each section is a self-contained render function. This is deliberate; don't introduce React/Vue/etc.
 

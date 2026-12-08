@@ -12,6 +12,8 @@ export default {
       fontFamily: {
         sans: ['-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Helvetica', 'Arial', 'sans-serif'],
         mono: ['"SF Mono"', '"Fira Code"', 'Consolas', 'monospace'],
+        // Headlines only (h1, section h2); body text stays the system face.
+        display: ['"Space Grotesk Variable"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
       },
       colors: {
         // The one brand accent and its lighter shades, from design/tokens.json.

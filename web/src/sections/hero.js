@@ -5,11 +5,9 @@ export const id = 'hero'
 export function render() {
   return /* html */`
     <section id="${id}" class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 pt-24 pb-16">
-      <!-- Background glows: pink centre, green lower-left, pink upper-right -->
-      <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+      <!-- Background glow: one soft accent wash behind the headline -->
+      <div class="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
         <div class="h-[600px] w-[600px] rounded-full bg-accent/10 blur-3xl"></div>
-        <div class="absolute h-[400px] w-[400px] rounded-full bg-accent-500/10 blur-3xl -translate-x-48 translate-y-32"></div>
-        <div class="absolute h-[300px] w-[300px] rounded-full bg-accent/8 blur-3xl translate-x-48 -translate-y-16"></div>
       </div>
 
       <!-- Badge -->
@@ -17,14 +15,11 @@ export function render() {
         <span class="section-label">macOS App</span>
       </div>
 
-      <!-- Headline: headline-wrap IS the CRT screen (dark box, rounded, scanlines via vhs-scanlines).
-           h1 stays transparent so drop-shadow glows around the text only, inside the screen. -->
-      <div class="headline-wrap vhs-scanlines animate-fade-up opacity-0 mx-4 sm:mx-6" style="opacity:0;animation-delay:0.2s">
-        <h1 class="spray-paint vhs-glitch relative mx-auto max-w-3xl text-center text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-7xl">
-          Every camera.<br>
-          <span class="text-gradient">One timeline.</span>
-        </h1>
-      </div>
+      <!-- Headline: plain type, the accent on the payoff line -->
+      <h1 class="animate-fade-up opacity-0 font-display relative mx-auto max-w-3xl text-center text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-7xl" style="opacity:0;animation-delay:0.2s">
+        Every camera.<br>
+        <span class="text-accent">One timeline.</span>
+      </h1>
 
       <!-- Subheadline -->
       <p class="animate-fade-up opacity-0 mx-auto mt-6 max-w-xl text-center text-lg leading-relaxed text-white/55" style="animation-delay: 0.35s">
@@ -68,10 +63,12 @@ export function render() {
                 <div class="h-4 w-4 rounded bg-accent/50"></div>
                 <span class="text-xs text-accent font-medium">Workflow</span>
               </div>
-              <div class="flex items-center gap-2 rounded-lg px-3 py-2">
-                <div class="h-4 w-4 rounded bg-white/15"></div>
-                <span class="text-xs text-white/55">Profiles</span>
-              </div>
+              ${['Profiles', 'Verify'].map(name => /* html */`
+                <div class="flex items-center gap-2 rounded-lg px-3 py-2">
+                  <div class="h-4 w-4 rounded bg-white/15"></div>
+                  <span class="text-xs text-white/60">${name}</span>
+                </div>
+              `).join('')}
             </div>
             <!-- Main content -->
             <div class="p-5 space-y-4">
@@ -85,9 +82,9 @@ export function render() {
               <div class="space-y-2">
                 <div class="text-xs text-white/55 uppercase tracking-widest font-medium">Pipeline</div>
                 <div class="flex items-center gap-1">
-                  ${['Import', 'Tag', 'Fix Time', 'Organize', 'Gyroflow'].map((step, i) => /* html */`
-                    <div class="rounded px-2 py-1 text-xs font-medium ${i === 0 || i === 2 ? 'bg-accent/20 text-accent' : i < 4 ? 'bg-accent-500/20 text-accent-300' : 'bg-white/5 text-white/55'}">${step}</div>
-                    ${i < 4 ? '<div class="text-white/55 text-xs">›</div>' : ''}
+                  ${['Ingest', 'Tag', 'Set Timestamps', 'Organize', 'Gyroflow'].map((step, i, steps) => /* html */`
+                    <div class="rounded px-2 py-1 text-xs font-medium ${i < 4 ? 'bg-accent/15 text-accent-300' : 'bg-white/5 text-white/55'}">${step}</div>
+                    ${i < steps.length - 1 ? '<div class="text-white/55 text-xs" aria-hidden="true">›</div>' : ''}
                   `).join('')}
                 </div>
               </div>

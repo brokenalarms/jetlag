@@ -54,3 +54,32 @@ describe('built stylesheet', () => {
     }
   })
 })
+
+describe('motion and fonts in the built stylesheet', () => {
+  const css = readdirSync(`${dist}assets`)
+    .filter(f => f.endsWith('.css'))
+    .map(f => readFileSync(`${dist}assets/${f}`, 'utf8'))
+    .join('')
+  const reduced = css.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*?\}\s*)\}/)
+
+  // WCAG 2.2.2: people who ask their system for less motion get none. One
+  // rule shortens every animation and transition to nothing on every element.
+  test('reduced motion turns off every animation and transition', () => {
+    expect(reduced).not.toBeNull()
+    const body = reduced[1]
+    expect(body).toMatch(/\*[^{]*\{[^}]*animation-duration:\s*\.?0?\.01ms\s*!important/)
+    expect(body).toMatch(/transition-duration:\s*\.?0?\.01ms\s*!important/)
+  })
+
+  // Nothing loops forever: an endless animation can't be paused, which
+  // WCAG 2.2.2 forbids for motion lasting over five seconds.
+  test('no animation repeats forever', () => {
+    expect(css).not.toMatch(/\binfinite\b/)
+  })
+
+  // The headline face ships with the site: no request goes to a font CDN.
+  test('the display face is bundled, not fetched from a third party', () => {
+    expect(css).toMatch(/font-family:\s*["']?Space Grotesk Variable/)
+    expect(css).not.toMatch(/fonts\.(googleapis|gstatic)\.com/)
+  })
+})
