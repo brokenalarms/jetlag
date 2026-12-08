@@ -29,7 +29,7 @@ export function render() {
       <!-- Subheadline -->
       <p class="animate-fade-up opacity-0 mx-auto mt-6 max-w-xl text-center text-lg leading-relaxed text-white/55" style="animation-delay: 0.35s">
         Left a camera in the wrong time zone? Tell Jetlag where you were, and clips from every camera
-        interleave in your editor. Every import is filed the same way, and no card is wiped until every file is backed up.
+        line up correctly again in your editor.
       </p>
 
       <!-- CTAs -->
