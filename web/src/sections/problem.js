@@ -49,14 +49,14 @@ export const SCENARIOS = [
   },
   {
     num: '03',
-    title: 'Camera that records no time zone, edited back home',
-    body: `Your iPhone stores its time zone with every clip. Many cameras only store the time shown on their screen. Your editor has to guess that camera's zone and picks the one you are editing in, so back home in London a Tokyo sunset clip (18:09, +09:00) lands at 03:09 the next morning, nine hours after the phone clip filmed beside it.`,
+    title: 'A time zone your editor can\'t read',
+    body: `Your iPhone stores its time zone with every clip. Many cameras leave it out, or write it in their own format your editor doesn't recognise. Either way the editor guesses, picks the zone you are editing in, and back home in London a Tokyo sunset clip (18:09, +09:00) lands at 03:09 the next morning, nine hours after the phone clip filmed beside it.`,
     before: {
       clips: [
         { day: 0, time: '18:07', tz: '[+09:00]',        correct: true,  file: 'IMG_1204.MOV', color: 'green'  },
-        { day: 1, time: '03:09', tz: '[no tz → London  ✗]', correct: false, file: 'C0042.MP4',    color: 'purple' },
+        { day: 1, time: '03:09', tz: '[read as London  ✗]', correct: false, file: 'C0042.MP4',    color: 'purple' },
       ],
-      caption: 'Camera clip lands 9 hours late — no time zone stored, read as London time',
+      caption: 'Camera clip lands 9 hours late — its time zone unread, guessed as London',
     },
     after: {
       clips: [
