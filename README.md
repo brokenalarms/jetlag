@@ -4,7 +4,7 @@
   <img src="https://github.com/brokenalarms/jetlag/blob/main/macos/Sources/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width=300>
 </div>
 
-Fix timestamps across GoPro, iPhone, drone, and cinema cameras so multi-camera footage lands in the right place in your video editor.
+A macOS app that takes footage from every camera on a trip from card to edit: it aligns every file so clips from all your cameras interleave in your video editor, files them the same way every time, and checks that every file is backed up before you wipe the card. See [docs/product-brief.md](docs/product-brief.md).
 
 ## Components
 

@@ -1,35 +1,32 @@
 import { renderSectionHeader } from '../components/section-header.js'
 
 /**
- * Features grouped by the three jobs Jetlag does, so the main benefit (getting
- * every clip's time right) leads instead of sharing equal weight with the rest.
+ * Features grouped under the three principles in docs/product-brief.md (sync,
+ * organize, verify), each led by the outcome it gives.
  */
 const groups = [
   {
     job: 'Sync',
-    title: 'Every clip at its real moment',
+    title: 'Every camera, interleaved',
     features: [
-      { title: 'Each file judged on its own evidence', description: 'A timestamp that carries its zone beats one known to be UTC, which beats a date in the filename, which beats a camera clock nothing backs up. GoPro, iPhone, DJI, Insta360 and Fujifilm each store time differently; Jetlag reads what each file actually holds. A file that is already right is left alone.' },
-      { title: 'The right zone on every side of the trip', description: 'Name the zone or just the country. Zones resolve per file, so a trip that crosses a daylight-saving change gets both sides right. Jetlag relabels the zone without moving the moment; if a camera clock drifted, one offset shifts the whole batch.' },
-      { title: '"Content Created" your editor believes', description: 'Writes the metadata dates and the macOS file birth time together, the pair Final Cut Pro reads for "Content Created" on the import screen and in the browser.' },
+      { title: 'Left a camera on the wrong time zone?', description: 'It happens on every trip. Tell Jetlag the zone you were shooting in and it aligns every file from every camera, so phone, GoPro and drone clips appear interleaved in your editor in the order they were shot. No offsets to work out, no clips to drag by hand.' },
+      { title: 'Right in Final Cut, straight away', description: 'Jetlag writes the dates Final Cut Pro reads for "Content Created", so clips sort correctly the moment you import them.' },
     ],
   },
   {
     job: 'Organize',
-    title: 'Footage filed the same way every time',
+    title: 'Files always where you expect them',
     features: [
-      { title: 'Filed by the day it was shot', description: 'Moves each clip into YYYY/Trip/YYYY-MM-DD folders by its corrected date, tags it in Finder with the camera, and cleans up the folders it empties. One file at a time, so an interrupted run picks up where it stopped.' },
-      { title: 'A profile per camera', description: 'Where the card mounts, which files count as media, the sidecars that travel with them, the camera name to write in. Jetlag checks that each file came from that camera before it writes anything.' },
-      { title: 'Gyroflow projects, ready to open', description: 'Writes a .gyroflow stabilization project beside every clip with gyro data, for the Gyroflow Toolbox plugin. Clips without gyro data are passed over.' },
+      { title: 'One workflow, every time', description: 'Jetlag is opinionated: every import runs the same steps in the same order, copying off the card, tagging with the camera, aligning the time and filing into Year / Trip / Date folders. Your library looks the same after every trip.' },
+      { title: 'Set up each camera once', description: 'A profile remembers where the card mounts, which files to take and the camera to tag them with. After that, an import is pick the profile, pick where you were, go.' },
     ],
   },
   {
     job: 'Verify',
-    title: 'Wipe the card with proof',
+    title: 'No guesswork before you wipe',
     features: [
-      { title: 'Every file, on every backup', description: 'Point Verify at a card and tick your backup locations: drives and network shares, as many as you mirror to. It finds each file on each location even after Jetlag renamed it and rewrote its metadata, because it compares the footage itself rather than the name or every byte. Anything not provably on every location is listed. Nothing passes on a guess.' },
-      { title: 'Hashes when you want them', description: 'Optionally hash every copy and compare it with the card, so a copy that is the right size but damaged is caught before the card is the only good one left.' },
-      { title: 'Nothing you cannot undo', description: 'The card is never written to: Jetlag works on copies, previews every change before it applies, and records each file\'s original name and times inside the file. Archive Source moves the card\'s folder aside only after every file made it through.' },
+      { title: 'Backed up everywhere you require', description: 'Choose the locations every file must be on: a drive, a NAS, both, or more. Verify checks every file on the card against each one and lists anything missing. When every file is on every location, the card is safe to wipe.' },
+      { title: 'Finds your files even after the import changed them', description: 'Verify compares the footage itself, so it still finds a clip that Jetlag renamed or rewrote, and can hash each copy against the card if you want certainty.' },
     ],
   },
 ]
@@ -43,7 +40,7 @@ export function render() {
         ${renderSectionHeader({
           label: 'Features',
           title: 'From card to cut, and a card safe to wipe',
-          intro: 'Three jobs every multi-camera trip needs done the same way every time: get each clip\'s time right, file it, and know it is backed up.',
+          intro: 'Sync, organize, verify: the three jobs every multi-camera trip needs, done the same way every time.',
           introClass: 'max-w-xl text-base text-white/50',
         })}
 

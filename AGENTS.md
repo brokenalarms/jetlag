@@ -6,6 +6,10 @@
   - docs/ — documentation. AGENTS.md and README.md live at repo root.
 - don't reference Claude or AGENTS.md
 
+- PRODUCT
+  - the three principles every feature and every piece of copy serves are at /docs/product-brief.md
+  - read before writing user-facing copy or proposing a feature
+
 - ARCHITECTURE
   - info at /docs/architecture.md
   - system overview, how components interact, profile system.

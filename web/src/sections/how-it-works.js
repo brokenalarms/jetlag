@@ -9,22 +9,22 @@ const steps = [
   {
     number: '02',
     title: 'Say where you shot',
-    description: 'Pick the profile, then the country or timezone, and a trip name if you want one. Filenames can be the time source for cameras that write the time into them.',
+    description: 'Pick the camera profile and the time zone or country you were shooting in, plus a trip name if you want one. That is the only thing you tell Jetlag about time.',
   },
   {
     number: '03',
     title: 'Preview, then apply',
-    description: 'See every timestamp change and file move before anything happens. Apply copies each file off the card, fixes it and files it, one file at a time, so a cut-off run is safe to resume.',
+    description: 'See every change before anything happens. Apply copies each file off the card, aligns its time and files it in the same folders as every other trip.',
   },
   {
     number: '04',
     title: 'Verify, then wipe',
-    description: 'Once your backups have run, Verify checks every file on the card against every backup location. When it says every file is on every location, the card is safe to format.',
+    description: 'Once your backups have run, Verify checks every file on the card is on every location you require. When it says so, format the card. No guesswork.',
   },
   {
     number: '05',
     title: 'Import to your editor',
-    description: 'Import the dated folders by reference. "Content Created" shows when each clip was really shot, and footage from every camera interleaves on the timeline.',
+    description: 'Import the dated folders by reference. Footage from every camera appears interleaved on the timeline, in the order it was shot.',
   },
 ]
 
