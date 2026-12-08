@@ -9,7 +9,7 @@ const groups = [
     job: 'Sync',
     title: 'Every camera, interleaved',
     features: [
-      { title: 'Left a camera on the wrong time zone?', description: 'It happens on every trip. Tell Jetlag the zone you were shooting in and it aligns every file from every camera, so phone, GoPro and drone clips appear interleaved in your editor in the order they were shot. No offsets to work out, no clips to drag by hand.' },
+      { title: 'Left a camera in the wrong time zone?', description: 'It happens on every trip. Tell Jetlag the zone you were shooting in and it aligns every file from every camera, so phone, GoPro and drone clips appear interleaved in your editor in the order they were shot. No offsets to work out, no clips to drag by hand.' },
       { title: 'Right in Final Cut, straight away', description: 'Jetlag writes the dates Final Cut Pro reads for "Content Created", so clips sort correctly the moment you import them.' },
     ],
   },

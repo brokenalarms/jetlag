@@ -8,7 +8,7 @@ features are judged against the three principles below, in this order.
 
 ### 1. Sync: footage from every camera interleaves
 
-Cameras keep their own clocks, and on a trip at least one of them is left on the wrong
+Cameras keep their own clocks, and on a trip at least one of them is left in the wrong
 time zone. Tell Jetlag the zone you were shooting in, and it aligns every file from
 every camera so they appear interleaved in your video editor, in the order they were
 shot.
