@@ -4,7 +4,7 @@
  * The free-file limit comes from design/product.json, which the macOS app is
  * also held to (LicenseStoreTests).
  */
-import product from '../../design/product.json'
+import product from '../../design/product.json' with { type: 'json' }
 
 export const PRICE = '$29'
 export const BUY_URL = 'https://jetlag.app/buy'

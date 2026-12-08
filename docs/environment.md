@@ -45,7 +45,11 @@ Scripts and the web site only. Sessions usually run as root.
 - **rsync:** the verify-card tests list a stand-in remote location with `rsync`; `apt-get install -y rsync` if it is missing.
 - **macOS-only script tests** (Finder tags, birth time) carry `skipif` markers and are skipped on Linux.
 - **No Swift or Xcode:** `macos/` cannot be built or tested. For any change under `macos/` (or a `scripts/` change the app depends on), put a reviewer test plan in the PR: a checklist of steps to run in the live app and what each should show.
-- **Web:** Node and npm are available, so `web/` builds (`cd web && npm install && npm run build`) and Playwright with Chromium is preinstalled, so `npm run screenshot --prefix web` works.
+- **Web:** Node and npm are available, so `web/` builds (`cd web && npm install && npm run build`). Chromium is preinstalled at `/opt/pw-browsers/chromium`, but not the build `web/`'s pinned Playwright expects, so point the screenshot script at it:
+
+  ```bash
+  CHROMIUM_PATH=/opt/pw-browsers/chromium npm run screenshot --prefix web
+  ```
 - **No `bd`:** work from `docs/specs/` and the user's instruction, and list newly found tasks in the PR description.
 
 ## CI
