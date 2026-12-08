@@ -48,7 +48,7 @@ export function render() {
           ${groups.map((g, i) => /* html */`
             <div class="fade-on-scroll border-t border-accent/40 pt-6">
               <p class="text-xs font-semibold uppercase tracking-widest text-accent">${String(i + 1).padStart(2, '0')} · ${g.job}</p>
-              <h3 class="font-display mt-2 text-xl font-semibold text-white">${g.title}</h3>
+              <h3 class="mt-2 text-xl font-semibold text-white">${g.title}</h3>
               <dl class="mt-6 space-y-6">
                 ${g.features.map(f => /* html */`
                   <div>

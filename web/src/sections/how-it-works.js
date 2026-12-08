@@ -36,7 +36,7 @@ export function render() {
 
         <div class="relative">
           <!-- Connecting line -->
-          <div class="absolute left-[26px] top-12 bottom-12 w-px bg-gradient-to-b from-accent/50 via-accent-500/30 to-transparent hidden sm:block"></div>
+          <div class="absolute left-[26px] top-12 bottom-12 w-px bg-gradient-to-b from-accent/50 via-neon-green-500/30 to-transparent hidden sm:block"></div>
 
           <div class="space-y-8">
             ${steps.map((step, i) => /* html */`
@@ -45,7 +45,7 @@ export function render() {
                   <div class="flex h-[52px] w-[52px] items-center justify-center rounded-xl border font-mono text-sm font-bold bg-neutral-950
                     ${i % 2 === 0
                       ? 'border-accent/50 text-accent'
-                      : 'border-accent-500/50 text-accent-400'}">
+                      : 'border-neon-green-500/50 text-neon-green-400'}">
                     ${step.number}
                   </div>
                 </div>
@@ -66,7 +66,7 @@ export function render() {
               <span class="rounded-lg border px-3 py-1.5 text-xs font-medium
                 ${i % 2 === 0
                   ? 'border-accent/20 bg-accent/8 text-accent/80'
-                  : 'border-accent-500/20 bg-accent-500/8 text-accent-300/80'}">${step}</span>
+                  : 'border-neon-green-500/20 bg-neon-green-500/8 text-neon-green-300/80'}">${step}</span>
               ${i < arr.length - 1 ? '<span class="text-white/55 text-xs">→</span>' : ''}
             `).join('')}
           </div>

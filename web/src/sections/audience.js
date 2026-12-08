@@ -17,9 +17,9 @@ const audiences = [
     description: "You work from wherever you want. Your footage should follow suit. Jetlag re-anchors your clips to the right timezone automatically, so that Lisbon Monday and Bangkok Thursday both land exactly where they belong in your edit.",
   },
   {
-    cardClasses: 'border-accent/15 bg-accent/5 hover:border-accent/25 hover:bg-accent/8',
-    iconClasses: 'bg-accent/15 text-accent',
-    taglineClass: 'text-accent',
+    cardClasses: 'border-neon-cyan/15 bg-neon-cyan/5 hover:border-neon-cyan/25 hover:bg-neon-cyan/8',
+    iconClasses: 'bg-neon-cyan/15 text-neon-cyan',
+    taglineClass: 'text-neon-cyan',
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <circle cx="6.5" cy="15.5" r="3.5" stroke="currentColor" stroke-width="1.5"/>
       <circle cx="17.5" cy="15.5" r="3.5" stroke="currentColor" stroke-width="1.5"/>
@@ -32,9 +32,9 @@ const audiences = [
     description: "GoPro on the bars, phone in the hip pack. Multi-week routes cross timezones every few days, and your editor won't know that unless Jetlag tells it. Cross a border, and your footage stays true to the ride.",
   },
   {
-    cardClasses: 'border-accent-500/20 bg-accent-500/5 hover:border-accent-500/35 hover:bg-accent-500/8',
-    iconClasses: 'bg-accent-500/15 text-accent-400',
-    taglineClass: 'text-accent-400',
+    cardClasses: 'border-neon-green-500/20 bg-neon-green-500/5 hover:border-neon-green-500/35 hover:bg-neon-green-500/8',
+    iconClasses: 'bg-neon-green-500/15 text-neon-green-400',
+    taglineClass: 'text-neon-green-400',
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <rect x="5" y="8" width="12" height="13" rx="2.5" stroke="currentColor" stroke-width="1.5"/>
       <path d="M9 8V5C9 4 10 3 12 3C14 3 15 4 15 5V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -46,9 +46,9 @@ const audiences = [
     description: "A year away means timestamps scattered across every timezone you passed through. When you sit down to cut the highlights, Jetlag has already untangled the timeline so your story plays in order.",
   },
   {
-    cardClasses: 'border-accent/15 bg-accent/5 hover:border-accent/25 hover:bg-accent/8',
-    iconClasses: 'bg-accent/15 text-accent',
-    taglineClass: 'text-accent',
+    cardClasses: 'border-neon-purple/15 bg-neon-purple/5 hover:border-neon-purple/25 hover:bg-neon-purple/8',
+    iconClasses: 'bg-neon-purple/15 text-neon-purple',
+    taglineClass: 'text-neon-purple',
     icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <rect x="2" y="6" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/>
       <path d="M16 10L22 7V17L16 14V10Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>

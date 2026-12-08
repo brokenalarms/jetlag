@@ -73,7 +73,7 @@ export function render() {
           </div>
 
           <!-- Pro tier -->
-          <div class="relative rounded-2xl border border-accent/30 bg-gradient-to-b from-accent/8 to-transparent p-6 flex flex-col glow-accent">
+          <div class="relative rounded-2xl border border-accent/30 bg-gradient-to-b from-accent/8 to-transparent p-6 flex flex-col glow-amber">
             <div class="absolute -top-3 left-6">
               <span class="rounded-full bg-accent px-3 py-1 text-xs font-bold text-white uppercase tracking-wide">Most popular</span>
             </div>

@@ -5,9 +5,11 @@ export const id = 'hero'
 export function render() {
   return /* html */`
     <section id="${id}" class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 pt-24 pb-16">
-      <!-- Background glow: one soft accent wash behind the headline -->
-      <div class="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
+      <!-- Background glows: pink centre, green lower-left, pink upper-right -->
+      <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
         <div class="h-[600px] w-[600px] rounded-full bg-accent/10 blur-3xl"></div>
+        <div class="absolute h-[400px] w-[400px] rounded-full bg-neon-green-500/10 blur-3xl -translate-x-48 translate-y-32"></div>
+        <div class="absolute h-[300px] w-[300px] rounded-full bg-accent/8 blur-3xl translate-x-48 -translate-y-16"></div>
       </div>
 
       <!-- Badge -->
@@ -15,11 +17,14 @@ export function render() {
         <span class="section-label">macOS App</span>
       </div>
 
-      <!-- Headline: plain type, the accent on the payoff line -->
-      <h1 class="animate-fade-up opacity-0 font-display relative mx-auto max-w-3xl text-center text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-7xl" style="opacity:0;animation-delay:0.2s">
-        Every camera.<br>
-        <span class="text-accent">One timeline.</span>
-      </h1>
+      <!-- Headline: headline-wrap IS the CRT screen (dark box, rounded, scanlines via vhs-scanlines).
+           h1 stays transparent so drop-shadow glows around the text only, inside the screen. -->
+      <div class="headline-wrap vhs-scanlines animate-fade-up opacity-0 mx-4 sm:mx-6" style="opacity:0;animation-delay:0.2s">
+        <h1 class="spray-paint vhs-glitch relative mx-auto max-w-3xl text-center text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-7xl">
+          Every camera.<br>
+          <span class="text-gradient">One timeline.</span>
+        </h1>
+      </div>
 
       <!-- Subheadline -->
       <p class="animate-fade-up opacity-0 mx-auto mt-6 max-w-xl text-center text-lg leading-relaxed text-white/55" style="animation-delay: 0.35s">
@@ -75,16 +80,16 @@ export function render() {
               <div class="space-y-2">
                 <div class="text-xs text-white/55 uppercase tracking-widest font-medium">Profile</div>
                 <div class="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white/70">
-                  <div class="h-2 w-2 rounded-full bg-accent-400"></div>
+                  <div class="h-2 w-2 rounded-full bg-neon-green-400"></div>
                   GoPro HERO12
                 </div>
               </div>
               <div class="space-y-2">
                 <div class="text-xs text-white/55 uppercase tracking-widest font-medium">Pipeline</div>
                 <div class="flex items-center gap-1">
-                  ${['Ingest', 'Tag', 'Set Timestamps', 'Organize', 'Gyroflow'].map((step, i, steps) => /* html */`
-                    <div class="rounded px-2 py-1 text-xs font-medium ${i < 4 ? 'bg-accent/15 text-accent-300' : 'bg-white/5 text-white/55'}">${step}</div>
-                    ${i < steps.length - 1 ? '<div class="text-white/55 text-xs" aria-hidden="true">›</div>' : ''}
+                  ${['Ingest', 'Tag', 'Set Timestamps', 'Organize', 'Gyroflow'].map((step, i) => /* html */`
+                    <div class="rounded px-2 py-1 text-xs font-medium ${i === 0 || i === 2 ? 'bg-accent/20 text-accent' : i < 4 ? 'bg-neon-green-500/20 text-neon-green-300' : 'bg-white/5 text-white/55'}">${step}</div>
+                    ${i < 4 ? '<div class="text-white/55 text-xs">›</div>' : ''}
                   `).join('')}
                 </div>
               </div>

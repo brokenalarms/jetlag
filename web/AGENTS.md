@@ -2,7 +2,7 @@
 
 ## Design intent
 
-The site is dark with one pink accent (the app icon's playhead colour). Headlines are plain type in Space Grotesk (bundled, not fetched); motion is limited to entrance fades and scroll reveals, all of which the `prefers-reduced-motion` rule in `style.css` turns off, and nothing loops. The earlier neon effects (spray-paint glow, VHS scanlines and glitch, CRT box, gradient text) were removed for legibility and WCAG 2.2.2; `web/tests/dist.test.js` holds the motion rules.
+The site uses an 80s neon/retro aesthetic — spray-paint headline effects, VHS scanlines, CRT screen boxes, dark backgrounds with neon accent colors. This is intentional; don't "clean it up" or modernize the visual style. Accessibility fixes work within it: text no fainter than `white/50`, dark text on the pink buttons, and a `prefers-reduced-motion` rule in `style.css` that stills the effects only for people who ask their system for less motion.
 
 Vanilla JS with template literals (no framework) — each section is a self-contained render function. This is deliberate; don't introduce React/Vue/etc.
 
@@ -21,9 +21,9 @@ Vanilla JS with template literals (no framework) — each section is a self-cont
 
 `design/tokens.json` is the single source of truth for colors, shared between web and the macOS app. Don't define colors in CSS or Tailwind config directly — always go through tokens. The pipeline:
 
-- Web: `design/tokens.json` → `web/tokens.js` → `tailwind.config.js` at build time. Tokens become Tailwind colours (`accent`, with `accent-300/400/500` for its shades, and `neutral-850/925/950` for the backgrounds) and `:root` CSS variables holding `r g b` triplets. In `style.css` write `rgb(var(--accent))` or `rgb(var(--accent) / 0.3)`, never a hex or `rgba(...)` of a token colour. The site has one brand colour, the accent; other hues are only for meaning (success and failure in the timeline).
+- Web: `design/tokens.json` → `web/tokens.js` → `tailwind.config.js` at build time. Tokens become Tailwind colours (`accent` and `accent-300/400/500` for the brand pink the app shares; `neon-green`, `neon-green-300/400/500`, `neon-yellow`, `neon-cyan`, `neon-purple` for the site's 80s neon palette; `neutral-850/925/950` for the backgrounds) and `:root` CSS variables holding `r g b` triplets. In `style.css` write `rgb(var(--accent))` or `rgb(var(--accent) / 0.3)`, never a hex or `rgba(...)` of a token colour.
 - macOS app: `design/tokens.json` → `design/generate-colorsets.py` → `Assets.xcassets` color sets. `python3 design/generate-colorsets.py --check` exits 1 if the colour sets have drifted from the tokens.
-- App icon, favicons and the nav/footer logo: `design/generate-app-icon.py` draws the mark (globe and playhead) from one geometry, in the `accent` and `bg-primary` tokens, and writes `AppIcon.png`, `apple-touch-icon.png`, `favicon.png` and `favicon.svg`.
+- App icon, favicons and the nav/footer logo: `design/generate-app-icon.py` draws the mark (globe and playhead) from one geometry, in the `neon-pink` and `bg-primary` tokens, and writes `AppIcon.png`, `apple-touch-icon.png`, `favicon.png` and `favicon.svg`.
 
 Changing a color in `tokens.json` updates the website at the next build; re-run `generate-colorsets.py` for the app.
 

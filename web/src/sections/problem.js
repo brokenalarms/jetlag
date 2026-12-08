@@ -85,7 +85,7 @@ export function render() {
           ${SCENARIOS.map((s, idx) => /* html */`
             <div>
               <div class="mb-5 flex gap-3 items-start">
-                <span class="mt-0.5 flex-shrink-0 font-mono text-xs font-bold text-accent-400/80 border border-accent-500/25 rounded px-1.5 py-0.5 leading-tight">${s.num}</span>
+                <span class="mt-0.5 flex-shrink-0 font-mono text-xs font-bold text-neon-green-400/80 border border-neon-green-500/25 rounded px-1.5 py-0.5 leading-tight">${s.num}</span>
                 <div>
                   <h3 class="text-base font-semibold text-white mb-1.5">${s.title}</h3>
                   <p class="text-sm leading-relaxed text-white/50 max-w-2xl">${s.body}</p>
