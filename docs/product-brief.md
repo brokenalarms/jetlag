@@ -18,7 +18,7 @@ each file. They never correct a clip by hand or work out an offset.
 
 ### 2. Organize: your files are always where you expect them
 
-Jetlag is an opinionated workflow, not a toolbox. Every import runs the same steps in
+Jetlag gives you an opinionated workflow, not a toolbox. Every import runs the same steps in
 the same order and files media into the same folder structure. The value is
 consistency: no import-by-import decisions, and a library that looks the same after
 every trip.

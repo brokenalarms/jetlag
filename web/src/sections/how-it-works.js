@@ -8,8 +8,8 @@ const steps = [
   },
   {
     number: '02',
-    title: 'Say where you shot',
-    description: 'Pick the camera profile and the time zone or country you were shooting in, plus a trip name if you want one. That is the only thing you tell Jetlag about time.',
+    title: 'One time zone at a time',
+    description: 'Pick the profile for that camera and the time zone or country you shot in, plus a trip name if you want one. If a card spans several time zones, move each zone’s clips into its own folder and import each folder in turn.',
   },
   {
     number: '03',

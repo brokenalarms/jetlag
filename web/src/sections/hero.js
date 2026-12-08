@@ -47,7 +47,7 @@ export function render() {
 
       <!-- Trust line -->
       <p class="animate-fade-up opacity-0 mt-6 text-sm text-white/55" style="animation-delay: 0.6s">
-        Native on Apple Silicon &nbsp;·&nbsp; Nothing else to install &nbsp;·&nbsp; No subscription
+        Native on Apple Silicon &nbsp;·&nbsp; No subscription
       </p>
 
       <!-- App preview / diagram -->
