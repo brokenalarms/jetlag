@@ -1,32 +1,34 @@
 import { renderSectionHeader } from '../components/section-header.js'
 
 /**
- * Features grouped by the three jobs Jetlag does, so the main benefit (getting
- * every clip's time right) leads instead of sharing equal weight with the rest.
+ * Features grouped under the three principles in docs/product-brief.md (sync,
+ * organize, verify), each led by the outcome it gives.
  */
 const groups = [
   {
     job: 'Sync',
-    title: 'Every clip at its real moment',
+    title: 'Every camera, interleaved',
     features: [
-      { title: 'Camera-aware timestamp fixing', description: 'Understands GoPro FAT quirks, iPhone UTC offsets, DJI timezone handling, and Insta360 INSV files. Reads EXIF DateTimeOriginal as the source of truth — never overwrites it.' },
-      { title: '"Content Created" sync', description: 'Sets both the EXIF Keys:CreationDate field and the macOS file birth time — the two timestamps that populate "Content Created" on import and in the media browser.' },
+      { title: 'Left a camera in the wrong time zone?', description: 'It happens on every trip. Tell Jetlag the zone you were shooting in and it aligns every file from every camera, so phone, GoPro and drone clips appear interleaved in your editor in the order they were shot. No offsets to work out, no clips to drag by hand.' },
+      { title: 'Right in Final Cut, straight away', description: 'Jetlag writes the dates Final Cut Pro reads for "Content Created", so clips sort correctly the moment you import them.' },
     ],
   },
   {
     job: 'Organize',
-    title: 'Footage filed the same way every time',
+    title: 'One library for all your footage',
     features: [
-      { title: 'Smart date-based organization', description: 'Moves files into YYYY/GROUP/YYYY-MM-DD folders automatically. Cleans up empty source directories. Processes files alphabetically so interrupted runs are safely resumable.' },
-      { title: 'Camera profiles', description: 'Save per-camera settings: file extensions, import directory, EXIF make/model filters, Gyroflow presets. Switch between GoPro, iPhone, drone, and cinema with one click.' },
+      { title: 'One shared library, not a copy per project', description: 'All source footage lives in one library, by camera, then year, trip and day: Source Video / GoPro / 2025 / Japan / 2025-10-05, apart from any project. Projects reference it, so footage stays easy to reuse in the next edit instead of being duplicated into each one over time.' },
+      { title: 'One workflow, every time', description: 'Jetlag gives you an opinionated workflow: every import runs the same steps in the same order, copying off the card, tagging with the camera, aligning the time and filing into the library. It looks the same after every trip.' },
+      { title: 'Set up each camera once', description: 'Point Jetlag at a card and it reads which camera shot it. The profile keeps where the card mounts, which files to take, and the tags to add. After that, pick the profile for that camera, say where you shot, and go.' },
+      { title: 'Gyroflow projects, made for you', description: 'For cameras that record gyro data, like GoPro and Insta360, Jetlag writes a Gyroflow stabilization project beside each clip with your zoom settings. Turn it on per camera; it needs Gyroflow installed.' },
     ],
   },
   {
-    job: 'Check and stabilize',
-    title: 'Ready for the edit, nothing left to chance',
+    job: 'Verify',
+    title: 'Make sure your card is backed up before you wipe it',
     features: [
-      { title: 'Dry-run mode', description: 'Preview every change before it happens. See exactly which fields will be written, which files will move, and what the final timestamps will be — without touching a single file.' },
-      { title: 'Gyroflow project generation', description: 'Automatically creates .gyroflow project files for the Gyroflow Toolbox plugin on footage with embedded gyro data. Non-fatal when gyro data is absent.' },
+      { title: 'Backed up everywhere you require', description: 'Choose where every file must make it to for your own peace of mind: a drive, a NAS, cloud storage, or all of them. Verify checks every file on the card against each one and lists anything missing. When every file is on every location, the card is safe to wipe.' },
+      { title: 'Finds your files even after the import changed them', description: 'Verify compares the footage itself, so it still finds a clip that Jetlag renamed or rewrote, and can hash each copy against the card if you want certainty.' },
     ],
   },
 ]
@@ -39,8 +41,8 @@ export function render() {
       <div class="mx-auto max-w-6xl">
         ${renderSectionHeader({
           label: 'Features',
-          title: 'Everything your pipeline needs',
-          intro: 'Built for working filmmakers who shoot with multiple cameras and need footage to cut together without the manual timestamp headache.',
+          title: 'From card to cut, and a card safe to wipe',
+          intro: 'Sync, organize, verify: the three jobs every multi-camera trip needs, done the same way every time.',
           introClass: 'max-w-xl text-base text-white/50',
         })}
 
@@ -65,7 +67,7 @@ export function render() {
         <div class="mt-14 text-center">
           <p class="text-xs uppercase tracking-widest text-white/55 font-medium mb-6">Works with footage from</p>
           <div class="flex flex-wrap items-center justify-center gap-8">
-            ${['GoPro', 'iPhone', 'DJI', 'Insta360', 'Sony', 'Canon'].map(cam => /* html */`
+            ${['GoPro', 'iPhone', 'DJI', 'Insta360', 'Fujifilm', 'Sony', 'Canon'].map(cam => /* html */`
               <span class="text-sm font-semibold text-white/55">${cam}</span>
             `).join('')}
           </div>
@@ -83,7 +85,7 @@ export function render() {
             <div>
               <h3 class="text-base font-semibold text-white mb-1.5">Always import by reference in your video editor</h3>
               <p class="text-sm leading-relaxed text-white/50">
-                Jetlag only writes timestamp metadata — it never re-encodes your video. Keep it that way
+                Jetlag only writes metadata — it never re-encodes your video. Keep it that way
                 in your editor too: some editors, including Final Cut Pro with Sony MP4s, re-encode footage
                 during a standard library import, silently stripping embedded gyro stabilisation data and
                 lens metadata that Gyroflow Toolbox and other plugins depend on. Import by reference instead

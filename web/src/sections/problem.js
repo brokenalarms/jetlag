@@ -31,7 +31,7 @@ export const SCENARIOS = [
   {
     num: '02',
     title: 'GoPro shot ten minutes after iPhone — appearing seven hours later',
-    body: `You shoot a market stall on your iPhone at 08:00, then pull out the GoPro ten minutes later. GoPro doesn't embed a timezone in DateTimeOriginal. Your editor falls back to the file's birth time, which gets set to whenever you copied the SD card — hours after the fact. The right time is in the file; it just needs pairing with your timezone.`,
+    body: `You shoot a market stall on your iPhone at 08:00, then pull out the GoPro ten minutes later. GoPro doesn't embed a timezone in DateTimeOriginal. Editors that date clips by when the file was created, or fall back to it when they can't read the capture time, use the moment you copied the SD card — hours after the fact. The right time is in the file; it just needs pairing with your timezone.`,
     before: {
       clips: [
         { day: 0, time: '08:00', tz: '[+08:00]',   correct: true,  file: 'IMG_0812.MOV', color: 'green' },
@@ -49,21 +49,21 @@ export const SCENARIOS = [
   },
   {
     num: '03',
-    title: 'Drone footage offset by an entire timezone',
-    body: `DJI drones store MediaCreateDate in UTC. Many editors read that integer field and treat it as local time. Shoot at sunset (18:07) in Tokyo (+09:00) and the clip lands at 09:07 — nine hours early, as if filmed before dawn. The same issue affects any camera that correctly stores UTC but whose timezone context is then lost on import.`,
+    title: 'A time zone your editor can\'t read',
+    body: `Your iPhone stores its time zone with every clip. Many cameras leave it out, or write it in a custom format your editor doesn't recognize. Either way the editor guesses, picks the zone you are editing in, and back home in London a Tokyo sunset clip (18:09, +09:00) lands at 03:09 the next morning, nine hours after the phone clip filmed beside it.`,
     before: {
       clips: [
-        { day: 0, time: '18:07', tz: '[+09:00]',       correct: true,  file: 'iphone_sunset.MOV', color: 'green'  },
-        { day: 0, time: '09:07', tz: '[UTC→local  ✗]', correct: false, file: 'DJI_0011.MP4',       color: 'purple' },
+        { day: 0, time: '18:07', tz: '[+09:00]',        correct: true,  file: 'IMG_1204.MOV', color: 'green'  },
+        { day: 1, time: '03:09', tz: '[read as London  ✗]', correct: false, file: 'C0042.MP4',    color: 'purple' },
       ],
-      caption: 'Drone appears 9 hours early — UTC timestamp misread as local time',
+      caption: 'Camera clip lands 9 hours late — its time zone unread, guessed as London',
     },
     after: {
       clips: [
-        { day: 0, time: '18:07', tz: '[+09:00]', correct: true, file: 'iphone_sunset.MOV', color: 'green'  },
-        { day: 0, time: '18:09', tz: '[+09:00]', correct: true, file: 'DJI_0011.MP4',      color: 'purple' },
+        { day: 0, time: '18:07', tz: '[+09:00]', correct: true, file: 'IMG_1204.MOV', color: 'green'  },
+        { day: 0, time: '18:09', tz: '[+09:00]', correct: true, file: 'C0042.MP4',    color: 'purple' },
       ],
-      caption: 'Drone and iPhone land at the same sunset moment',
+      caption: 'Both clips land at the same Tokyo sunset',
     },
   },
 ]
@@ -106,8 +106,8 @@ export function render() {
             moment they were captured, correctly relative to each other.
           </p>
           <p class="text-sm leading-relaxed text-white/55">
-            What can't be fixed: if your device clock was set to the wrong hour — not just the wrong
-            timezone — there's no metadata to recover the true capture time from.
+            What metadata can't tell you: if a camera clock was set to the wrong hour — not just the wrong
+            timezone — nothing in the file says by how much. If you know the drift, one time offset shifts the whole batch.
           </p>
         </div>
 

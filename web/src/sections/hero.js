@@ -28,8 +28,8 @@ export function render() {
 
       <!-- Subheadline -->
       <p class="animate-fade-up opacity-0 mx-auto mt-6 max-w-xl text-center text-lg leading-relaxed text-white/55" style="animation-delay: 0.35s">
-        Jetlag fixes timestamps across GoPro, iPhone, drone, and cinema cameras so your footage lands in
-        the right place in your video editor — automatically.
+        Left a camera in the wrong time zone? Tell Jetlag where you were, and clips from every camera
+        line up correctly again in your editor.
       </p>
 
       <!-- CTAs -->
@@ -47,7 +47,7 @@ export function render() {
 
       <!-- Trust line -->
       <p class="animate-fade-up opacity-0 mt-6 text-sm text-white/55" style="animation-delay: 0.6s">
-        Native on Apple Silicon &nbsp;·&nbsp; No subscription &nbsp;·&nbsp; Free tier included
+        Native on Apple Silicon &nbsp;·&nbsp; No subscription
       </p>
 
       <!-- App preview / diagram -->
@@ -86,10 +86,10 @@ export function render() {
               </div>
               <div class="space-y-2">
                 <div class="text-xs text-white/55 uppercase tracking-widest font-medium">Pipeline</div>
-                <div class="flex items-center gap-1">
-                  ${['Ingest', 'Tag', 'Set Timestamps', 'Organize', 'Gyroflow'].map((step, i) => /* html */`
-                    <div class="rounded px-2 py-1 text-xs font-medium ${i === 0 || i === 2 ? 'bg-accent/20 text-accent' : i < 4 ? 'bg-neon-green-500/20 text-neon-green-300' : 'bg-white/5 text-white/55'}">${step}</div>
-                    ${i < 4 ? '<div class="text-white/55 text-xs">›</div>' : ''}
+                <div class="flex flex-wrap items-center gap-1">
+                  ${['Ingest', 'Tag', 'Set Timestamps', 'Organize', 'Gyroflow', 'Archive Source'].map((step, i) => /* html */`
+                    <div class="rounded px-2 py-1 text-xs font-medium ${i === 0 || i === 2 ? 'bg-accent/20 text-accent' : i < 5 ? 'bg-neon-green-500/20 text-neon-green-300' : 'bg-white/5 text-white/55'}">${step}</div>
+                    ${i < 5 ? '<div class="text-white/55 text-xs">›</div>' : ''}
                   `).join('')}
                 </div>
               </div>
@@ -97,7 +97,8 @@ export function render() {
                 <span class="text-green-400/80">✓</span> GH012345.MP4 &nbsp; birth → 2024-03-15 08:07:22 +0800<br>
                 <span class="text-green-400/80">✓</span> IMG_0923.MOV &nbsp; birth → 2024-03-15 08:09:44 +0800<br>
                 <span class="text-green-400/80">✓</span> DJI_0011.MP4 &nbsp; birth → 2024-03-15 08:11:03 +0800<br>
-                <span class="text-accent/60">→</span> 3 files processed, 0 errors
+                <span class="text-accent/60">→</span> 3 files processed, 0 errors<br>
+                <span class="text-green-400/80">✓</span> Verify: 3 files on card · 3 on every enabled location
               </div>
             </div>
           </div>
