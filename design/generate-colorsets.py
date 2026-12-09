@@ -22,7 +22,14 @@ import os
 import sys
 
 COLORSET_MAP = {
-    "accent":       "AccentColor",
+    "accent":           "AccentColor",
+    "camera-gopro":     "CameraGoPro",
+    "camera-apple":     "CameraApple",
+    "camera-dji":       "CameraDJI",
+    "camera-insta360":  "CameraInsta360",
+    "camera-sony":      "CameraSony",
+    "camera-fujifilm":  "CameraFujifilm",
+    "camera-canon":     "CameraCanon",
 }
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))

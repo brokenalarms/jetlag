@@ -33,6 +33,21 @@ const groups = [
   },
 ]
 
+/**
+ * Cameras in the "works with footage from" strip, each in its camera colour.
+ * The token is design/tokens.json's camera-<make>, the same colour the app gives
+ * that camera; the make is what cameras write into files, so the iPhone is Apple.
+ */
+export const CAMERAS = [
+  { name: 'GoPro', token: 'camera-gopro' },
+  { name: 'iPhone', token: 'camera-apple' },
+  { name: 'DJI', token: 'camera-dji' },
+  { name: 'Insta360', token: 'camera-insta360' },
+  { name: 'Fujifilm', token: 'camera-fujifilm' },
+  { name: 'Sony', token: 'camera-sony' },
+  { name: 'Canon', token: 'camera-canon' },
+]
+
 export const id = 'features'
 
 export function render() {
@@ -67,8 +82,8 @@ export function render() {
         <div class="mt-14 text-center">
           <p class="text-xs uppercase tracking-widest text-white/55 font-medium mb-6">Works with footage from</p>
           <div class="flex flex-wrap items-center justify-center gap-8">
-            ${['GoPro', 'iPhone', 'DJI', 'Insta360', 'Fujifilm', 'Sony', 'Canon'].map(cam => /* html */`
-              <span class="text-sm font-semibold text-white/55">${cam}</span>
+            ${CAMERAS.map(({ name, token }) => /* html */`
+              <span class="text-sm font-semibold" style="color: rgb(var(--${token}))" data-camera-token="${token}">${name}</span>
             `).join('')}
           </div>
         </div>
