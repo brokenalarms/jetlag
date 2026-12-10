@@ -30,6 +30,21 @@ def load_script():
     return module
 
 
+class ThemeNamesTests(unittest.TestCase):
+    # The app reads camera colour sets by name in Theme.swift (Theme.Camera). A set
+    # generated here but not named there would never be shown; a name there with no
+    # set would draw nothing. AccentColor is read by SwiftUI itself, not by name.
+    def test_every_camera_colorset_is_named_in_theme(self):
+        gen = load_script()
+        theme_path = os.path.join(os.path.dirname(__file__), "..", "..", "macos", "Sources", "Theme.swift")
+        with open(theme_path) as f:
+            theme = f.read()
+        names = [n for n in gen.COLORSET_MAP.values() if n.startswith("Camera")]
+        self.assertTrue(names)
+        for name in names:
+            self.assertIn(f'"{name}"', theme, name)
+
+
 class CheckModeTests(unittest.TestCase):
     def setUp(self):
         self.gen = load_script()

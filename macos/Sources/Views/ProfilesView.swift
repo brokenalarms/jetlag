@@ -219,7 +219,10 @@ struct ProfilesView: View {
                                 systemName: profile.type?.systemImage
                                     ?? "questionmark"
                             )
-                            .foregroundStyle(Theme.Text.secondary)
+                            .foregroundStyle(
+                                Theme.Camera.color(make: profile.exif?.make)
+                                    .map(AnyShapeStyle.init) ?? AnyShapeStyle(Theme.Text.secondary)
+                            )
                             .frame(width: Theme.Size.listIcon)
 
                             let device = [

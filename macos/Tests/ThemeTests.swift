@@ -45,4 +45,20 @@ final class ThemeTests: XCTestCase {
             XCTAssertEqual(color, Color.accentColor, name)
         }
     }
+
+    /// Camera colours come from design/tokens.json by way of colour sets named here;
+    /// design/tests checks every generated set is named in Theme.swift.
+    func testCameraColorsAreKeyedByTheMakeFilesRecord() {
+        XCTAssertEqual(Theme.Camera.colorsetName(make: "GoPro"), "CameraGoPro")
+        XCTAssertEqual(Theme.Camera.colorsetName(make: "Apple"), "CameraApple")
+        XCTAssertEqual(Theme.Camera.colorsetName(make: "DJI"), "CameraDJI")
+        XCTAssertEqual(Theme.Camera.colorsetName(make: "FUJIFILM"), "CameraFujifilm")
+        XCTAssertEqual(Theme.Camera.colorsetName(make: " Sony "), "CameraSony")
+    }
+
+    func testUnknownOrMissingMakeHasNoCameraColor() {
+        XCTAssertNil(Theme.Camera.colorsetName(make: "Panasonic"))
+        XCTAssertNil(Theme.Camera.colorsetName(make: nil))
+        XCTAssertNil(Theme.Camera.color(make: nil))
+    }
 }

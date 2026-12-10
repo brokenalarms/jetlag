@@ -16,6 +16,30 @@ enum Theme {
         static let highlight = brand
     }
 
+    /// One colour per camera make, shared with the website through design/tokens.json
+    /// (`camera-*`). Keyed by the make cameras write into their files, so the iPhone is
+    /// "Apple". A make with no colour gets none, and callers fall back to secondary text.
+    enum Camera {
+        static let colorsetNames: [String: String] = [
+            "gopro": "CameraGoPro",
+            "apple": "CameraApple",
+            "dji": "CameraDJI",
+            "insta360": "CameraInsta360",
+            "sony": "CameraSony",
+            "fujifilm": "CameraFujifilm",
+            "canon": "CameraCanon",
+        ]
+
+        static func colorsetName(make: String?) -> String? {
+            guard let make else { return nil }
+            return colorsetNames[make.trimmingCharacters(in: .whitespaces).lowercased()]
+        }
+
+        static func color(make: String?) -> Color? {
+            colorsetName(make: make).map { Color($0) }
+        }
+    }
+
     enum Text {
         static let primary = HierarchicalShapeStyle.primary
         static let secondary = HierarchicalShapeStyle.secondary

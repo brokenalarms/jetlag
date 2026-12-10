@@ -6,7 +6,8 @@
  */
 import { JSDOM } from 'jsdom'
 import { expect, test } from 'vitest'
-import { render } from '../src/sections/features.js'
+import { CAMERAS, render } from '../src/sections/features.js'
+import { tokens } from '../tokens.js'
 
 const doc = new JSDOM(render()).window.document
 const groups = [...doc.querySelectorAll('.grid > div')]
@@ -20,4 +21,16 @@ test('features render as three job groups: sync, organize, verify', () => {
 test('every group lists its features as term and description', () => {
   for (const g of groups) expect(g.querySelectorAll('dt').length).toBeGreaterThanOrEqual(2)
   for (const dd of doc.querySelectorAll('dd')) expect(dd.textContent.trim().length).toBeGreaterThan(20)
+})
+
+// Camera names take their colour from the same design token the app uses for
+// that camera, so a token change recolours both.
+test('every camera in the strip is coloured by its shared camera token', () => {
+  const strip = [...doc.querySelectorAll('[data-camera-token]')]
+  expect(strip.map(el => el.textContent.trim())).toEqual(CAMERAS.map(c => c.name))
+  for (const el of strip) {
+    const token = el.dataset.cameraToken
+    expect(tokens.colors).toHaveProperty(token)
+    expect(el.getAttribute('style')).toContain(`var(--${token})`)
+  }
 })
