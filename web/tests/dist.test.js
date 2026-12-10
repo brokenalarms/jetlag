@@ -62,8 +62,8 @@ describe('motion in the built stylesheet', () => {
     .join('')
   const reduced = css.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*?\}\s*)\}/)
 
-  // WCAG 2.2.2 and 2.3.3: the headline glitch and scanlines loop by design, so
-  // people who ask their system for less motion must get none. One rule
+  // WCAG 2.2.2 and 2.3.3: the hero animation loops by design, so people who
+  // ask their system for less motion must get none. One rule
   // shortens every animation and transition to nothing on every element.
   test('reduced motion turns off every animation and transition', () => {
     expect(reduced).not.toBeNull()

@@ -1,126 +1,60 @@
 import { renderSectionHeader } from '../components/section-header.js'
 import { BUY_URL, FREE_FILE_LIMIT, PRICE } from '../content.js'
 
-const freeFeatures = [
-  'Full pipeline: copy, tag, set timestamps, file by date, Gyroflow',
+const FREE = [
+  'Sync, organize and verify',
   'Profiles for every camera you own',
   'Preview every change before it applies',
-  'Verify cards against every backup, with no file limit',
+  'Verify with no file limit',
+  `Up to ${FREE_FILE_LIMIT} files per import`,
 ]
 
-const proFeatures = [
+const PRO = [
   'Everything in Free',
-  'Unlimited files per run',
+  'Unlimited files per import',
+  'All future updates',
   'Priority support',
-  'All future updates included',
 ]
 
-function checkIcon(color = 'pink') {
-  const colors = {
-    pink:  'text-accent',
-    white: 'text-white/60',
-  }
-  return /* html */`
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" class="${colors[color]}" aria-hidden="true">
-      <path d="M3 8l3.5 3.5 7-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-  `
-}
+const FAQ = [
+  [`What is the ${FREE_FILE_LIMIT}-file limit?`, `The free version imports up to ${FREE_FILE_LIMIT} files per run. For most day trips with one or two cameras, that's plenty. Verify has no limit. Pro removes the import limit entirely.`],
+  ['Is it really a one-time purchase?', 'Yes. Pay once, use Jetlag Pro forever. No monthly fee, no annual renewal.'],
+  ['Does it run natively on Apple Silicon?', 'Yes, no Rosetta. Jetlag is a native SwiftUI app, not a web page in a window.'],
+  ['Can I try it before buying?', `Yes. Download the free version and run it on your footage. Everything works; you're only limited to ${FREE_FILE_LIMIT} files per run.`],
+]
+
+const tick = (text, accent) => /* html */`
+  <li class="flex gap-2.5 text-[15px] leading-normal"><span class="${accent ? 'text-accent' : 'text-ink'}" aria-hidden="true">✓</span><span>${text}</span></li>
+`
 
 export const id = 'pricing'
 
 export function render() {
   return /* html */`
-    <section id="${id}" class="py-24 px-6 bg-white/[0.02]">
-      <div class="mx-auto max-w-5xl">
-        ${renderSectionHeader({
-          label: 'Pricing',
-          title: 'Simple, honest pricing',
-          intro: 'One-time purchase. No subscription. Use Jetlag forever.',
-          introClass: 'max-w-md text-base text-white/50',
-        })}
-
-        <div class="grid gap-6 lg:grid-cols-2 max-w-3xl mx-auto">
-          <!-- Free tier -->
-          <div class="card flex flex-col">
-            <div class="mb-6">
-              <h3 class="text-lg font-bold text-white">Jetlag</h3>
-              <div class="mt-3 flex items-baseline gap-1">
-                <span class="text-4xl font-bold text-white">Free</span>
-              </div>
-              <p class="mt-2 text-sm text-white/55">Start using Jetlag today, no purchase required.</p>
-            </div>
-
-            <ul class="flex-1 space-y-3 mb-8">
-              ${freeFeatures.map(f => /* html */`
-                <li class="flex items-start gap-3 text-sm text-white/60">
-                  ${checkIcon('white')}
-                  <span>${f}</span>
-                </li>
-              `).join('')}
-              <li class="flex items-start gap-3 text-sm text-white/55 mt-2 pt-2 border-t border-white/8">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-white/55 flex-shrink-0 mt-0.5" aria-hidden="true">
-                  <path d="M4 8h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                </svg>
-                <span>${FREE_FILE_LIMIT}-file limit per run</span>
-              </li>
-            </ul>
-
-            <a href="#download" class="btn-secondary w-full justify-center">
-              Download free
-            </a>
+    <section id="${id}" class="border-t border-rule bg-paper-raised">
+      <div class="page-wrap py-24">
+        <div class="text-center">
+          ${renderSectionHeader({ kicker: 'PRICING', title: 'Pay once. Use it forever.' })}
+        </div>
+        <div class="mx-auto mt-11 grid max-w-[820px] gap-6 md:grid-cols-2">
+          <div class="flex flex-col rounded-[10px] border border-rule bg-paper p-[30px]">
+            <h3 class="font-serif text-[22px] font-semibold">Jetlag</h3>
+            <p class="mb-[18px] mt-1.5 font-serif text-5xl font-semibold">Free</p>
+            <ul class="flex flex-1 flex-col gap-2">${FREE.map(t => tick(t, false)).join('')}</ul>
+            <a href="#download" class="btn-outline mt-7 w-full">Download free</a>
           </div>
-
-          <!-- Pro tier -->
-          <div class="relative rounded-2xl border border-accent/30 bg-gradient-to-b from-accent/8 to-transparent p-6 flex flex-col glow-amber">
-            <div class="absolute -top-3 left-6">
-              <span class="rounded-full bg-accent px-3 py-1 text-xs font-bold text-white uppercase tracking-wide">Most popular</span>
-            </div>
-
-            <div class="mb-6 mt-2">
-              <h3 class="text-lg font-bold text-white">Jetlag Pro</h3>
-              <div class="mt-3 flex items-baseline gap-1">
-                <span class="text-4xl font-bold text-white">${PRICE}</span>
-                <span class="text-sm text-white/55">one time</span>
-              </div>
-              <p class="mt-2 text-sm text-white/55">Unlock unlimited processing, forever.</p>
-            </div>
-
-            <ul class="flex-1 space-y-3 mb-8">
-              ${proFeatures.map(f => /* html */`
-                <li class="flex items-start gap-3 text-sm text-white/75">
-                  ${checkIcon('pink')}
-                  <span>${f}</span>
-                </li>
-              `).join('')}
-            </ul>
-
-            <a href="${BUY_URL}" class="btn-primary w-full justify-center">
-              Buy Jetlag Pro — ${PRICE}
-            </a>
-            <p class="mt-3 text-center text-xs text-white/55">Secure checkout via Paddle. Instant license delivery.</p>
+          <div class="flex flex-col rounded-[10px] border-2 border-accent bg-paper p-[29px]">
+            <h3 class="font-serif text-[22px] font-semibold">Jetlag Pro</h3>
+            <p class="mb-[18px] mt-1.5 font-serif text-5xl font-semibold">${PRICE} <span class="font-sans text-base font-normal text-ink-muted">one time</span></p>
+            <ul class="flex flex-1 flex-col gap-2">${PRO.map(t => tick(t, true)).join('')}</ul>
+            <a href="${BUY_URL}" class="btn-primary mt-7 w-full">Buy Jetlag Pro</a>
+            <p class="mt-3 text-center text-xs text-ink-muted">Secure checkout via Paddle. Instant license delivery.</p>
           </div>
         </div>
-
-        <!-- License key entry -->
-        <div class="mt-10 mx-auto max-w-md text-center">
-          <p class="text-sm text-white/55 mb-4">Already purchased? Activate your license in the app via <strong class="text-white/60">Preferences → License</strong>, or enter your key directly when prompted on first use.</p>
-        </div>
-
-        <!-- FAQ -->
-        <div class="mt-16 grid gap-4 sm:grid-cols-2 max-w-3xl mx-auto">
-          ${[
-            [`What is the ${FREE_FILE_LIMIT}-file limit?`, `The free version imports up to ${FREE_FILE_LIMIT} files per run. For most day trips with one or two cameras, that's plenty. Verify has no limit. Pro removes the import limit entirely.`],
-            ['Is it really a one-time purchase?', 'Yes. Pay once, use Jetlag Pro forever. No monthly fee, no annual renewal.'],
-            ['Does it run natively on Apple Silicon?', 'Yes, no Rosetta. Jetlag is a native SwiftUI app — no Electron, no web runtime.'],
-            ['Can I try it before buying?', `Yes. Download the free version and run it on your footage. The full pipeline works — you're only limited to ${FREE_FILE_LIMIT} files per run.`],
-          ].map(([q, a]) => /* html */`
-            <div class="card">
-              <h4 class="text-sm font-semibold text-white mb-2">${q}</h4>
-              <p class="text-sm text-white/55 leading-relaxed">${a}</p>
-            </div>
-          `).join('')}
-        </div>
+        <p class="mx-auto mt-8 max-w-xl text-center text-sm text-ink-muted">Already purchased? Activate your license in the app under <strong class="font-semibold text-ink">Settings → License</strong>, or enter your key when prompted.</p>
+        <dl class="mx-auto mt-16 grid max-w-[820px] gap-x-10 gap-y-6 sm:grid-cols-2">
+          ${FAQ.map(([q, a]) => `<div class="point"><dt>${q}</dt><dd>${a}</dd></div>`).join('')}
+        </dl>
       </div>
     </section>
   `

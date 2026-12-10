@@ -2,10 +2,7 @@ import { renderSectionHeader } from '../components/section-header.js'
 
 const audiences = [
   {
-    cardClasses: 'border-accent/15 bg-accent/5 hover:border-accent/25 hover:bg-accent/8',
-    iconClasses: 'bg-accent/15 text-accent',
-    taglineClass: 'text-accent',
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
       <path d="M12 3C9.5 5.5 8 8.5 8 12C8 15.5 9.5 18.5 12 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
       <path d="M12 3C14.5 5.5 16 8.5 16 12C16 15.5 14.5 18.5 12 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -17,10 +14,7 @@ const audiences = [
     description: "You work from wherever you want. Your footage should follow suit. Jetlag re-anchors your clips to the right timezone automatically, so that Lisbon Monday and Bangkok Thursday both land exactly where they belong in your edit.",
   },
   {
-    cardClasses: 'border-neon-cyan/15 bg-neon-cyan/5 hover:border-neon-cyan/25 hover:bg-neon-cyan/8',
-    iconClasses: 'bg-neon-cyan/15 text-neon-cyan',
-    taglineClass: 'text-neon-cyan',
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <circle cx="6.5" cy="15.5" r="3.5" stroke="currentColor" stroke-width="1.5"/>
       <circle cx="17.5" cy="15.5" r="3.5" stroke="currentColor" stroke-width="1.5"/>
       <path d="M6.5 15.5L10 8.5L14 15.5L17.5 15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -32,10 +26,7 @@ const audiences = [
     description: "GoPro on the bars, phone in the hip pack. Multi-week routes cross timezones every few days, and your editor won't know that unless Jetlag tells it. Cross a border, and your footage stays true to the ride.",
   },
   {
-    cardClasses: 'border-neon-green-500/20 bg-neon-green-500/5 hover:border-neon-green-500/35 hover:bg-neon-green-500/8',
-    iconClasses: 'bg-neon-green-500/15 text-neon-green-400',
-    taglineClass: 'text-neon-green-400',
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <rect x="5" y="8" width="12" height="13" rx="2.5" stroke="currentColor" stroke-width="1.5"/>
       <path d="M9 8V5C9 4 10 3 12 3C14 3 15 4 15 5V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
       <rect x="7.5" y="13.5" width="7" height="4.5" rx="1" stroke="currentColor" stroke-width="1.5"/>
@@ -46,10 +37,7 @@ const audiences = [
     description: "A year away means timestamps scattered across every timezone you passed through. When you sit down to cut the highlights, Jetlag has already untangled the timeline so your story plays in order.",
   },
   {
-    cardClasses: 'border-neon-purple/15 bg-neon-purple/5 hover:border-neon-purple/25 hover:bg-neon-purple/8',
-    iconClasses: 'bg-neon-purple/15 text-neon-purple',
-    taglineClass: 'text-neon-purple',
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <rect x="2" y="6" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/>
       <path d="M16 10L22 7V17L16 14V10Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
     </svg>`,
@@ -63,36 +51,27 @@ export const id = 'audience'
 
 export function render() {
   return /* html */`
-    <section id="${id}" class="py-24 px-6">
-      <div class="mx-auto max-w-6xl">
-
+    <section id="${id}">
+      <div class="page-wrap py-24">
         ${renderSectionHeader({
-          label: "Who it's for",
-          title: "Made for people who don't stop moving",
-          intro: "Whether it's a dream gap year, a cross-continent bikepacking route, or life as a full-time digital nomad — if you film your journey and cross timezones doing it, Jetlag was built for you.",
+          kicker: 'WHO IT’S FOR',
+          title: 'Made for people who don’t stop moving',
+          lede: "Whether it's a dream gap year, a cross-continent bikepacking route, or life as a full-time digital nomad — if you film your journey and cross timezones doing it, Jetlag was built for you.",
         })}
-
-        <div class="grid gap-6 sm:grid-cols-2">
+        <div class="mt-12 grid gap-x-10 gap-y-12 sm:grid-cols-2">
           ${audiences.map(a => /* html */`
-            <div class="rounded-2xl border ${a.cardClasses} p-7 backdrop-blur-sm transition-all group">
-              <div class="flex h-12 w-12 items-center justify-center rounded-xl ${a.iconClasses} mb-5">
-                ${a.icon}
-              </div>
-              <h3 class="text-base font-semibold text-white mb-1">${a.title}</h3>
-              <p class="text-xs font-semibold uppercase tracking-wide ${a.taglineClass} mb-3 opacity-80">${a.tagline}</p>
-              <p class="text-sm leading-relaxed text-white/50">${a.description}</p>
+            <div class="fade-on-scroll border-t-2 border-ink pt-5">
+              <div class="mb-4 text-accent">${a.icon}</div>
+              <h3 class="font-serif text-2xl font-semibold">${a.title}</h3>
+              <p class="mt-1 text-sm font-medium text-ink-muted">${a.tagline}</p>
+              <p class="mt-3 text-[15px] leading-relaxed text-ink-muted">${a.description}</p>
             </div>
           `).join('')}
         </div>
-
-        <div class="mt-10 rounded-2xl border border-white/8 bg-white/[0.03] p-8 text-center">
-          <p class="text-base leading-relaxed text-white/60 max-w-2xl mx-auto">
-            If you shoot across timezones and edit video, an automatic intake workflow sets you up
-            to <span class="text-white font-semibold">tell the story</span> rather than
-            <span class="text-white font-semibold">fix the timestamps</span>.
-          </p>
-        </div>
-
+        <p class="mx-auto mt-16 max-w-2xl text-center font-serif text-2xl leading-snug">
+          If you shoot across timezones and edit video, an automatic intake workflow sets you up
+          to <em class="text-accent">tell the story</em> rather than <em class="text-accent">fix the timestamps</em>.
+        </p>
       </div>
     </section>
   `

@@ -65,20 +65,23 @@ await new Promise((resolve, reject) => {
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
 const page = await browser.newPage()
 await page.setViewportSize({ width: 1440, height: 900 })
+// Reduced motion shows every animation in its final state, e.g. the hero with
+// its clips corrected, so screenshots are stable.
+await page.emulateMedia({ reducedMotion: 'reduce' })
 await page.goto('http://localhost:4173')
 await page.waitForLoadState('networkidle')
 
-// Dismiss any animations so screenshots are stable
-await page.addStyleTag({ content: '*, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; opacity: 1 !important; }' })
+// Reveal content that fades in on scroll, and keep the sticky nav out of the
+// section shots.
+await page.evaluate(() => document.querySelectorAll('.fade-on-scroll').forEach(el => el.classList.add('in-view')))
+await page.addStyleTag({ content: 'nav { position: relative !important; } #back-to-top { display: none !important; }' })
 await page.waitForTimeout(300)
 
 const saved = []
 
 for (const id of sectionArg ? [sectionArg] : sectionIds) {
-  await page.locator(`#${id}`).scrollIntoViewIfNeeded()
-  await page.waitForTimeout(100)
   const outPath = join(screenshotsDir, `${id}.png`)
-  await page.screenshot({ path: outPath })
+  await page.locator(`#${id}`).screenshot({ path: outPath })
   saved.push(outPath)
   console.log(`  saved: ${outPath}`)
 }

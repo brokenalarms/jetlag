@@ -1,6 +1,13 @@
 /** @type {import('tailwindcss').Config} */
-// Color tokens sourced from design/tokens.json — run design/generate-colorsets.py to sync macOS app colors
-import { tokens, tokenVariables } from './tokens.js'
+// Colours come from design/tokens.json through tokens.js (the site's light values);
+// run design/generate-colorsets.py to sync the macOS app's colours.
+import { siteColors, tokenVariables, tokens } from './tokens.js'
+
+const cameras = Object.fromEntries(
+  Object.entries(siteColors)
+    .filter(([name]) => name.startsWith('camera-'))
+    .map(([name, hex]) => [name.slice('camera-'.length), hex])
+)
 
 export default {
   content: [
@@ -10,43 +17,35 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Helvetica', 'Arial', 'sans-serif'],
-        mono: ['"SF Mono"', '"Fira Code"', 'Consolas', 'monospace'],
+        sans: ['"Inter Variable"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Helvetica', 'Arial', 'sans-serif'],
+        serif: ['"Fraunces Variable"', 'Fraunces', 'Georgia', 'serif'],
+        mono: ['"IBM Plex Mono"', '"SF Mono"', 'Menlo', 'monospace'],
       },
       colors: {
-        // The brand accent (pink) and its shades; the app shares it.
+        // The brand accent (pink), shared with the app. The site shows its light-mode
+        // value on paper; accent-bright is the app's dark-mode value, for the ink band.
         accent: {
-          DEFAULT: tokens.colors['accent'],
-          300: tokens.colors['accent-lighter'],
-          400: tokens.colors['accent-light'],
-          500: tokens.colors['accent'],
+          DEFAULT: siteColors['accent'],
+          bright: tokens.colors['accent'],
         },
-        // Web-only 80s neon colours for the site's effects and section tints.
-        neon: {
-          yellow: tokens.colors['neon-yellow'],
-          cyan:   tokens.colors['neon-cyan'],
-          purple: tokens.colors['neon-purple'],
-          green: {
-            DEFAULT: tokens.colors['neon-green'],
-            300: tokens.colors['neon-green-lighter'],
-            400: tokens.colors['neon-green-light'],
-            500: tokens.colors['neon-green'],
-          },
+        // Site palette: warm paper, ink text, hairline rules.
+        paper: {
+          DEFAULT: siteColors['paper'],
+          raised: siteColors['paper-raised'],
         },
-        neutral: {
-          850: tokens.colors['bg-elevated'],
-          925: tokens.colors['bg-secondary'],
-          950: tokens.colors['bg-primary'],
+        ink: {
+          DEFAULT: siteColors['ink'],
+          muted: siteColors['ink-muted'],
         },
+        rule: siteColors['rule'],
+        ok: siteColors['ok'],
+        globe: siteColors['globe'],
+        sun: siteColors['sun'],
+        // One colour per camera make, shared with the app: bg-camera-gopro, text-camera-apple, …
+        camera: cameras,
       },
-      keyframes: {
-        'fade-up': {
-          '0%':   { opacity: '0', transform: 'translateY(16px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
-      },
-      animation: {
-        'fade-up': 'fade-up 0.5s ease-out forwards',
+      maxWidth: {
+        page: '81rem',
       },
     },
   },

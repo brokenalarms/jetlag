@@ -43,6 +43,7 @@ describe('mobile nav', () => {
     expect(menu.classList.contains('hidden')).toBe(true)
     toggle.click()
     expect(menu.classList.contains('hidden')).toBe(false)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
     expect([openIcon.classList.contains('hidden'), closeIcon.classList.contains('hidden')]).toEqual([true, false])
     toggle.click()
     expect(menu.classList.contains('hidden')).toBe(true)
@@ -53,8 +54,9 @@ describe('mobile nav', () => {
   test('clicking a link closes the menu', () => {
     const { toggle, menu, openIcon } = mount()
     toggle.click()
-    menu.querySelector('a[href="#features"]').click()
+    menu.querySelector('a[href="#sync"]').click()
     expect(menu.classList.contains('hidden')).toBe(true)
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
     expect(openIcon.classList.contains('hidden')).toBe(false)
   })
 })
