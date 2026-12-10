@@ -188,19 +188,19 @@ final class WorkflowLayoutTests: XCTestCase {
         XCTAssertEqual(formHeight(state, offered: 0), without, accuracy: 1)
     }
 
-    /// With every step on, the pills overflowed the bar's width and SwiftUI squeezed
-    /// each label until it wrapped mid-word ("Gyroflo / w"). The bar must stay one pill
+    /// With every step listed, the line overflowed its width and SwiftUI squeezed each
+    /// label until it wrapped mid-word ("Gyroflo / w"). The step list must stay one line
     /// high however narrow it is: labels give way to icons rather than wrap.
-    func testChipBarStaysOneLineWithEveryChip() {
+    func testStepListStaysOneLineWithEveryStep() {
         func height(_ steps: [PipelineStep], width: CGFloat) -> CGFloat {
-            let chips = steps.map { Chip(id: $0.id, icon: $0.systemImage, label: $0.label, tint: $0.iconColor) }
-            return NSHostingController(rootView: ChipBar(chips: chips))
+            let items = steps.map { StepListItem(id: $0.id, icon: $0.systemImage, label: $0.label, tint: $0.iconColor, isOn: true) }
+            return NSHostingController(rootView: StepList(items: items))
                 .sizeThatFits(in: NSSize(width: width, height: 1000)).height
         }
         let oneLine = height([.ingest], width: 1000)
         for width: CGFloat in [WorkflowView.formWidth - 32, 440, 300] {
             XCTAssertEqual(height(PipelineStep.allCases, width: width), oneLine, accuracy: 1,
-                           "every step's pill must fit on one line at \(width)pt")
+                           "every step must fit on one line at \(width)pt")
         }
     }
 }

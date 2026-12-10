@@ -72,8 +72,6 @@ enum Theme {
         static let borderAlwaysOn = 0.12
         static let border = 0.2
         static let borderInactive = 0.15
-        static let chip = 0.15
-        static let chipSeparator = 0.3
         static let selectedSegment = 0.12
         static let timelineSpan = 0.15
         static let dimmedHighlight = 0.7
@@ -83,7 +81,6 @@ enum Theme {
     enum Radius {
         static let card = 8.0
         static let field = 6.0
-        static let chip = 4.0
         static let tick = 0.5
     }
 
@@ -142,8 +139,6 @@ enum Theme {
         static let detailIcon = Font.system(size: minimumSize)
         static let detail = Font.system(size: minimumSize)
         static let chip = Font.system(size: minimumSize, weight: .medium)
-        static let chipIcon = Font.system(size: minimumSize)
-        static let chipSeparator = Font.system(size: minimumSize, weight: .bold)
         static let badge = Font.system(size: 10, weight: .medium)
 
         static let nsFileMono = NSFont.monospacedSystemFont(ofSize: 11, weight: .regular)
