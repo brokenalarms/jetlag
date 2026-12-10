@@ -15,37 +15,35 @@ struct WorkflowView: View {
 
     var body: some View {
         @Bindable var session = state.workflowSession
-        VStack(spacing: 0) {
+        ScrollViewReader { scroller in
             VStack(spacing: 0) {
-                profileSelector
-                    .disabled(state.isRunning)
-                    .padding(.vertical)
-                if !session.profileName.isEmpty {
-                    ChipBar(chips: session.availableSteps
-                        .filter { $0.isAlwaysOn || session.enabledSteps.contains($0) }
-                        .map { Chip(id: $0.id, icon: $0.systemImage, label: $0.label, tint: $0.iconColor) })
-                        .padding(.vertical, Theme.Space.lg)
-                    // The system divider, not a drawn rule and shadow: on macOS 26 the scroll
-                    // view below adds its own edge effect, which a drawn shadow would double.
-                    Divider()
-                }
-            }
-            .padding(.horizontal, Theme.Space.xxxl)
-            // The steps take whatever height the window has, scrolling when they need
-            // more: the window keeps the size it opened at, or the user gave it, however
-            // many steps a profile has or how many are expanded.
-            ScrollView {
-                VStack(spacing: Theme.Space.xxxl) {
+                VStack(spacing: 0) {
+                    profileSelector(scroller)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, Theme.Space.xxxl)
                     if !session.profileName.isEmpty {
-                        stepsPipeline
-                            .disabled(state.isRunning)
+                        // The system divider, not a drawn rule and shadow: on macOS 26 the scroll
+                        // view below adds its own edge effect, which a drawn shadow would double.
+                        Divider()
                     }
                 }
-                .padding(Theme.Space.xxxl)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            if !session.profileName.isEmpty {
-                executionBar
+                .padding(.horizontal, Theme.Space.xxxl)
+                // The steps take whatever height the window has, scrolling when they need
+                // more: the window keeps the size it opened at, or the user gave it, however
+                // many steps a profile has or how many are expanded.
+                ScrollView {
+                    VStack(spacing: Theme.Space.xxxl) {
+                        if !session.profileName.isEmpty {
+                            stepsPipeline
+                                .disabled(state.isRunning)
+                        }
+                    }
+                    .padding(Theme.Space.xxxl)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                if !session.profileName.isEmpty {
+                    executionBar
+                }
             }
         }
         .frame(width: Self.formWidth)
@@ -145,7 +143,9 @@ struct WorkflowView: View {
 
     // MARK: - Profile selection
 
-    private var profileSelector: some View {
+    /// The profile, and under it the steps that profile's run takes. Pressing a step
+    /// scrolls its card into view.
+    private func profileSelector(_ scroller: ScrollViewProxy) -> some View {
         VStack(alignment: .leading, spacing: Theme.Space.xl) {
             if let error = state.profileLoadError {
                 VStack(alignment: .leading, spacing: Theme.Space.md) {
@@ -170,14 +170,32 @@ struct WorkflowView: View {
                 }
             }
 
-            HStack(spacing: Theme.Space.lg) {
-                Text(Strings.Workflow.profileLabel)
-                ProfilePicker(
-                    selection: Binding(
-                        get: { state.workflowSession.profileName },
-                        set: { state.selectProfile($0) }),
-                    state: state)
+            OptionGroup {
+                OptionRow(label: Strings.Workflow.profileLabel) {
+                    ProfilePicker(
+                        selection: Binding(
+                            get: { state.workflowSession.profileName },
+                            set: { state.selectProfile($0) }),
+                        state: state)
+                    .disabled(state.isRunning)
+                }
+                if !state.workflowSession.profileName.isEmpty {
+                    OptionRow(label: Strings.Workflow.stepsLabel) {
+                        StepList(items: stepListItems) { id in
+                            withAnimation { scroller.scrollTo(id, anchor: .top) }
+                        }
+                    }
+                }
             }
+        }
+    }
+
+    /// Every step this profile offers, in run order, marked on or off.
+    private var stepListItems: [StepListItem] {
+        let session = state.workflowSession
+        return session.availableSteps.map { step in
+            StepListItem(id: step.id, icon: step.systemImage, label: step.label, tint: step.iconColor,
+                         isOn: step.isAlwaysOn || session.enabledSteps.contains(step))
         }
     }
 
@@ -198,6 +216,7 @@ struct WorkflowView: View {
                 ) {
                     stepOptionsContent(step)
                 }
+                .id(step.id)
             }
         }
     }

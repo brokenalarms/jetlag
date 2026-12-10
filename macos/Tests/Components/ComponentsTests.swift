@@ -73,21 +73,37 @@ final class ComponentsTests: XCTestCase {
         XCTAssertFalse(texts(in: host(card(isRequired: false, isActive: false))).contains("Card body"))
     }
 
-    /// Wide enough, every chip shows its label with a chevron between each pair; too
-    /// narrow, the labels give way and the chips and chevrons remain.
-    func testChipBarCollapsesLabelsWhenNarrow() {
-        let chips = ["One", "Two", "Three"].map { Chip(id: $0, icon: "folder", label: $0, tint: .blue) }
+    private func steps(_ ids: [String], off: Set<String> = []) -> [StepListItem] {
+        ids.map { StepListItem(id: $0, icon: "folder", label: $0, tint: .blue, isOn: !off.contains($0)) }
+    }
+
+    /// Wide enough, every step shows its label with a chevron between each pair; too
+    /// narrow, the labels give way and the steps and chevrons remain.
+    func testStepListCollapsesLabelsWhenNarrow() {
+        let items = steps(["One", "Two", "Three"])
         func chevrons(in view: NSView) -> Int {
             nodes(.image, in: view).filter { $0.accessibilityLabel?() == "Forward" }.count
         }
 
-        let wide = host(ChipBar(chips: chips))
-        XCTAssertEqual(texts(in: wide), ["One", "Two", "Three"])
+        let wide = host(StepList(items: items))
+        XCTAssertEqual(nodes(.button, in: wide).compactMap { $0.accessibilityLabel?() }, ["One", "Two", "Three"])
         XCTAssertEqual(chevrons(in: wide), 2)
 
-        let narrow = host(ChipBar(chips: chips), width: 120)
-        XCTAssertEqual(texts(in: narrow), [])
+        let narrow = host(StepList(items: items), width: 120)
+        XCTAssertEqual(nodes(.button, in: narrow).count, 3)
         XCTAssertEqual(chevrons(in: narrow), 2)
+    }
+
+    /// A step that is off stays in the list, marked off, so the list reads as the whole
+    /// run; pressing any step, on or off, selects it.
+    func testStepListKeepsOffStepsAndSelectsWhicheverIsPressed() {
+        var selected: [String] = []
+        let hosted = host(StepList(items: steps(["One", "Two"], off: ["Two"])) { selected.append($0) })
+        let values = nodes(.button, in: hosted).map { $0.accessibilityValue?() as? String }
+        XCTAssertEqual(values, [Strings.Workflow.stepOnValue, Strings.Workflow.stepOffValue])
+        XCTAssertEqual(button("Two", in: hosted)?.accessibilityPerformPress?(), true)
+        XCTAssertEqual(button("One", in: hosted)?.accessibilityPerformPress?(), true)
+        XCTAssertEqual(selected, ["Two", "One"])
     }
 
     /// The validation error is shown under the field only while there is one.

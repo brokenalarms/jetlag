@@ -54,6 +54,12 @@ enum Strings {
 
     enum Workflow {
         static let profileLabel = String(localized: "workflow.profile.label", defaultValue: "Profile")
+        static let stepsLabel = String(localized: "workflow.steps.label", defaultValue: "Steps")
+        static let stepOnValue = String(localized: "workflow.steps.on", defaultValue: "On")
+        static let stepOffValue = String(localized: "workflow.steps.off", defaultValue: "Off")
+        static func stepOffHelp(_ step: String) -> String {
+            String(localized: "workflow.steps.offHelp", defaultValue: "\(step) is off for this run")
+        }
         static let requiredLabel = String(localized: "workflow.required.label", defaultValue: "Required")
         static let tagsLabel = String(localized: "workflow.tags.label", defaultValue: "Tags")
         static let cameraLabel = String(localized: "workflow.camera.label", defaultValue: "Camera")
