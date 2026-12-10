@@ -2,384 +2,173 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Travel-journal look: warm paper, ink type, hairline rules, a serif for
+ * headings and a monospace for times, files and labels. Colours come only from
+ * design/tokens.json (see tokens.js); never write a token's hex or rgb() here.
+ */
+
 @layer base {
   html {
     scroll-behavior: smooth;
+    overflow-anchor: none;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  /* The nav is sticky; anchored sections stop below it. */
+  section[id] {
+    scroll-margin-top: 4.5rem;
   }
 
   ::selection {
-    background-color: rgb(var(--accent) / 0.3);
+    background-color: rgb(var(--accent) / 0.2);
   }
 }
 
 @layer components {
+  .page-wrap {
+    @apply mx-auto w-full max-w-page px-6 sm:px-12;
+  }
+
   .btn-primary {
-    @apply inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-neutral-950 transition-all hover:opacity-90 active:scale-95;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-base font-semibold text-white no-underline transition-opacity hover:opacity-90;
   }
 
-  .btn-secondary {
-    @apply inline-flex items-center gap-2 rounded-xl border border-white/15 px-6 py-3 text-sm font-semibold text-white/90 transition-all hover:border-white/30 hover:bg-white/5 active:scale-95;
+  .btn-ink {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-[15px] font-semibold text-paper no-underline transition-opacity hover:opacity-90;
   }
 
-  .section-label {
-    @apply inline-block rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-accent;
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-ink px-6 py-3 text-base font-semibold text-ink no-underline transition-colors hover:bg-ink/5;
   }
 
-  .card {
-    @apply rounded-2xl border border-white/8 bg-white/4 p-6 backdrop-blur-sm;
+  .kicker {
+    @apply font-mono text-[13px] tracking-[0.12em] text-accent;
   }
 
-  .feature-icon {
-    @apply flex h-10 w-10 items-center justify-center rounded-xl bg-neon-green-500/15 text-neon-green-400;
+  .heading {
+    @apply mt-3.5 font-serif text-4xl font-semibold leading-[1.05] tracking-[-0.02em] sm:text-[56px];
+  }
+
+  .lede {
+    @apply mt-5 max-w-[560px] text-lg leading-[1.65] text-ink-muted;
+  }
+
+  .point {
+    @apply border-t border-rule pt-3.5;
+  }
+
+  .point dt {
+    @apply text-base font-semibold;
+  }
+
+  .point dd {
+    @apply mt-1 text-[15px] leading-relaxed text-ink-muted;
+  }
+
+  .panel {
+    @apply rounded-[10px] border border-rule bg-paper-raised;
+  }
+
+  /* The app's own window, framed in the app's dark surface colour. */
+  .app-shot {
+    background-color: rgb(var(--bg-elevated));
+    box-shadow: 0 28px 56px -24px rgb(var(--ink) / 0.55);
+  }
+
+  .label {
+    @apply font-mono text-xs tracking-[0.1em] text-ink-muted;
   }
 }
 
 @layer utilities {
-  /* Pink → yellow → green gradient — 80s neon sign look */
-  .text-gradient {
-    background: linear-gradient(135deg, rgb(var(--accent)) 0%, rgb(var(--neon-yellow)) 50%, rgb(var(--neon-green)) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  /* Pink-led neon double glow — used on featured cards and CTA areas */
-  .glow-amber {
-    box-shadow: 0 0 40px rgb(var(--accent) / 0.18), 0 0 80px rgb(var(--neon-green) / 0.10), 0 0 120px rgb(var(--accent) / 0.08);
-  }
-
-  /* VHS scanlines — apply to individual heading elements, not body */
-  .vhs-scanlines {
-    position: relative;
-    overflow: hidden;
-  }
-  .vhs-scanlines::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 3px,
-      rgba(0, 0, 0, 0.22) 3px,
-      rgba(0, 0, 0, 0.22) 4px
-    );
-    /* Fade scanlines at edges so the h1 box boundary disappears into the background */
-    -webkit-mask-image: radial-gradient(ellipse 90% 85% at 50% 50%, black 15%, transparent 72%);
-    mask-image:         radial-gradient(ellipse 90% 85% at 50% 50%, black 15%, transparent 72%);
-    pointer-events: none;
-    z-index: 9999;
-  }
-
-  /* 80s spray-paint neon glow — apply to wrapper around headlines */
-  .spray-paint {
-    filter:
-      drop-shadow(0 0 5px rgb(var(--accent) / 0.95))
-      drop-shadow(0 0 15px rgb(var(--accent) / 0.60))
-      drop-shadow(0 0 38px rgb(var(--neon-green) / 0.35));
-  }
-
-  .border-white\/8 {
-    border-color: rgba(255, 255, 255, 0.08);
-  }
-
-  .bg-white\/4 {
-    background-color: rgba(255, 255, 255, 0.04);
-  }
-
-  /* CRT screen box: headline-wrap carries the dark background + heavy rounding.
-     h1 inside stays transparent so drop-shadow (spray-paint) glows around the text
-     characters only — the glow stays inside the screen, not around the box exterior.
-     isolation:isolate keeps the scanlines' z-index:9999 contained within this element. */
-  .headline-wrap {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    padding: 1rem 1.25rem;
-    background: rgb(var(--bg-primary));
-    border-radius: 2.5rem;
-  }
-  @media (min-width: 640px) {
-    .headline-wrap { padding: 2rem 2.5rem; border-radius: 4rem; }
-  }
-  @media (min-width: 1024px) {
-    .headline-wrap { padding: 2.5rem 3.5rem; border-radius: 5rem; }
-  }
-
-  /* VHS / glitch burst — fires every ~4 s, multi-directional X+Y jitter + RGB split */
-  @keyframes vhs-glitch {
-    0%, 77% {
-      transform: none;
-      opacity: 1;
-      filter:
-        drop-shadow(0 0 5px rgb(var(--accent) / 0.95))
-        drop-shadow(0 0 15px rgb(var(--accent) / 0.60))
-        drop-shadow(0 0 38px rgb(var(--neon-green) / 0.35));
-    }
-    /* burst 1 — cyan channel shifts right+up */
-    77.3% {
-      transform: translate(4px, -2px) skewX(-1deg);
-      opacity: 1;
-      filter:
-        drop-shadow(5px 0 0 rgb(var(--neon-cyan) / 0.85))
-        drop-shadow(-5px 0 0 rgb(var(--accent) / 0.70))
-        drop-shadow(0 0 12px rgb(var(--accent) / 0.50));
-    }
-    /* burst 2 — green channel shifts left+down */
-    77.7% {
-      transform: translate(-3px, 2px) skewY(0.5deg);
-      opacity: 1;
-      filter:
-        drop-shadow(-4px 0 0 rgb(var(--neon-green) / 0.85))
-        drop-shadow(4px 0 0 rgb(var(--accent) / 0.70))
-        drop-shadow(0 0 18px rgb(var(--neon-green) / 0.40));
-    }
-    /* burst 3 — strong cross jitter */
-    78.1% {
-      transform: translate(5px, -3px) skewX(0.8deg);
-      opacity: 1;
-      filter:
-        drop-shadow(6px 2px 0 rgb(var(--neon-cyan) / 0.75))
-        drop-shadow(-3px -1px 0 rgb(var(--neon-green) / 0.65))
-        drop-shadow(0 0 10px rgb(var(--accent) / 0.45));
-    }
-    /* burst 4 — snap left+up */
-    78.5% {
-      transform: translate(-4px, 1px) skewY(-0.4deg);
-      opacity: 1;
-      filter:
-        drop-shadow(-5px 0 0 rgb(var(--accent) / 0.85))
-        drop-shadow(3px 0 0 rgb(var(--neon-cyan) / 0.65))
-        drop-shadow(0 0 20px rgb(var(--neon-green) / 0.35));
-    }
-    /* flicker — slight dim, minor residual displacement */
-    78.9% {
-      transform: translate(1px, -1px);
-      opacity: 0.82;
-      filter:
-        drop-shadow(0 0 5px rgb(var(--accent) / 0.95))
-        drop-shadow(0 0 15px rgb(var(--accent) / 0.60))
-        drop-shadow(0 0 38px rgb(var(--neon-green) / 0.35));
-    }
-    79.3% {
-      transform: translate(0, 2px);
-      opacity: 0.80;
-      filter:
-        drop-shadow(0 0 5px rgb(var(--accent) / 0.95))
-        drop-shadow(0 0 15px rgb(var(--accent) / 0.60))
-        drop-shadow(0 0 38px rgb(var(--neon-green) / 0.35));
-    }
-    /* snap back */
-    79.8% {
-      transform: none;
-      opacity: 1;
-      filter:
-        drop-shadow(0 0 5px rgb(var(--accent) / 0.95))
-        drop-shadow(0 0 15px rgb(var(--accent) / 0.60))
-        drop-shadow(0 0 38px rgb(var(--neon-green) / 0.35));
-    }
-    100% {
-      transform: none;
-      opacity: 1;
-      filter:
-        drop-shadow(0 0 5px rgb(var(--accent) / 0.95))
-        drop-shadow(0 0 15px rgb(var(--accent) / 0.60))
-        drop-shadow(0 0 38px rgb(var(--neon-green) / 0.35));
-    }
-  }
-
-  /* Scanlines scroll through during the glitch burst, synced to vhs-glitch timing */
-  @keyframes scanline-scroll {
-    0%, 77%  { background-position-y: 0px; }
-    77.3%    { background-position-y: 14px; }
-    77.7%    { background-position-y: 4px; }
-    78.1%    { background-position-y: 22px; }
-    78.5%    { background-position-y: 8px; }
-    78.9%    { background-position-y: 30px; }
-    79.3%    { background-position-y: 6px; }
-    79.8%    { background-position-y: 0px; }
-    100%     { background-position-y: 0px; }
-  }
-
-  .vhs-glitch {
-    animation: vhs-glitch 4s linear infinite;
-    animation-delay: 1.5s;
-  }
-
-  /* Drive the scanlines pseudo-element on the screen box (synced to vhs-glitch timing) */
-  .headline-wrap::before {
-    animation: scanline-scroll 4s linear infinite;
-    animation-delay: 1.5s;
-  }
-
-  /* Interactive timeline slider */
-  .timeline-interactive {
-    max-width: 600px;
-    width: 100%;
-    transition: border-color 0.3s ease, background-color 0.3s ease;
-    overflow: hidden;
-  }
-  .timeline-interactive.timeline-active {
-    border-color: rgb(var(--accent) / 0.2);
-    background-color: rgb(var(--neon-green) / 0.10);
-  }
-
-  .timeline-range {
-    -webkit-appearance: none;
-    appearance: none;
-    height: 3px;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 2px;
-    outline: none;
-    cursor: pointer;
-    touch-action: none;
-    padding: 12px 0;
-    margin: -12px 0;
-    background-clip: content-box;
-  }
-  .timeline-range::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: rgb(var(--accent));
-    box-shadow: 0 0 8px rgb(var(--accent) / 0.5);
-    cursor: pointer;
-    transition: background 0.3s ease, box-shadow 0.3s ease;
-  }
-  .timeline-range.past-half::-webkit-slider-thumb {
-    background: #22c55e;
-    box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
-  }
-  @media (min-width: 640px) {
-    .timeline-range::-webkit-slider-thumb {
-      width: 14px;
-      height: 14px;
-    }
-    .timeline-range {
-      padding: 0;
-      margin: 0;
-    }
-  }
-  .timeline-range::-webkit-slider-thumb:hover {
-    box-shadow: 0 0 14px rgb(var(--accent) / 0.8);
-  }
-  .timeline-range.past-half::-webkit-slider-thumb:hover {
-    box-shadow: 0 0 14px rgba(34, 197, 94, 0.8);
-  }
-  .timeline-range::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: rgb(var(--accent));
-    box-shadow: 0 0 8px rgb(var(--accent) / 0.5);
-    cursor: pointer;
-    border: none;
-    transition: background 0.3s ease, box-shadow 0.3s ease;
-  }
-  .timeline-range.past-half::-moz-range-thumb {
-    background: #22c55e;
-    box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
-  }
-  @media (min-width: 640px) {
-    .timeline-range::-moz-range-thumb {
-      width: 14px;
-      height: 14px;
-    }
-  }
-  .timeline-range::-moz-range-thumb:hover {
-    box-shadow: 0 0 14px rgb(var(--accent) / 0.8);
-  }
-  .timeline-range.past-half::-moz-range-thumb:hover {
-    box-shadow: 0 0 14px rgba(34, 197, 94, 0.8);
-  }
-  .timeline-range::-moz-range-track {
-    height: 3px;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 2px;
-    border: none;
-  }
-
-  /* Scroll-triggered fade-in: elements start invisible and slide up when .in-view is added.
-     Hidden only under html.js, which main.js sets, so the page reads without JavaScript. */
-  .card,
-  section h2,
-  .fade-on-scroll {
+  /* Content fades up as it scrolls in, but only once main.js has marked
+     <html class="js">: without JavaScript nothing would ever reveal it. */
+  html.js .fade-on-scroll {
+    opacity: 0;
+    transform: translateY(14px);
     transition: opacity 0.5s ease-out, transform 0.5s ease-out;
   }
-  html.js .card:not(.in-view),
-  html.js section h2:not(.in-view),
-  html.js .fade-on-scroll:not(.in-view) {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-
-  /* Stagger cards within a grid */
-  .card:nth-child(2) { transition-delay: 0.08s; }
-  .card:nth-child(3) { transition-delay: 0.16s; }
-  .card:nth-child(4) { transition-delay: 0.24s; }
-  .card:nth-child(5) { transition-delay: 0.32s; }
-  .card:nth-child(6) { transition-delay: 0.4s; }
-
-  /* Hover lift for cards */
-  .card {
-    transition: opacity 0.5s ease-out, transform 0.5s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
-  }
-  .card.in-view:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3), 0 0 40px rgb(var(--accent) / 0.06);
-  }
-
-  /* Drag hint pulse on timeline sliders */
-  .timeline-hint {
-    animation: hint-pulse 2s ease-in-out 2;
-    animation-delay: 1s;
-  }
-  @keyframes hint-pulse {
-    0%, 100% { opacity: 0.5; }
-    50% { opacity: 1; }
-  }
-
-  /* Back-to-top button entrance */
-  #back-to-top {
-    transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-  }
-  #back-to-top.hidden {
-    opacity: 0;
-    transform: translateY(8px);
-    pointer-events: none;
-  }
-  #back-to-top.flex {
+  html.js .fade-on-scroll.in-view {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
-/* Reduced motion: when the system asks for less motion, every animation and
-   transition (the headline glitch and scanline scroll included) ends at once
-   and scroll-reveal content shows in its final state. The look is unchanged
-   for everyone else. */
+/* ---- Sync timeline: the slider moves one clip from where its camera put it
+   to where it was shot. Narrow timelines drop every other hour label and the
+   file names, so nothing overlaps. */
+.tl {
+  container-type: inline-size;
+}
+.tl-bar {
+  width: max(14%, 150px);
+}
+@container (max-width: 900px) {
+  .tl-tick-odd { display: none; }
+}
+@container (max-width: 720px) {
+  .tl-file, .tl-cam { display: none; }
+  .tl-bar { width: 92px; }
+}
+@container (max-width: 480px) {
+  .tl-day { display: none; }
+}
+
+.tl-range {
+  accent-color: rgb(var(--accent));
+}
+
+/* ---- Hero: the GoPro lane starts where its wrong clock put it, then slides
+   under the matching phone and drone shots. Loops; still for reduced motion. */
+.hs-move {
+  animation: hs-move 7s ease-in-out infinite;
+  transform: translateX(var(--hs-offset));
+}
+@keyframes hs-move {
+  0%, 26% { transform: translateX(var(--hs-offset)); opacity: 1; }
+  42%, 88% { transform: translateX(0); opacity: 1; }
+  94% { transform: translateX(0); opacity: 0; }
+  95% { transform: translateX(var(--hs-offset)); opacity: 0; }
+  100% { transform: translateX(var(--hs-offset)); opacity: 1; }
+}
+.hs-ghost { animation: hs-ghost 7s infinite; }
+@keyframes hs-ghost {
+  0%, 24% { opacity: 1; }
+  30%, 100% { opacity: 0.35; }
+}
+.hs-match, .hs-after { animation: hs-after 7s infinite; opacity: 0; }
+@keyframes hs-after {
+  0%, 40% { opacity: 0; }
+  46%, 88% { opacity: 1; }
+  94%, 100% { opacity: 0; }
+}
+.hs-before { animation: hs-before 7s infinite; }
+@keyframes hs-before {
+  0%, 26% { opacity: 1; }
+  32%, 94% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.import-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+/* WCAG 2.2.2 and 2.3.3: people who ask their system for less motion get none.
+   The hero shows its corrected state instead of looping. */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
-    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
   }
-  html.js .card:not(.in-view),
-  html.js section h2:not(.in-view),
-  html.js .fade-on-scroll:not(.in-view) {
-    opacity: 1;
-    transform: none;
-  }
-  .card.in-view:hover {
-    transform: none;
-  }
+  .hs-move { animation: none; transform: none; }
+  .hs-match, .hs-after { animation: none; opacity: 1; }
+  .hs-before { animation: none; opacity: 0; }
+  .hs-ghost { animation: none; opacity: 0.35; }
 }

@@ -1,23 +1,18 @@
 /**
- * Centred section header: pink pill label, scanlined h2, optional intro line.
- *
- * `introClass` sets the intro's width and tone (sections with shorter intros
- * use a narrower column); `className` sets the gap below the header.
+ * The heading block every section opens with: a monospace kicker in the
+ * accent, a serif heading and an optional lede paragraph.
  */
-export function renderSectionHeader({
-  label,
-  title,
-  intro = '',
-  introClass = 'max-w-2xl text-base leading-relaxed text-white/55',
-  className = 'mb-14',
-}) {
+export function renderSectionHeader({ kicker, title, lede = '', ledeClass = '' }) {
   return /* html */`
-    <div class="text-center ${className}">
-      <span class="section-label">${label}</span>
-      <h2 class="vhs-scanlines mt-5 text-3xl font-bold tracking-tight sm:text-4xl">
-        ${title}
-      </h2>
-      ${intro ? /* html */`<p class="mt-4 mx-auto ${introClass}">${intro}</p>` : ''}
-    </div>
+    <p class="kicker">${kicker}</p>
+    <h2 class="heading">${title}</h2>
+    ${lede ? `<p class="lede ${ledeClass}">${lede}</p>` : ''}
+  `
+}
+
+/** A titled point under a hairline: the site's bullet. */
+export function renderPoint(title, text) {
+  return /* html */`
+    <div class="point"><dt>${title}</dt><dd>${text}</dd></div>
   `
 }

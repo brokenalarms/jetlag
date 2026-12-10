@@ -8,7 +8,7 @@
  */
 import { readFileSync } from 'fs'
 import { describe, expect, test } from 'vitest'
-import { cssVariables, hexToTriplet, tokens } from '../tokens.js'
+import { cssVariables, hexToTriplet, siteColors, tokens } from '../tokens.js'
 
 describe('hexToTriplet', () => {
   // Triplets are space-separated so `rgb(var(--x) / alpha)` works.
@@ -33,12 +33,23 @@ describe('cssVariables', () => {
   })
 })
 
+describe('siteColors', () => {
+  // The site is light: a token with a light-mode value shows that value, and a
+  // token without one keeps its only value.
+  test('uses the light-mode value where a token has one', () => {
+    for (const [name, hex] of Object.entries(tokens['light-mode'])) expect(siteColors[name]).toBe(hex)
+    for (const name of Object.keys(tokens.colors)) {
+      if (!(name in tokens['light-mode'])) expect(siteColors[name]).toBe(tokens.colors[name])
+    }
+  })
+})
+
 describe('style.css', () => {
   const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8').toLowerCase()
 
   // No token colour may be hand-copied into the stylesheet, as hex or as rgb(a) numbers.
   test('does not copy token colours', () => {
-    const copies = Object.entries(tokens.colors).flatMap(([name, hex]) => {
+    const copies = Object.entries(siteColors).flatMap(([name, hex]) => {
       const [r, g, b] = hexToTriplet(hex).split(' ')
       const asRgb = new RegExp(`rgba?\\(\\s*${r}\\s*,\\s*${g}\\s*,\\s*${b}\\b`)
       return css.includes(hex.toLowerCase()) || asRgb.test(css) ? [name] : []

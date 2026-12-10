@@ -2,6 +2,9 @@
  * Design tokens for the site, read from design/tokens.json (the single source
  * shared with the macOS app).
  *
+ * The site is light, so a token with a 'light-mode' value (the accent, the
+ * camera colours) uses it: `siteColors` is every token at the value the site shows.
+ *
  * Every token colour is exposed as a CSS variable holding an `r g b` triplet,
  * so style.css can write `rgb(var(--accent))` or `rgb(var(--accent) / 0.3)`.
  */
@@ -26,7 +29,10 @@ export function cssVariables(colors) {
   )
 }
 
-/** Tailwind plugin that writes every token colour onto :root. */
+/** Every token at the value the light site shows: its light-mode value where it has one. */
+export const siteColors = { ...tokens.colors, ...tokens['light-mode'] }
+
+/** Tailwind plugin that writes every site colour onto :root. */
 export const tokenVariables = plugin(({ addBase }) => {
-  addBase({ ':root': cssVariables(tokens.colors) })
+  addBase({ ':root': cssVariables(siteColors) })
 })
