@@ -11,6 +11,7 @@ The full toolchain: Xcode, Homebrew, `bd`.
 - `make test-scripts` bootstraps `scripts/.venv` on first run and re-installs whenever a requirements file changes.
 - `tag` and `exiftool` are vendored in `scripts/tools/`; `SetFile` comes from the Xcode command-line tools (`xcode-select --install`).
 - Tasks: `bd ready`, `bd prime`.
+- Releases: `make release VERSION=x.y.z` needs a Developer ID certificate and a notarytool keychain profile; see `docs/releasing.md`.
 
 ## Linux cloud container
 
@@ -54,7 +55,7 @@ Scripts and the web site only. Sessions usually run as root.
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pull requests on Ubuntu, not as root: the `test` job installs `ffmpeg` and `rsync` with apt, then runs `make test-scripts` (which uses the vendored `scripts/tools/exiftool`) and `make lint`; the `web-design` job runs `make test-web` and `make test-design`. It does not build or test the macOS app.
+`.github/workflows/ci.yml` runs on pull requests on Ubuntu, not as root: the `test` job installs `ffmpeg` and `rsync` with apt, then runs `make test-scripts` (which uses the vendored `scripts/tools/exiftool`) and `make lint`; the `web-design` job runs `make test-web`, `make test-design` and `make test-release`. It does not build or test the macOS app.
 
 `.github/workflows/exiftool-bump.yml` runs weekly and on demand; it opens a PR bumping the vendored ExifTool to the latest production release in the same major version, after `make test-scripts` and `make lint` pass.
 
