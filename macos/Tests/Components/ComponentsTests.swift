@@ -86,7 +86,8 @@ final class ComponentsTests: XCTestCase {
         }
 
         let wide = host(StepList(items: items))
-        XCTAssertEqual(nodes(.button, in: wide).compactMap { $0.accessibilityLabel?() }, ["One", "Two", "Three"])
+        let labels = nodes(.button, in: wide).compactMap { node -> String? in node.accessibilityLabel?() }
+        XCTAssertEqual(labels, ["One", "Two", "Three"])
         XCTAssertEqual(chevrons(in: wide), 2)
 
         let narrow = host(StepList(items: items), width: 120)
@@ -99,7 +100,10 @@ final class ComponentsTests: XCTestCase {
     func testStepListKeepsOffStepsAndSelectsWhicheverIsPressed() {
         var selected: [String] = []
         let hosted = host(StepList(items: steps(["One", "Two"], off: ["Two"])) { selected.append($0) })
-        let values = nodes(.button, in: hosted).map { $0.accessibilityValue?() as? String }
+        let values = nodes(.button, in: hosted).map { node -> String? in
+            let value: Any?? = node.accessibilityValue?()
+            return (value ?? nil) as? String
+        }
         XCTAssertEqual(values, [Strings.Workflow.stepOnValue, Strings.Workflow.stepOffValue])
         XCTAssertEqual(button("Two", in: hosted)?.accessibilityPerformPress?(), true)
         XCTAssertEqual(button("One", in: hosted)?.accessibilityPerformPress?(), true)
