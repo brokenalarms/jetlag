@@ -11,7 +11,8 @@ struct StepListItem: Identifiable {
 
 /// The steps a run will take, in order, as one line of text: a table of contents for
 /// the step cards below it. Steps that are off stay in the line, dimmed, so the line
-/// reads as the whole plan. Pressing a step calls `onSelect` with its id.
+/// reads as the whole plan. Pressing a step calls `onSelect` with its id. VoiceOver
+/// names each "Go to <step>", so it is never confused with the card header's toggle.
 ///
 /// Labelled when the whole line fits; otherwise icons only, named on hover. A label
 /// never wraps: squeezed, every label broke mid-word.
@@ -48,7 +49,7 @@ struct StepList: View {
                 }
                 .buttonStyle(.plain)
                 .help(item.isOn ? item.label : Strings.Workflow.stepOffHelp(item.label))
-                .accessibilityLabel(item.label)
+                .accessibilityLabel(Strings.Workflow.stepGoToLabel(item.label))
                 .accessibilityValue(item.isOn ? Strings.Workflow.stepOnValue : Strings.Workflow.stepOffValue)
 
                 if index < items.count - 1 {

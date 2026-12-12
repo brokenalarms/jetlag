@@ -87,7 +87,7 @@ final class ComponentsTests: XCTestCase {
 
         let wide = host(StepList(items: items))
         let labels = nodes(.button, in: wide).compactMap { node -> String? in node.accessibilityLabel?() }
-        XCTAssertEqual(labels, ["One", "Two", "Three"])
+        XCTAssertEqual(labels, ["One", "Two", "Three"].map(Strings.Workflow.stepGoToLabel))
         XCTAssertEqual(chevrons(in: wide), 2)
 
         let narrow = host(StepList(items: items), width: 120)
@@ -105,8 +105,8 @@ final class ComponentsTests: XCTestCase {
             return (value ?? nil) as? String
         }
         XCTAssertEqual(values, [Strings.Workflow.stepOnValue, Strings.Workflow.stepOffValue])
-        XCTAssertEqual(button("Two", in: hosted)?.accessibilityPerformPress?(), true)
-        XCTAssertEqual(button("One", in: hosted)?.accessibilityPerformPress?(), true)
+        XCTAssertEqual(button(Strings.Workflow.stepGoToLabel("Two"), in: hosted)?.accessibilityPerformPress?(), true)
+        XCTAssertEqual(button(Strings.Workflow.stepGoToLabel("One"), in: hosted)?.accessibilityPerformPress?(), true)
         XCTAssertEqual(selected, ["Two", "One"])
     }
 
@@ -229,6 +229,8 @@ final class ComponentsTests: XCTestCase {
 
         XCTAssertTrue(PipelineStep.ingest.isAlwaysOn)
         XCTAssertNil(button(PipelineStep.ingest.label, in: hosted))
+        // The steps row above the cards lists every step, required ones too, under its own name.
+        XCTAssertNotNil(button(Strings.Workflow.stepGoToLabel(PipelineStep.ingest.label), in: hosted))
         session.enabledSteps.insert(.ingest)
         session.toggle(.ingest)
         XCTAssertTrue(session.enabledSteps.contains(.ingest))
