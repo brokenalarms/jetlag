@@ -57,6 +57,11 @@ enum Strings {
         static let stepsLabel = String(localized: "workflow.steps.label", defaultValue: "Steps")
         static let stepOnValue = String(localized: "workflow.steps.on", defaultValue: "On")
         static let stepOffValue = String(localized: "workflow.steps.off", defaultValue: "Off")
+        /// A steps-row entry's name for VoiceOver: it scrolls to the card, unlike the
+        /// card header of the same step, which turns it on and off.
+        static func stepGoToLabel(_ step: String) -> String {
+            String(localized: "workflow.steps.goTo", defaultValue: "Go to \(step)")
+        }
         static func stepOffHelp(_ step: String) -> String {
             String(localized: "workflow.steps.offHelp", defaultValue: "\(step) is off for this run")
         }
