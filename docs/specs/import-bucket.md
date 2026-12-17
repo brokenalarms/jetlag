@@ -14,9 +14,9 @@ splits the trip into **legs**, each a zone with a start time, and sees straight 
 which clips fall in which leg. One run then imports the whole bucket, with each file
 taking the zone of its leg.
 
-The **trip** (today's Organize "Group") becomes a single name used by Organize and by
-Archive Source: files land under `<year>/<trip>/<date>` and archived sources land
-under `<archive destination>/<trip>/`. The legs are saved with the trip, so the next
+The **trip** (today's Organize "Group") becomes a single name, entered once at the top of
+the workflow beside the profile, and used by Organize and by Archive Source: files land under `<year>/<trip>/<date>` and archived sources land
+in a `<trip>` folder. The legs are saved with the trip, so the next
 camera's import of the same trip starts with them already filled in and its clips
 interleave with the first camera's.
 
@@ -98,9 +98,9 @@ the files are unchanged (size and modification time).
   list. Dragging snaps to gaps between clips; the gap itself is the moment of travel,
   so a boundary anywhere inside it assigns the same clips.
 - **Add leg** splits the leg at the end of the timeline, or, from the timeline's
-  context menu, at the gap under the pointer. Gaps of 8 hours or more that don't
-  have a boundary are marked faintly as likely travel days, since that is where a leg
-  usually changes, but a leg is never added unasked.
+  context menu, at the gap under the pointer. Gaps longer than a night (16 hours or
+  more) that don't have a boundary are marked faintly as likely travel, with "Split
+  here", since that is where a leg usually changes; a leg is never added unasked.
 - A leg's zone is picked with the existing timezone picker. Two neighbouring legs may
   share a zone (Tokyo then Seoul, both +09:00); they still name different places.
 - Selecting a leg lists its clips beneath the timeline, grouped by day, with the
@@ -155,9 +155,14 @@ per file), so the whole flow can be driven from a shell.
 Today the step renames the one source folder in place, or moves it to a chosen
 destination. With a bucket there may be several folders and some loose files.
 
+- The destination defaults to **beside each source**, as today's in-place archive
+  does, because archiving is a move and a source can only move on its own drive. A
+  chosen destination applies to every source; a source on another drive is left where
+  it is and reported.
 - The Archive card gains a **Trip folder** toggle, on by default whenever a trip is
-  named, showing the trip name. With it on, archived sources go under
-  `<archive destination>/<trip>/`; off, they go to `<archive destination>/` as today.
+  named, showing the trip name. With it on, each source goes under `<destination>/<trip>/`;
+  off, under `<destination>/` as today.
+- The card lists where each source will go, so the result is visible before the run.
 - Each folder in the bucket is archived as a folder, under its own name with the
   "copied <date>" suffix if rename is on.
 - Loose files are moved into the archive folder directly, keeping their names. A file
