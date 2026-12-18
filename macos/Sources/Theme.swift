@@ -115,6 +115,12 @@ enum Theme {
         static let timezonePopoverHeight = 380.0
         static let timelineTickWidth = 2.0
         static let timelineTickHeight = 10.0
+        /// A file's thumbnail in the import's Thumbnails view, and the most of the
+        /// card the file list takes before it scrolls.
+        static let thumbnail = 88.0
+        static let thumbnailHeight = 58.0
+        static let importListHeight = 260.0
+        static let checkbox = 16.0
     }
 
     enum Stroke {

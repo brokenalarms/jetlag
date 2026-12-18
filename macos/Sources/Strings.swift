@@ -128,6 +128,36 @@ enum Strings {
             defaultValue: "Name the folder the files are filed into")
         static let archiveFolderNested = String(localized: "workflow.archiveFolder.nested",
             defaultValue: "A folder name, not a path")
+        static let importEmptyState = String(localized: "workflow.import.emptyState",
+            defaultValue: "Add folders or files from every card. Move the clips of each place into its own group, and each group gets its own local time and folder.")
+        static let importAdd = String(localized: "workflow.import.add", defaultValue: "Add…")
+        static let importAddHelp = String(localized: "workflow.import.add.help",
+            defaultValue: "Add folders or single files to this import. You can also drop them here from Finder.")
+        static let importRemoveSource = String(localized: "workflow.import.removeSource", defaultValue: "Take out of the import")
+        static let importThumbnails = String(localized: "workflow.import.thumbnails", defaultValue: "Thumbnails")
+        static let importDetails = String(localized: "workflow.import.details", defaultValue: "Details")
+        static let importSelectAll = String(localized: "workflow.import.selectAll", defaultValue: "Select all")
+        static let importUnselectAll = String(localized: "workflow.import.unselectAll", defaultValue: "Unselect all")
+        static let importRemoveTicked = String(localized: "workflow.import.removeTicked", defaultValue: "Remove from import")
+        static let importUndoRemove = String(localized: "workflow.import.undoRemove", defaultValue: "Undo")
+        static let importQuickLookHelp = String(localized: "workflow.import.quickLook.help",
+            defaultValue: "Press Space to preview the ticked file with Quick Look")
+        static func importFileCount(_ count: Int, removed: Int) -> String {
+            removed == 0
+                ? String(localized: "workflow.import.fileCount", defaultValue: "\(count) files")
+                : String(localized: "workflow.import.fileCountRemoved",
+                         defaultValue: "\(count) files · \(removed) left out")
+        }
+        static func importTickedCount(_ count: Int) -> String {
+            String(localized: "workflow.import.tickedCount", defaultValue: "\(count) selected")
+        }
+        static let archiveFolderLabel = String(localized: "workflow.archiveFolder.label", defaultValue: "Folder on the card")
+        static let archiveFolderHelp = String(localized: "workflow.archiveFolder.help",
+            defaultValue: "Each file moves into this folder on the card it came from, keeping its name. A file already there under that name is left where it is and reported.")
+        static let showCommands = String(localized: "workflow.showCommands", defaultValue: "Show commands")
+        static let copyCommands = String(localized: "workflow.copyCommands", defaultValue: "Copy")
+        static let showCommandsHelp = String(localized: "workflow.showCommands.help",
+            defaultValue: "The exact command Run starts with these settings. Pasted into Terminal it does the same.")
 
         // Help text
         static let groupHelp = String(localized: "workflow.group.help",
