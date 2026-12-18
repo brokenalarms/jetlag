@@ -27,7 +27,12 @@ def build_parser():
         description="Orchestrates video timestamp fixing and organization into date-based folders."
     )
     parser.add_argument("--profile", help="Profile from media-profiles.yaml")
-    parser.add_argument("--source", help="Directory containing media files (default: current directory)")
+    parser.add_argument("--source", action="append",
+                        help="Folder containing media files; repeat for each. With --files-from, the roots "
+                             "the listed files live under, which the archive step works in")
+    parser.add_argument("--files-from", metavar="LIST",
+                        help="A text file listing the media files to process, one path per line, in place "
+                             "of every media file under --source. Each must be under a --source")
     parser.add_argument("--target", help="Target directory for organized files")
     parser.add_argument("--extensions", nargs="+", help="File extensions to process (e.g. .mp4 .mov); overrides the profile's file_extensions")
     add_timezone_args(parser, "--location")

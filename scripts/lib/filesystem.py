@@ -2,6 +2,7 @@
 
 import errno
 import os
+import re
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -72,17 +73,53 @@ def iter_media_files(source_dir: str, extensions: list[str]) -> Iterator[Path]:
                 yield Path(directory) / name
 
 
+def camera_order_key(path: Path) -> list:
+    """The sort key that puts files in the order a camera numbered them.
+
+    Case-insensitive, with every run of digits compared as a number, so C0999
+    comes before C1000 and GOPR9 before GOPR10.
+    """
+    return [(0, int(part), "") if part.isdigit() else (1, 0, part)
+            for part in re.split(r"(\d+)", str(path).lower()) if part]
+
+
 def find_media_files(source_dir: str, extensions: list[str]) -> list[Path]:
-    """Find all media files with given extensions, sorted case-insensitively by path.
+    """Find all media files with given extensions, in camera order (camera_order_key).
 
     Args:
         source_dir: Directory to search recursively
         extensions: List of file extensions to match (e.g., [".mp4", ".mov"])
 
     Returns:
-        List of Path objects, deduplicated and sorted case-insensitively
+        List of Path objects, deduplicated and in camera order
     """
-    return sorted(set(iter_media_files(source_dir, extensions)), key=lambda p: str(p).lower())
+    return sorted(set(iter_media_files(source_dir, extensions)), key=camera_order_key)
+
+
+def list_media_files(sources: list[str], extensions: list[str]) -> list[Path]:
+    """The media files under every source, each listed once, in camera order.
+
+    A source is a folder, searched as find_media_files searches one, or a single
+    file, kept when its extension is wanted. Sources keep the order they were
+    given; within one, files are in camera order. A file reached twice (listed
+    and inside a listed folder, or a folder given twice) keeps its first place.
+    """
+    wanted = {ext.lower() for ext in extensions}
+    seen: set[str] = set()
+    listed: list[Path] = []
+    for source in sources:
+        if os.path.isdir(source):
+            found = find_media_files(source, extensions)
+        elif Path(source).suffix.lower() in wanted and not Path(source).name.startswith("."):
+            found = [Path(source)]
+        else:
+            found = []
+        for path in found:
+            real = os.path.realpath(path)
+            if real not in seen:
+                seen.add(real)
+                listed.append(path)
+    return listed
 
 
 def parse_machine_output(stdout: str) -> dict:

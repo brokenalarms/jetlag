@@ -7,7 +7,9 @@ Command line for lib/archive_source.py; prints the result as @@key=value lines.
 
 Modes:
   archive — move the source folder to <destination>/<archived-name>, defaulting
-            to an in-place rename to "<source> - copied <YYYY-MM-DD>"
+            to an in-place rename to "<source> - copied <YYYY-MM-DD>". With
+            --files-from, move only the listed files, each into <source>/<group>/
+            (or <destination>/<group>/), keeping its path below its source
   delete  — remove the files passed via --files that verify-card matches on every
             --location, or that --accept names; keep and report the rest, then clean
             empty dirs
@@ -20,10 +22,37 @@ from pathlib import Path
 
 from cli.results import emit_result
 from cli.verify_card import location_arg
-from lib.archive_source import archive_source, delete_files
+from lib.archive_source import archive_files, archive_source, default_group_folder_name, delete_files
 from lib.command_line import install_interrupt_handlers
 from lib.exiftool import exiftool
 from lib.verify_card import cleared_files, verify_card
+
+
+def read_listed_files(list_path: str, sources: list[str]) -> dict[str, list[str]]:
+    """The listed files grouped by the source each lies under, or exit naming the first
+    file that is missing or under no source."""
+    try:
+        with open(list_path, encoding="utf-8") as handle:
+            lines = [line.rstrip("\n") for line in handle if line.strip()]
+    except OSError as error:
+        print(f"ERROR: Could not read --files-from list {list_path}: {error.strerror}", file=sys.stderr)
+        sys.exit(1)
+    roots = {source: os.path.realpath(source) for source in sources}
+    files_by_root: dict[str, list[str]] = {}
+    for line in lines:
+        path = os.path.abspath(line)
+        if not os.path.isfile(path):
+            print(f"ERROR: Listed file not found: {line}", file=sys.stderr)
+            sys.exit(1)
+        real = os.path.realpath(path)
+        under = [s for s, r in roots.items() if os.path.commonpath([real, r]) == r]
+        if not under:
+            print(f"ERROR: Listed file is under no --source: {line}", file=sys.stderr)
+            sys.exit(1)
+        root = max(under, key=lambda s: len(roots[s]))
+        if path not in files_by_root.setdefault(root, []):
+            files_by_root[root].append(path)
+    return files_by_root
 
 
 def main():
@@ -34,7 +63,15 @@ def main():
         prog="archive-source.sh",
         description="Act on source directory after pipeline processing."
     )
-    parser.add_argument("--source", required=True, help="Source directory to act on")
+    parser.add_argument("--source", required=True, action="append",
+                        help="Source directory to act on; with --files-from, repeat for each source "
+                             "the listed files live under")
+    parser.add_argument("--files-from", metavar="LIST",
+                        help="Archive only the files this text file lists, one path per line, into a "
+                             "folder named by --group inside the source each came from")
+    parser.add_argument("--group",
+                        help="With --files-from: the folder the listed files go into "
+                             "(default: 'copied <YYYY-MM-DD>')")
     parser.add_argument(
         "--action",
         choices=["archive", "delete"],
@@ -75,11 +112,26 @@ def main():
 
     args = parser.parse_args()
 
-    source = args.source
+    sources = list(dict.fromkeys(args.source))
+    for source in sources:
+        if not os.path.isdir(source):
+            print(f"ERROR: Source directory not found: {source}", file=sys.stderr)
+            sys.exit(1)
 
-    if not os.path.isdir(source):
-        print(f"ERROR: Source directory not found: {source}", file=sys.stderr)
+    if args.files_from:
+        if args.action != "archive":
+            print("ERROR: --files-from is for --action archive; delete takes --files", file=sys.stderr)
+            sys.exit(1)
+        files_by_root = read_listed_files(args.files_from, sources)
+        result = archive_files(files_by_root, args.apply, args.group or default_group_folder_name(),
+                               destination=args.destination)
+        emit_result(result)
+        sys.exit(1 if result.failed else 0)
+
+    if len(sources) > 1:
+        print("ERROR: only --files-from takes more than one --source", file=sys.stderr)
         sys.exit(1)
+    source = sources[0]
 
     if args.action == "archive":
         result = archive_source(

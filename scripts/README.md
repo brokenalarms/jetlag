@@ -35,15 +35,15 @@ directory, e.g. `~/jetlag/scripts/media-pipeline.sh …`.
 
 | Command | What it does | Main options |
 |---|---|---|
-| `media-pipeline.sh` | The whole workflow for a card or folder: copy, tag, fix timestamps, file by date, then optionally make Gyroflow projects and archive the source | `--profile`, or `--source` and `--target`; `--timezone` or `--location` (required); `--group`; `--tasks` (tag, gyroflow, archive-source); `--apply` |
+| `media-pipeline.sh` | The whole workflow for a card or folder: copy, tag, fix timestamps, file by date, then optionally make Gyroflow projects and archive the source | `--profile`, or `--source` (repeatable) and `--target`; `--files-from`; `--timezone` or `--location` (required); `--group`; `--tasks` (tag, gyroflow, archive-source); `--apply` |
 | `fix-media-timestamp.sh` | Correct one file's timestamps | `--timezone` or `--country`; `--infer-from-filename`; `--time-offset`; `--force-timezone`; `--apply` |
 | `tag-media.sh` | Add Finder tags and camera make/model to files | `--tags`, `--make`, `--model`, `--apply` |
 | `organize-by-date.sh` | Move (or copy) one file into a dated folder, by its date where it was shot | `--target`, `--template`, `--timezone`, `--copy`, `--overwrite`, `--apply` |
 | `ingest-media.sh` | Copy one file (and its companion files) into a working folder | `--target`, `--companion-extensions`, `--apply` |
-| `archive-source.sh` | Rename and move a source folder once it is imported, or delete the imported files that are verified on every backup location (or that you accept) | `--source`, `--action archive\|delete`, `--destination`, `--archived-name`, `--location NAME=ROOT`, `--media-extensions`, `--accept`, `--apply` |
+| `archive-source.sh` | Rename and move a source folder once it is imported, or delete the imported files that are verified on every backup location (or that you accept) | `--source`, `--action archive\|delete`, `--destination`, `--archived-name`, `--files-from` and `--group`, `--location NAME=ROOT`, `--media-extensions`, `--accept`, `--apply` |
 | `generate-gyroflow.sh` | Write a Gyroflow stabilization project for a video with gyro data | `--preset`, `--apply` |
 | `probe-camera.sh` | Report which camera shot the media in a folder | `--extensions`, `--sample` |
-| `scan-source.sh` | Report how many media files a folder holds, or whether their names carry dates | `--extensions`, `--count` or `--timestamped-names` |
+| `scan-source.sh` | Report how many media files a folder holds, whether their names carry dates, or list every media file under some folders and files in camera order | `--extensions`, `--count`, `--timestamped-names` or `--list` |
 | `verify-card.sh` | Check that every file on a card is on each backup location before it is wiped; read-only, prints a verdict per file and location | `--location NAME=ROOT` (repeat), `--media-extensions`, `--include-companions`, `--verify-hashes`, `--include-network` |
 | `report-file-dates.sh` | Report where each file's date would come from: metadata, filename or file times | `--file-extensions` |
 
@@ -62,6 +62,20 @@ Without a profile, name the folders and extensions yourself:
 ./media-pipeline.sh --source /Volumes/Untitled/DCIM --target ~/Movies/Ready \
     --extensions .mp4 --location JP --apply
 ```
+
+A card that crossed zones is imported one group at a time: list each place's clips
+in a file, one path per line, and run each list with its own zone and group. With
+`archive-source`, each group's originals move into a folder named for it on the card:
+
+```bash
+./media-pipeline.sh --profile sony --source /Volumes/Untitled/PRIVATE/M4ROOT/CLIP \
+    --files-from japan.txt --timezone Asia/Tokyo --group Japan --tasks archive-source --apply \
+&& ./media-pipeline.sh --profile sony --source /Volumes/Untitled/PRIVATE/M4ROOT/CLIP \
+    --files-from korea.txt --timezone Asia/Seoul --group Korea --tasks archive-source --apply
+```
+
+`./scan-source.sh <folders and files…> --extensions .mp4 --list` prints every clip
+once, in camera order (`C0999` before `C1000`), as JSON lines to build such lists from.
 
 Fix one clip whose camera clock was on the wrong zone:
 
@@ -126,7 +140,10 @@ by a different camera, unless `--allow-camera-mismatch` is given.
 - **Gyroflow projects** are written next to their video in the target.
 - **The source** is left as it was, unless `--tasks … archive-source` renames and
   moves it (`<source> - copied <date>`) or `--source-action delete` removes the
-  imported files that are on every `--backup-location` (none without one).
+  imported files that are on every `--backup-location` (none without one). With
+  `--files-from`, archive-source moves only the listed files, into `<source>/<group>/`
+  (or `<source>/copied <date>/` with no group), keeping their path below the source;
+  a name already taken there is left in place and reported.
 - **What the terminal shows** is on stderr: a line per step per file and a summary.
   stdout carries machine-readable results for the app: JSON lines from
   media-pipeline, probe-camera and scan-source, and `@@key=value` lines from the
