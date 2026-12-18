@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct WorkflowView: View {
@@ -8,6 +9,8 @@ struct WorkflowView: View {
     /// it — the panel's share, the window's minimum — is derived from this by the layout
     /// system rather than declared again.
     static let formWidth = Theme.Size.form
+
+    @State private var showCommands = false
 
     private var companionExtensions: String {
         state.workflowSession.workingProfile.companionExtensions?.joined(separator: ", ") ?? ""
@@ -42,6 +45,7 @@ struct WorkflowView: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 if !session.profileName.isEmpty {
+                    commandsDisclosure
                     executionBar
                 }
             }
@@ -244,11 +248,7 @@ struct WorkflowView: View {
     private var ingestOptions: some View {
         @Bindable var session = state.workflowSession
         return VStack(alignment: .leading, spacing: Theme.Space.xl) {
-            PathField(
-                placeholder: Strings.Workflow.sourceDirPlaceholder,
-                path: $session.sourceDir.value,
-                error: validateDirectory(session.sourceDir.current),
-                onCommit: { session.chooseSource() })
+            ImportFilesView(state: state)
             ToggleRow(
                 title: Strings.Workflow.copyCompanionToggle,
                 caption: companionExtensions.isEmpty ? Strings.Workflow.noCompanionFiles : companionExtensions,
@@ -349,7 +349,38 @@ struct WorkflowView: View {
         let source: String
     }
 
+    @ViewBuilder
     private var archiveSourceOptions: some View {
+        if state.workflowSession.listsFiles {
+            archiveListedFilesOptions
+        } else {
+            archiveFolderOptions
+        }
+    }
+
+    /// Files given to the run one by one are filed into a folder on the card each
+    /// came from; the card lists where they go before anything runs.
+    private var archiveListedFilesOptions: some View {
+        @Bindable var session = state.workflowSession
+        return VStack(alignment: .leading, spacing: Theme.Space.xl) {
+            OptionGroup {
+                OptionRow(label: Strings.Workflow.archiveFolderLabel, help: Strings.Workflow.archiveFolderHelp) {
+                    TextField("", text: $session.archiveFolder)
+                        .textFieldStyle(.roundedBorder)
+                }
+            }
+            .fieldError(session.validateArchiveFolder())
+            ForEach(session.archiveFolderPreview, id: \.self) { destination in
+                Text(destination)
+                    .font(Theme.Typography.captionMono)
+                    .foregroundStyle(Theme.Text.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.head)
+            }
+        }
+    }
+
+    private var archiveFolderOptions: some View {
         @Bindable var session = state.workflowSession
         return VStack(alignment: .leading, spacing: Theme.Space.xl) {
             PathField(
@@ -375,6 +406,36 @@ struct WorkflowView: View {
     }
 
     // MARK: - Execution
+
+    /// Show commands: the exact command Run starts, ready to paste into Terminal.
+    /// Revealing it writes the file list it names, so the pasted command runs.
+    private var commandsDisclosure: some View {
+        @Bindable var session = state.workflowSession
+        let command = session.commandLine(scriptsDirectory: state.scriptsDirectory)
+        return DisclosureGroup(isExpanded: $showCommands) {
+            HStack(alignment: .top, spacing: Theme.Space.md) {
+                Text(command)
+                    .font(Theme.Typography.captionMono)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button(Strings.Workflow.copyCommands) {
+                    try? session.writeFileList()
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(command, forType: .string)
+                }
+                .controlSize(.small)
+            }
+            .onAppear { try? session.writeFileList() }
+        } label: {
+            HStack(spacing: Theme.Space.md) {
+                Text(Strings.Workflow.showCommands)
+                    .font(Theme.Typography.caption)
+                HelpButton(Strings.Workflow.showCommandsHelp)
+            }
+        }
+        .padding(.horizontal, Theme.Space.xxxl)
+        .padding(.vertical, Theme.Space.md)
+    }
 
     private var executionBar: some View {
         @Bindable var session = state.workflowSession
