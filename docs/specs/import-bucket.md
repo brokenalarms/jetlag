@@ -24,7 +24,8 @@ the wrong day, and a clock that was never set can be off by any amount. What the
 does get right is its order: it numbers files with a counter (`C0001`, `GOPR0042`), so the
 files of one place are a contiguous run in filename order, whatever their dates say. The
 user decides which group a file belongs to by looking at the files themselves, in camera
-order; a file's date is shown only as a hint.
+order. No date is read or shown while grouping, not even as a hint: the thumbnail and
+Quick Look of the clip itself are what show where a place changed.
 
 ## Adding files
 
@@ -39,8 +40,8 @@ order; a file's date is shown only as a hint.
   added folders and files are shown as chips above the files, each removable.
 
 The list comes from a script: `scan-source --list PATH… --extensions …` prints one JSONL
-record per media file (path, name, size, modification time), already in camera order and
-with duplicates dropped. It reads names, sizes and modification times only, in one walk
+record per media file (path, name, size), already in camera order and with duplicates
+dropped. It reads names and sizes only, in one walk
 that skips hidden entries and packages, so a whole card lists at once. The app shows the
 records; it doesn't walk, filter or sort anything itself.
 
@@ -51,13 +52,13 @@ filename with the counter compared as a number, so `C0999` comes before `C1000`.
 pipeline orders a run's files the same way, from the same code.
 
 - **Two views**, switched with a Thumbnails / Details control: a grid of thumbnails, each
-  with its name, date and length; or rows with a small thumbnail, name, date on file,
-  length and size. Everything below works the same in both.
+  with its name; or rows with a small thumbnail, name, folder and size. Everything below
+  works the same in both.
 - Thumbnails come from the system (`QLThumbnailGenerator`), made as rows scroll into view
   and cached for the session. They and Quick Look are display only: they set no
   parameter and nothing reads them back.
 - **Space** opens the selected file in the Quick Look panel, as Finder does, so the clip
-  itself shows where a place changed when its date can't be trusted.
+  itself shows where a place changed.
 
 ### Selecting
 
@@ -98,7 +99,10 @@ Folder with Selection), but nothing is only in a menu, and there is no context m
   files"). The run is not ready until every group has a zone.
 
 - A new group starts with no zone and the name "Group 2", "Group 3", and so on. Jetlag
-  doesn't guess a place for it: the user picks the zone and types the name.
+  doesn't guess a place for it from the files. Picking its zone fills its name with the
+  zone's country ("Asia/Seoul" gives "South Korea", from the countries the timezone
+  picker already knows), unless the user has typed a name; the name stays editable. A
+  zone shared by several countries gives its city instead.
 
 Groups are this session's only. Nothing is saved to the profiles file.
 
