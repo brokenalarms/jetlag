@@ -38,19 +38,24 @@ order; a file's date is shown only as a hint.
   today. A file already added (directly or through its folder) is not added again. The
   added folders and files are shown as chips above the files, each removable.
 
-Listing reads names, sizes and modification times only, in one walk that skips hidden
-entries and packages; it never opens a file, so a whole card lists at once.
+The list comes from a script: `scan-source --list PATH… --extensions …` prints one JSONL
+record per media file (path, name, size, modification time), already in camera order and
+with duplicates dropped. It reads names, sizes and modification times only, in one walk
+that skips hidden entries and packages, so a whole card lists at once. The app shows the
+records; it doesn't walk, filter or sort anything itself.
 
 ## The files
 
-Every file is shown in camera order: by source, then by filename with the counter
-compared as a number, so `C0999` comes before `C1000`.
+Every file is shown in camera order, as `scan-source --list` gives it: by source, then by
+filename with the counter compared as a number, so `C0999` comes before `C1000`. The
+pipeline orders a run's files the same way, from the same code.
 
 - **Two views**, switched with a Thumbnails / Details control: a grid of thumbnails, each
   with its name, date and length; or rows with a small thumbnail, name, date on file,
   length and size. Everything below works the same in both.
 - Thumbnails come from the system (`QLThumbnailGenerator`), made as rows scroll into view
-  and cached for the session. No script reads the files for them.
+  and cached for the session. They and Quick Look are display only: they set no
+  parameter and nothing reads them back.
 - **Space** opens the selected file in the Quick Look panel, as Finder does, so the clip
   itself shows where a place changed when its date can't be trusted.
 
@@ -92,19 +97,51 @@ Folder with Selection), but nothing is only in a menu, and there is no context m
 - Each group's header shows its first and last file and its count ("C0213 to C0375 · 163
   files"). The run is not ready until every group has a zone.
 
+- A new group starts with no zone and the name "Group 2", "Group 3", and so on. Jetlag
+  doesn't guess a place for it: the user picks the zone and types the name.
+
 Groups are this session's only. Nothing is saved to the profiles file.
+
+## The app builds command lines
+
+Everything above is a way of building command lines. The app does no data processing of
+its own: what it shows comes from script output, and what it does is run scripts with
+parameters. Every control maps to a parameter:
+
+| In the app | On the command line |
+|---|---|
+| Profile | `--profile NAME` |
+| Added folders and files | `--source PATH`, once for each; the roots archiving works under |
+| The files list | the output of `scan-source --list` over those sources |
+| A group's files (ticks, Move to, drag) | `--files-from LIST`: a text file the app writes, one path per line |
+| Remove from import | the file is left out of every `--files-from` list |
+| A group's zone | `--timezone ZONE` |
+| A group's name | `--group NAME` |
+| Organize destination | `--target PATH` |
+| Archive Source on the card | `--tasks … archive-source` |
+| Archive to one folder | `--archive-destination PATH` |
+| Preview / Apply | without or with `--apply` |
+| Answers to batch-check alerts | the check's assent flag, as today |
+| Run with several groups | one command line per group, each run only if the one before it succeeded, as with `&&` |
+
+- **Show commands**, beside Run, reveals the exact command lines for the current
+  settings, in a form that can be copied into Terminal. Running them there gives the
+  same result as Run; that is the test of the split.
+- The dry-run check compares these command lines, as it compares the arguments today.
+- Thumbnails, Quick Look, selection and the view toggle are the only things with no
+  parameter, because they change nothing.
 
 ## The run
 
 Every group is a run of its own, with one zone, exactly as the pipeline works today.
 Zones are never mixed in one `media-pipeline` run.
 
-- `media-pipeline` takes `--files-from PATH`: a file listing the paths to process, one per
-  line, in place of walking `--source`. `--source` is still given, as the root the archive
-  step works under. Without `--files-from` a run is exactly as today.
-- Run and Preview run the groups one after another, in order, each with its own
-  `--files-from`, `--timezone` and `--group`. The Files panel shows every group's rows,
-  each under a header naming its group and zone.
+- `media-pipeline` takes `--source` repeatably and `--files-from PATH`: a file listing the
+  paths to process, one per line, in place of walking the sources. Every listed file must
+  be under one of the `--source` roots, which are what archiving works under. Without
+  `--files-from` a run is exactly as today.
+- Run and Preview run the groups' command lines one after another, in order. The Files
+  panel shows every group's rows, each under a header naming its group and zone.
 - The dry-run check (an apply needs a preview of exactly these settings) covers all the
   groups: changing any group makes the preview stale.
 - A batch check that refuses (camera mismatch, a protected file, an existing zone to
@@ -129,8 +166,9 @@ up grouped the same way as the library.
 - The card lists where each group goes before the run, and reports each group's result.
 - A file already at the destination under that name is left in place and reported,
   never overwritten.
-- `archive-source` takes `--files-from` and `--group` (the files and folder of one group)
-  and is run once per group, like the pipeline. With neither it behaves as today.
+- The pipeline's archive step works on the run's `--files-from` list and `--group`, so a
+  group's command line archives that group. `archive-source` run on its own takes the same
+  `--source`, `--files-from` and `--group`. With neither it behaves as today.
 - The delete action (verified against backup locations) is unchanged: it works per file
   already.
 
@@ -155,16 +193,19 @@ and a trip that crossed zones is imported one folder at a time as now.
 
 ### Part 1: one group
 
-1. Scripts: `--files-from` on `media-pipeline`. Tests: only the listed files are
-   processed; a listed file outside `--source` is refused; a run without it is unchanged
-   (existing suite).
+1. Scripts: `scan-source --list`, and repeated `--source` and `--files-from` on
+   `media-pipeline`. Tests: the list is in camera order (`C0999` before `C1000`) with a
+   file added twice listed once; only the listed files are processed; a listed file
+   under no `--source` is refused; a run without `--files-from` is unchanged (existing
+   suite).
 2. Scripts: `--files-from` and `--group` on `archive-source`, in place on the card.
    Tests: the listed files land in `<source>/<group>/` and the rest of the card is
    untouched; a name collision leaves the file and reports it.
 3. App: adding folders and files (open panel, drop, the profile's `source_dir`), the
    file list in camera order with the Thumbnails / Details views, Quick Look, checkboxes
-   with shift-ticking, Select all / Unselect all, and Remove from import. One group,
-   whose zone and name are today's zone and Organize group.
+   with shift-ticking, Select all / Unselect all, Remove from import, and Show
+   commands. One group, whose zone and name are today's zone and Organize group. Tests:
+   each control produces its parameter in the command line, and nothing else changes it.
 4. App: Archive Source into the group folder on the card, with the preview of where
    files go.
 
