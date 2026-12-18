@@ -1,4 +1,4 @@
-# Import bucket and batches
+# Import: files in groups
 
 ## Goal
 
@@ -7,144 +7,165 @@ has to be split by hand before Jetlag sees it: the user drags the clips shot in 
 zone into a folder of their own, then imports each folder with its own zone and group,
 one run at a time.
 
-This replaces that with a **bucket**: the user adds any mix of folders and files, sees
-every file in the order the camera shot it, and splits the files into **batches**. A
-batch is a run of files with one zone and one group. One click then imports every batch,
-each as its own run, and the archive step files each batch's originals into a folder
-named after its group, on the card they came from.
+This replaces the source path with the files themselves. The user adds folders or files,
+sees every file as a thumbnail or a row, and works with **groups**: a group is a set of
+files with one zone and one group name. Every file starts in one group, so the usual
+import (one card, one zone) is today's import with a preview of what it will take. When a
+card crossed zones, the user moves the files of the other place into a new group, by
+selection or by drag, and one click imports each group as its own run. The archive step
+then files each group's originals into a folder named after it, on the card they came
+from.
 
 ## Why files, not dates
 
 The camera's date is what is being corrected, so it can't decide which zone a file
 belongs to. A clock left on the previous zone puts a clip shot just after a flight on
 the wrong day, and a clock that was never set can be off by any amount. What the camera
-does get right is its order: it numbers files with a counter (`C0001`, `GOPR0042`,
-`DJI_0123`), so the files of one zone are a contiguous run in filename order, whatever
-their dates say. Batches are therefore made from folders and from runs of filenames,
-never from dates. A file's date is shown beside it only as a hint for where a run ends.
+does get right is its order: it numbers files with a counter (`C0001`, `GOPR0042`), so the
+files of one place are a contiguous run in filename order, whatever their dates say. The
+user decides which group a file belongs to by looking at the files themselves, in camera
+order; a file's date is shown only as a hint.
 
-## The bucket
-
-The Import card holds a list of sources in place of the single source path.
+## Adding files
 
 - **Add…** opens the system open panel, which accepts folders and files with multiple
-  selection. Space previews a file there with Quick Look, as in Finder, so picking
-  what to add needs nothing of Jetlag's own. Dropping folders or files from Finder onto
-  the card adds them the same way, as a shortcut; it is the same list of URLs as the
-  panel returns, not a second way of working.
-- Each entry shows its name, path and number of media files for the profile's
-  extensions. A folder is read recursively, as the source folder is today.
-- An entry can be removed. Adding a file already covered by a folder in the bucket
-  (or the same entry twice) adds nothing.
-- The profile's saved `source_dir`, when it has one, is the first entry of a new
-  session, so a fixed card reader path still works with no clicks.
-- Files whose extension isn't the profile's are not added; the entry counts what was
-  left out ("3 files not for this profile").
+  selection. Space previews a file there with Quick Look, as in Finder, so choosing what
+  to add needs nothing of Jetlag's own.
+- Dropping folders or files from Finder onto the Import card adds them the same way.
+- The profile's saved `source_dir`, when it has one, is added when a session starts, so a
+  fixed card reader path still works with no clicks.
+- A folder is read recursively for the profile's extensions, as the source folder is
+  today. A file already added (directly or through its folder) is not added again. The
+  added folders and files are shown as chips above the files, each removable.
 
-Listing the bucket reads names, sizes and modification times only, in one walk that
-skips hidden entries and packages. It never opens a file, so a whole card lists at once.
+Listing reads names, sizes and modification times only, in one walk that skips hidden
+entries and packages; it never opens a file, so a whole card lists at once.
 
-## Batches
+## The files
 
-Below the bucket, every file is listed in camera order: by source, then by filename
-with the counter compared as a number, so `C0999` comes before `C1000`. Each file shows
-its folder and the date its file system records. The list is divided into batches.
+Every file is shown in camera order: by source, then by filename with the counter
+compared as a number, so `C0999` comes before `C1000`.
 
-- **A new source starts as one batch**, so a folder that is already one zone (today's
-  way of working) needs no splitting at all.
-- **Split before a file** starts a new batch at that file, through the end of the
-  current batch. This is the one gesture for a card that crossed a zone: find the first
-  clip of the new place, split there.
-- **Merge with the batch above** undoes a split.
-- A batch can also be made from a selection (shift-click a range, or a source in the
-  bucket), for files that aren't contiguous.
-- Each batch has a **zone** (the existing timezone picker) and a **group** (the folder
-  name Organize files it under, and Archive files its originals under). The group field
-  suggests the groups already used in this session.
-- A batch header shows its first and last file, its file count and the range of dates
-  on its files ("C0213 to C0375 · 163 files · files dated 8 Oct to 14 Oct"). The rows
-  either side of each split are always shown, so the user can check the boundary;
-  the rest of a batch is collapsed to "157 more".
-- **Space** opens the selected file in Quick Look, as Finder does, so the clip itself
-  shows where a place changed when its date can't be trusted.
-- **Remove from import** (Delete) takes the selected files out of the list. They are not
-  imported and not archived: they stay on the card where they are. A folder added to the
-  bucket is how a lot of files come in; removing rows from the list is how the few
-  unwanted ones go out, so the bucket has no file-level editing of its own.
-- Every file left in the list is in exactly one batch. The run is not ready until every
-  batch has a zone.
+- **Two views**, switched with a Thumbnails / Details control: a grid of thumbnails, each
+  with its name, date and length; or rows with a small thumbnail, name, date on file,
+  length and size. Everything below works the same in both.
+- Thumbnails come from the system (`QLThumbnailGenerator`), made as rows scroll into view
+  and cached for the session. No script reads the files for them.
+- **Space** opens the selected file in the Quick Look panel, as Finder does, so the clip
+  itself shows where a place changed when its date can't be trusted.
 
-Batches are this session's only. Nothing is saved to the profiles file.
+### Selecting
+
+Selection works with the mouse alone; the keyboard only adds shortcuts.
+
+- Every file has a **checkbox** (on the thumbnail's corner, or at the start of the row).
+  Ticking one adds that file to the selection.
+- **Shift-ticking** a checkbox ticks every file between it and the last one ticked, in
+  that group. A run of 160 clips is two ticks.
+- Each group has **Select all** and **Unselect all**; the selection bar has **Unselect
+  all** for every group.
+- Click, shift-click and cmd-click on a thumbnail or row select as in Finder, for those
+  who use them.
+
+When anything is selected, a bar shows the count and the actions: **Move to** each other
+group, **Move to new group**, and **Remove from import**.
+
+### Groups
+
+- **Every file starts in the first group.** Its zone and name are set as the zone and
+  Organize group are today. A one-group import needs nothing more.
+- **Move to new group** makes a group from the selection and asks for its zone and name.
+  **Move to** a group moves the selection there.
+- **Drag and drop** does the same in either view: drag a file, or any file of the
+  selection to drag all of it, onto another group to move it there, or onto the "new
+  group" drop area at the end of the groups to start one.
+- Files stay in camera order inside every group, whatever order they were moved in.
+- A group emptied by moving its files out goes away; the first group is always kept.
+- **Remove from import** takes the selected files out. They are not imported and not
+  archived: they stay where they are on the card. Undo is offered until the next change.
+- Each group's header shows its first and last file and its count ("C0213 to C0375 · 163
+  files"). The run is not ready until every group has a zone.
+
+Groups are this session's only. Nothing is saved to the profiles file.
 
 ## The run
 
-Every batch is a run of its own: one zone per run, exactly as the pipeline works today.
-Mixing zones in one `media-pipeline` run is not attempted.
+Every group is a run of its own, with one zone, exactly as the pipeline works today.
+Zones are never mixed in one `media-pipeline` run.
 
-- `media-pipeline` takes `--files-from PATH`: a file listing the paths to process, one
-  per line, in place of walking `--source`. `--source` is still given, as the root the
-  archive step works under. Without `--files-from` the run is exactly as today.
-- Run and Preview run the batches one after another, in list order, each with its own
-  `--files-from`, `--timezone` and `--group`. The Files panel shows every batch's rows,
+- `media-pipeline` takes `--files-from PATH`: a file listing the paths to process, one per
+  line, in place of walking `--source`. `--source` is still given, as the root the archive
+  step works under. Without `--files-from` a run is exactly as today.
+- Run and Preview run the groups one after another, in order, each with its own
+  `--files-from`, `--timezone` and `--group`. The Files panel shows every group's rows,
   each under a header naming its group and zone.
-- The dry-run check (an apply needs a preview of exactly these settings) covers the
-  whole set of batches: changing any batch makes the preview stale.
+- The dry-run check (an apply needs a preview of exactly these settings) covers all the
+  groups: changing any group makes the preview stale.
 - A batch check that refuses (camera mismatch, a protected file, an existing zone to
-  relabel) stops before the next batch starts. The alert names the batch; the batches
-  already applied stay applied, and running again re-checks them for free, because the
+  relabel) stops before the next group starts, and the alert names the group. Groups
+  already applied stay applied; running again re-checks them for free, because the
   correction is idempotent.
-- Cancel stops the running batch and starts no more.
+- Cancel stops the running group and starts no more.
 
 ## Archive Source
 
-Today the step renames the one source folder in place, or moves it to a chosen
-destination. With batches, each batch's originals are filed into a folder named after
-its group, so the card ends up grouped the same way as the library.
+Each group's originals are filed into a folder named after the group, so the card ends
+up grouped the same way as the library.
 
-- **On the card (the default).** Each batch's files move into `<source>/<group>/` on
-  the source they came from, keeping their names. A card that held Japan and Korea
-  ends with `Japan/` and `Korea/` beside each other, mirroring
-  `Source Video/Sony/2025/Japan/…` and `…/Korea/…` in the library. A move on one
-  volume is a rename, so nothing is copied.
+- **On the card (the default).** Each group's files move into `<source>/<group>/` on the
+  source they came from, keeping their names. A card that held Japan and Korea ends with
+  `Japan/` and `Korea/` side by side, mirroring `Source Video/Sony/2025/Japan/…` and
+  `…/Korea/…` in the library. A move on one volume is a rename, so nothing is copied.
 - **To one folder.** For sources spread over several drives, the user can choose one
-  archive folder instead: every batch's files go to `<chosen>/<group>/`. Files on the
+  archive folder instead: every group's files go to `<chosen>/<group>/`. Files on the
   same drive as that folder are moved; files on another drive are copied, the copy is
   checked by size and data hash, and only then is the original removed.
-- The card lists where each batch goes before the run, and reports each batch's result.
+- The card lists where each group goes before the run, and reports each group's result.
 - A file already at the destination under that name is left in place and reported,
   never overwritten.
-- `archive-source` takes `--files-from` and `--group` (the files and folder of one
-  batch) and is run once per batch, like the pipeline. With neither it behaves as today.
+- `archive-source` takes `--files-from` and `--group` (the files and folder of one group)
+  and is run once per group, like the pipeline. With neither it behaves as today.
 - The delete action (verified against backup locations) is unchanged: it works per file
   already.
 
 ## Copy
 
 Lead with the outcome. The Import card's empty state: "Add folders or files from every
-card. Split them where you changed place, and each batch gets its own local time and
-folder." The split action reads "Split before this file".
+card. Move the clips of each place into its own group, and each group gets its own local
+time and folder." The new-group drop area reads "Drop files here to start a new group
+with its own zone".
 
 ## Out of scope
 
 - Several zones in one pipeline run, and assigning a zone from a file's date.
-- Several profiles in one bucket. A bucket is one camera, as an import is today; files
-  from another camera are caught by the existing `camera_mismatch` check.
-- Saving batches between sessions. A card is imported once.
+- Several profiles in one import. An import is one camera, as today; files from another
+  camera are caught by the existing `camera_mismatch` check.
+- Saving groups between sessions. A card is imported once.
 
 ## Phases
 
+The work comes in two parts. The first replaces today's single source folder and stands
+on its own: if several groups turn out too complicated in use, it is still the import,
+and a trip that crossed zones is imported one folder at a time as now.
+
+### Part 1: one group
+
 1. Scripts: `--files-from` on `media-pipeline`. Tests: only the listed files are
-   processed; a listed file outside `--source` is refused; a run without it is
-   unchanged (existing suite).
+   processed; a listed file outside `--source` is refused; a run without it is unchanged
+   (existing suite).
 2. Scripts: `--files-from` and `--group` on `archive-source`, in place on the card.
-   Tests: a batch's files land in `<source>/<group>/` and the rest of the card is
-   untouched; two batches give two folders side by side; a name collision leaves the
-   file and reports it.
-3. Scripts: archiving to one folder across drives. Tests: a copy is verified before
-   the original is removed; a copy that fails the check leaves the original.
-4. App: the bucket (add, drop, remove, counts) and the camera-order file list, with
-   Quick Look and Remove from import.
-5. App: batches (split, merge, selection), each batch's zone and group, and running
-   the batches in turn, with the Files panel headed by batch.
-6. App: Archive Source per batch, on the card or to one folder, with the per-batch
-   preview.
+   Tests: the listed files land in `<source>/<group>/` and the rest of the card is
+   untouched; a name collision leaves the file and reports it.
+3. App: adding folders and files (open panel, drop, the profile's `source_dir`), the
+   file list in camera order with the Thumbnails / Details views, Quick Look, checkboxes
+   with shift-ticking, Select all / Unselect all, and Remove from import. One group,
+   whose zone and name are today's zone and Organize group.
+4. App: Archive Source into the group folder on the card, with the preview of where
+   files go.
+
+### Part 2: several groups
+
+5. App: Move to, Move to new group, drag and drop between groups in both views, and
+   running the groups in turn, with the Files panel headed by group.
+6. Scripts and app: archiving to one folder across drives. Tests: a copy is verified
+   before the original is removed; a copy that fails the check leaves the original.
