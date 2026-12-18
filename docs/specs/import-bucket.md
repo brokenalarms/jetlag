@@ -1,45 +1,37 @@
-# Import bucket and trip legs
+# Import bucket and batches
 
 ## Goal
 
 Today an import is one source folder, one zone and one group. A trip that crosses zones
-has to be split by hand before Jetlag sees it: the user works out which clips were shot
-where, drags them into one folder per zone, then imports each folder with its own
-zone. That is the work north star 1 says the user never does. They should state where
-they were, and Jetlag should work out which clips that covers.
+has to be split by hand before Jetlag sees it: the user drags the clips shot in each
+zone into a folder of their own, then imports each folder with its own zone and group,
+one run at a time.
 
-This changes the Import step into a **bucket**: the user adds any mix of folders and
-files, and Jetlag reads them and shows every clip on a timeline of the trip. The user
-splits the trip into **legs**, each a zone with a start time, and sees straight away
-which clips fall in which leg. One run then imports the whole bucket, with each file
-taking the zone of its leg.
+This replaces that with a **bucket**: the user adds any mix of folders and files, sees
+every file in the order the camera shot it, and splits the files into **batches**. A
+batch is a run of files with one zone and one group. One click then imports every batch,
+each as its own run, and the archive step files each batch's originals into a folder
+named after its group, on the card they came from.
 
-The **trip** (today's Organize "Group") becomes a single name, entered once at the top of
-the workflow beside the profile, and used by Organize and by Archive Source: files land under `<year>/<trip>/<date>` and archived sources land
-in a `<trip>` folder. The legs are saved with the trip, so the next
-camera's import of the same trip starts with them already filled in and its clips
-interleave with the first camera's.
+## Why files, not dates
 
-## Why legs work
-
-A camera clock keeps absolute time. When a camera is left on the wrong zone, the zone
-label is wrong but the instant is still right (`completed/timestamp-source-of-truth.md`).
-So each clip's instant places it on one timeline of the trip, whichever camera shot it
-and whatever zone it was set to. A leg is a range of that timeline, and a clip belongs
-to the leg its instant falls in. The user states their itinerary once ("Tokyo from
-1 Oct, Seoul from 8 Oct 14:00") and never assigns a clip.
-
-A camera that writes a naive clock (no zone, no UTC) knows its instant only up to its
-own zone setting, so its position on the timeline may be off by the difference between
-the set zone and the real one. That only matters for clips shot near a leg change; see
-"Clips near a leg change".
+The camera's date is what is being corrected, so it can't decide which zone a file
+belongs to. A clock left on the previous zone puts a clip shot just after a flight on
+the wrong day, and a clock that was never set can be off by any amount. What the camera
+does get right is its order: it numbers files with a counter (`C0001`, `GOPR0042`,
+`DJI_0123`), so the files of one zone are a contiguous run in filename order, whatever
+their dates say. Batches are therefore made from folders and from runs of filenames,
+never from dates. A file's date is shown beside it only as a hint for where a run ends.
 
 ## The bucket
 
 The Import card holds a list of sources in place of the single source path.
 
-- **Add** with a button (an open panel that accepts folders and files, multiple
-  selection) or by dropping folders and files onto the card or the window.
+- **Add…** opens the system open panel, which accepts folders and files with multiple
+  selection. Space previews a file there with Quick Look, as in Finder, so picking
+  what to add needs nothing of Jetlag's own. Dropping folders or files from Finder onto
+  the card adds them the same way, as a shortcut; it is the same list of URLs as the
+  panel returns, not a second way of working.
 - Each entry shows its name, path and number of media files for the profile's
   extensions. A folder is read recursively, as the source folder is today.
 - An entry can be removed. Adding a file already covered by a folder in the bucket
@@ -49,182 +41,110 @@ The Import card holds a list of sources in place of the single source path.
 - Files whose extension isn't the profile's are not added; the entry counts what was
   left out ("3 files not for this profile").
 
-As today, adding sources replaces nothing on disk, and nothing is read until a source is
-added (never per keystroke or redraw), in a single walk that skips hidden entries and
-packages.
+Listing the bucket reads names, sizes and modification times only, in one walk that
+skips hidden entries and packages. It never opens a file, so a whole card lists at once.
 
-## The preview
+## Batches
 
-Adding a source starts a read of its files. Results stream in, so the timeline fills as
-files are read; a 400-file card should show its first clips within a second.
+Below the bucket, every file is listed in camera order: by source, then by filename
+with the counter compared as a number, so `C0999` comes before `C1000`. Each file shows
+its folder and the date its file system records. The list is divided into batches.
 
-The read reports one record per file:
+- **A new source starts as one batch**, so a folder that is already one zone (today's
+  way of working) needs no splitting at all.
+- **Split before a file** starts a new batch at that file, through the end of the
+  current batch. This is the one gesture for a card that crossed a zone: find the first
+  clip of the new place, split there.
+- **Merge with the batch above** undoes a split.
+- A batch can also be made from a selection (shift-click a range, or a source in the
+  bucket), for files that aren't contiguous.
+- Each batch has a **zone** (the existing timezone picker) and a **group** (the folder
+  name Organize files it under, and Archive files its originals under). The group field
+  suggests the groups already used in this session.
+- A batch header shows its first and last file, its file count and the range of dates
+  on its files ("C0213 to C0375 · 163 files · files dated 8 Oct to 14 Oct"). The rows
+  either side of each split are always shown, so the user can check the boundary;
+  the rest of a batch is collapsed to "157 more".
+- **Space** opens the selected file in Quick Look, as Finder does, so the clip itself
+  shows where a place changed when its date can't be trusted.
+- **Remove from import** (Delete) takes the selected files out of the list. They are not
+  imported and not archived: they stay on the card where they are. A folder added to the
+  bucket is how a lot of files come in; removing rows from the list is how the few
+  unwanted ones go out, so the bucket has no file-level editing of its own.
+- Every file left in the list is in exactly one batch. The run is not ready until every
+  batch has a zone.
 
-| Field | Value |
-|---|---|
-| `path` | the file |
-| `instant` | its best timestamp as an instant (`get_best_timestamp()`, the same ranking the correction uses) |
-| `certain` | whether the instant is a UTC-specified clock or a zoned field (true), or a naive clock read in the camera's own setting (false) |
-| `zone` | the zone the file records, if it records one |
-| `camera` | Make and Model |
-
-This is a read only: it costs one exiftool read per file through the shared client,
-and the reads are kept for the run so a dry run straight after does not read again if
-the files are unchanged (size and modification time).
-
-### The timeline
-
-```
- Trip  [ Japan & Korea 2025        ]
-
- ┌ Legs ──────────────────────────────────────────────────────────────────┐
- │  ● Tokyo   +09:00   from the start            212 clips                │
- │  ● Seoul   +09:00   from 8 Oct 14:00          163 clips      ✕          │
- │  ● Bangkok +07:00   from 15 Oct 09:30          73 clips      ✕          │
- │  + Add leg                                                             │
- └────────────────────────────────────────────────────────────────────────┘
-
-   1 Oct      3        5        7   │ 9       11       13      15│  17
-   ▮▮ ▮▮▮▮  ▮▮▮  ▮▮▮▮▮  ▮▮  ▮▮▮▮    │ ▮▮▮  ▮▮▮▮  ▮▮▮▮  ▮▮▮▮      │ ▮▮▮ ▮▮
-   └──────────── Tokyo ─────────────┘└──────── Seoul ───────────┘└ Bangkok
-                                    ↑ 2 clips near this change
-```
-
-- One horizontal timeline from the first clip to the last, in days. Each clip is a
-  tick; dense stretches become bars. A long trip scrolls horizontally.
-- Each leg is a coloured band under the ticks, labelled with its place. The ticks take
-  their leg's colour, so a misplaced boundary is visible as a run of the wrong colour.
-- A boundary is dragged along the timeline to move it, or typed exactly in the leg
-  list. Dragging snaps to gaps between clips; the gap itself is the moment of travel,
-  so a boundary anywhere inside it assigns the same clips.
-- **Add leg** splits the leg at the end of the timeline, or, from the timeline's
-  context menu, at the gap under the pointer. Gaps longer than a night (16 hours or
-  more) that don't have a boundary are marked faintly as likely travel, with "Split
-  here", since that is where a leg usually changes; a leg is never added unasked.
-- A leg's zone is picked with the existing timezone picker. Two neighbouring legs may
-  share a zone (Tokyo then Seoul, both +09:00); they still name different places.
-- Selecting a leg lists its clips beneath the timeline, grouped by day, with the
-  time each will be labelled with once corrected. Clicking a tick selects that clip in
-  the list.
-
-### Pre-filling legs
-
-- A trip that already has legs (an earlier import of another camera) uses them.
-- Otherwise, if any clips record their own zone (phones and some cameras do), the
-  first leg is that zone, and a change of recorded zone between consecutive clips
-  proposes a boundary at the gap between them. These are proposals: they show as
-  dashed until the user accepts or edits the leg.
-- Otherwise there is one leg with no zone, and the step is not ready until it has one,
-  as today.
-
-### Clips near a leg change
-
-A clip whose instant isn't `certain` could sit up to the difference between the two
-legs' offsets either side of where it is drawn. When that window crosses a boundary,
-the clip is marked under the boundary ("2 clips near this change") and listed with both
-labels it could take. The user resolves it by moving the boundary, never by editing the
-clip; if they leave it, the clip takes the leg it is drawn in. Neighbouring legs with the
-same offset have no such window.
+Batches are this session's only. Nothing is saved to the profiles file.
 
 ## The run
 
-One pipeline run imports the whole bucket.
+Every batch is a run of its own: one zone per run, exactly as the pipeline works today.
+Mixing zones in one `media-pipeline` run is not attempted.
 
-- `media-pipeline` takes `--source` repeatably (folders or files). The run's files are
-  every media file under all of them, de-duplicated by resolved path. With one
-  `--source` folder it behaves exactly as today.
-- `media-pipeline` takes a leg list in place of a single `--timezone`:
-  `--leg START=ZONE`, repeatable, where `START` is an ISO 8601 instant with offset
-  and the first leg's `START` may be `-`(from the start). Each file's zone is the leg
-  its instant falls in. `--timezone ZONE` stays, as one leg from the start; the two
-  can't be combined. Zone names resolve per file as they do today, so DST inside a leg
-  still works.
-- Every `timestamp_result` carries `leg` (its index), so the Files panel can group
-  or colour rows by leg.
-- `mixed_timezones` compares files within a leg, not across the batch: two legs in
-  different zones are the point, not a finding. `zone_relabel` compares each file with
-  its own leg's zone.
-- `--group` is unchanged, and the app passes the trip name to it.
-
-The scripts stay standalone: `--leg` and repeated `--source` are plain arguments, and the
-read that feeds the preview is a script command (`scan-source --clips`, one JSONL record
-per file), so the whole flow can be driven from a shell.
+- `media-pipeline` takes `--files-from PATH`: a file listing the paths to process, one
+  per line, in place of walking `--source`. `--source` is still given, as the root the
+  archive step works under. Without `--files-from` the run is exactly as today.
+- Run and Preview run the batches one after another, in list order, each with its own
+  `--files-from`, `--timezone` and `--group`. The Files panel shows every batch's rows,
+  each under a header naming its group and zone.
+- The dry-run check (an apply needs a preview of exactly these settings) covers the
+  whole set of batches: changing any batch makes the preview stale.
+- A batch check that refuses (camera mismatch, a protected file, an existing zone to
+  relabel) stops before the next batch starts. The alert names the batch; the batches
+  already applied stay applied, and running again re-checks them for free, because the
+  correction is idempotent.
+- Cancel stops the running batch and starts no more.
 
 ## Archive Source
 
 Today the step renames the one source folder in place, or moves it to a chosen
-destination. With a bucket there may be several folders and some loose files.
+destination. With batches, each batch's originals are filed into a folder named after
+its group, so the card ends up grouped the same way as the library.
 
-- The destination defaults to **beside each source**, as today's in-place archive
-  does, because archiving is a move and a source can only move on its own drive. A
-  chosen destination applies to every source; a source on another drive is left where
-  it is and reported.
-- The Archive card gains a **Trip folder** toggle, on by default whenever a trip is
-  named, showing the trip name. With it on, each source goes under `<destination>/<trip>/`;
-  off, under `<destination>/` as today.
-- The card lists where each source will go, so the result is visible before the run.
-- Each folder in the bucket is archived as a folder, under its own name with the
-  "copied <date>" suffix if rename is on.
-- Loose files are moved into the archive folder directly, keeping their names. A file
-  already there with that name is left in place and reported, never overwritten.
-- `archive-source` takes the same repeated `--source` and a `--group`, and reports one
-  result per source.
-- The delete action (verified against backup locations) is unchanged: it works per
-  file already.
-
-## Where it is saved
-
-Legs are saved per trip in the profiles file, in a top-level `trips:` mapping keyed by
-the trip name, like `backups:` and `verify:`:
-
-```yaml
-trips:
-  Japan & Korea 2025:
-    legs:
-      - { zone: Asia/Tokyo }
-      - { zone: Asia/Seoul, start: "2025-10-08T14:00:00+09:00" }
-      - { zone: Asia/Bangkok, start: "2025-10-15T09:30:00+07:00" }
-```
-
-The Trip field suggests recent trip names as the user types. Picking an existing trip
-loads its legs; editing them in an import saves them back when the import is applied
-(not on a dry run), so a preview never changes the record. The scripts ignore `trips:`;
-only the app reads it.
+- **On the card (the default).** Each batch's files move into `<source>/<group>/` on
+  the source they came from, keeping their names. A card that held Japan and Korea
+  ends with `Japan/` and `Korea/` beside each other, mirroring
+  `Source Video/Sony/2025/Japan/…` and `…/Korea/…` in the library. A move on one
+  volume is a rename, so nothing is copied.
+- **To one folder.** For sources spread over several drives, the user can choose one
+  archive folder instead: every batch's files go to `<chosen>/<group>/`. Files on the
+  same drive as that folder are moved; files on another drive are copied, the copy is
+  checked by size and data hash, and only then is the original removed.
+- The card lists where each batch goes before the run, and reports each batch's result.
+- A file already at the destination under that name is left in place and reported,
+  never overwritten.
+- `archive-source` takes `--files-from` and `--group` (the files and folder of one
+  batch) and is run once per batch, like the pipeline. With neither it behaves as today.
+- The delete action (verified against backup locations) is unchanged: it works per file
+  already.
 
 ## Copy
 
 Lead with the outcome. The Import card's empty state: "Add folders or files from every
-card. Tell Jetlag where you were, and each clip gets the right local time." The leg list
-heading is "Where you were", not "Timezones".
+card. Split them where you changed place, and each batch gets its own local time and
+folder." The split action reads "Split before this file".
 
 ## Out of scope
 
-- Several profiles in one bucket. A bucket is one camera, as an import is today;
-  files from another camera are caught by the existing `camera_mismatch` check. A later
-  spec can route files to profiles by `probe-camera`.
-- Correcting a camera clock that was wrong in absolute time (not just in zone). That
-  stays `--time-offset`, applied to the whole run.
-- Editing a single clip's zone. If a clip is in the wrong leg, the boundary is wrong.
+- Several zones in one pipeline run, and assigning a zone from a file's date.
+- Several profiles in one bucket. A bucket is one camera, as an import is today; files
+  from another camera are caught by the existing `camera_mismatch` check.
+- Saving batches between sessions. A card is imported once.
 
 ## Phases
 
-1. Scripts: repeated `--source` on `media-pipeline` and `archive-source`. Tests: files
-   from two folders and a loose file are all imported once; a file inside a listed
-   folder and listed again is imported once; one `--source` folder runs exactly as
-   before (existing suite unchanged).
-2. Scripts: `--leg`, `leg` in `timestamp_result`, per-leg `mixed_timezones` and
-   `zone_relabel`. Tests: files either side of a boundary get their legs' zones; a
-   file exactly at a boundary takes the later leg; `--timezone` alone equals a single
-   `--leg -=ZONE`; two legs in different zones raise no `mixed_timezones`; the
-   metadata call contract is unchanged.
-3. Scripts: `scan-source --clips`. Tests: each record's instant equals the instant the
-   correction uses for that file; `certain` is false only for a naive clock; one
-   exiftool read per file.
-4. Archive: `--group` and per-source results. Tests: two folders and a loose file land
-   under `<destination>/<group>/`; a name collision leaves the file and reports it.
-5. App: the bucket on the Import card (add, drop, remove, counts), passing repeated
-   `--source`.
-6. App: the timeline, the leg list, `trips:` in the profiles file, and the trip name
-   shared by Organize and Archive.
-7. App: proposed legs from recorded zones, likely-travel gaps, and clips near a leg
-   change.
+1. Scripts: `--files-from` on `media-pipeline`. Tests: only the listed files are
+   processed; a listed file outside `--source` is refused; a run without it is
+   unchanged (existing suite).
+2. Scripts: `--files-from` and `--group` on `archive-source`, in place on the card.
+   Tests: a batch's files land in `<source>/<group>/` and the rest of the card is
+   untouched; two batches give two folders side by side; a name collision leaves the
+   file and reports it.
+3. Scripts: archiving to one folder across drives. Tests: a copy is verified before
+   the original is removed; a copy that fails the check leaves the original.
+4. App: the bucket (add, drop, remove, counts) and the camera-order file list, with
+   Quick Look and Remove from import.
+5. App: batches (split, merge, selection), each batch's zone and group, and running
+   the batches in turn, with the Files panel headed by batch.
+6. App: Archive Source per batch, on the card or to one folder, with the per-batch
+   preview.
