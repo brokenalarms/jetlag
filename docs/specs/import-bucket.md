@@ -67,20 +67,26 @@ Selection works with the mouse alone; the keyboard only adds shortcuts.
 - Click, shift-click and cmd-click on a thumbnail or row select as in Finder, for those
   who use them.
 
-When anything is selected, a bar shows the count and the actions: **Move to** each other
-group, **Move to new group**, and **Remove from import**.
+When anything is selected, a bar above the files shows the count and the actions:
+**New group with selection**, a **Move to** pop-up listing the other groups, **Remove
+from import** and **Unselect all**. Every action is a visible control. The same commands
+are in the menu bar with shortcuts (New Group with Selection is ⌃⌘N, as Finder's New
+Folder with Selection), but nothing is only in a menu, and there is no context menu.
 
 ### Groups
 
 - **Every file starts in the first group.** Its zone and name are set as the zone and
   Organize group are today. A one-group import needs nothing more.
-- **Move to new group** makes a group from the selection and asks for its zone and name.
-  **Move to** a group moves the selection there.
-- **Drag and drop** does the same in either view: drag a file, or any file of the
-  selection to drag all of it, onto another group to move it there, or onto the "new
-  group" drop area at the end of the groups to start one.
+- **New group with selection** makes a group from the selection and asks for its zone
+  and name. **+ New group**, below the groups, makes an empty one, which shows "Tick files
+  and choose Move to, or drag them here" until it has files. **Move to** moves the
+  selection into a group.
+- **Drag and drop** moves files between groups that already exist, in either view: drag
+  a file, or any file of the selection to drag all of it, onto another group. Dragging is
+  a shortcut, never the only way: a group is never created by a drop.
 - Files stay in camera order inside every group, whatever order they were moved in.
-- A group emptied by moving its files out goes away; the first group is always kept.
+- A group emptied by moving or removing its files goes away; the first group, and a new
+  empty one that hasn't had files yet, are kept.
 - **Remove from import** takes the selected files out. They are not imported and not
   archived: they stay where they are on the card. Undo is offered until the next change.
 - Each group's header shows its first and last file and its count ("C0213 to C0375 · 163
@@ -132,8 +138,7 @@ up grouped the same way as the library.
 
 Lead with the outcome. The Import card's empty state: "Add folders or files from every
 card. Move the clips of each place into its own group, and each group gets its own local
-time and folder." The new-group drop area reads "Drop files here to start a new group
-with its own zone".
+time and folder."
 
 ## Out of scope
 
@@ -165,7 +170,8 @@ and a trip that crossed zones is imported one folder at a time as now.
 
 ### Part 2: several groups
 
-5. App: Move to, Move to new group, drag and drop between groups in both views, and
+5. App: New group with selection, + New group, Move to, the menu bar commands, drag and
+   drop between groups in both views, and
    running the groups in turn, with the Files panel headed by group.
 6. Scripts and app: archiving to one folder across drives. Tests: a copy is verified
    before the original is removed; a copy that fails the check leaves the original.
