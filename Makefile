@@ -16,6 +16,8 @@
 #   make build         — build Debug app into build/derived (quick iteration, unlocked)
 #   make archive       — build the shipping Release archive (build/Jetlag.xcarchive)
 #   make dmg           — package the shipping app (free-tier limit in place) into dist/Jetlag.dmg
+#   make release VERSION=1.0.0 — archive, sign with Developer ID, notarize and staple dist/Jetlag.dmg
+#   make test-release  — test the release script against stand-in tools (any platform)
 #   make clean         — remove build artifacts and dist/
 #
 # Code signing:
@@ -24,11 +26,9 @@
 #   one it keeps the archive's local signing: it runs on this Mac but cannot be
 #   notarized or handed to anyone else.
 #
-# Notarization (required for Gatekeeper-free distribution, Developer ID only):
-#   After `make dmg`, run:
-#     xcrun notarytool submit dist/Jetlag.dmg \
-#       --apple-id YOU@example.com --team-id XXXXXXXXXX --password @keychain:AC_PASSWORD
-#     xcrun stapler staple dist/Jetlag.dmg
+# Releasing (Developer ID signing, notarization and stapling in one step):
+#   make release VERSION=1.0.0
+#   One-time setup and publishing are in docs/releasing.md.
 
 APP_NAME        := Jetlag
 SCHEME          := $(APP_NAME)
@@ -66,7 +66,11 @@ endif
 # produces the build that ships.
 LOCAL_UNLOCK := SWIFT_ACTIVE_COMPILATION_CONDITIONS='$$(inherited) JETLAG_LOCAL_BUILD'
 
-.PHONY: all generate test test-scripts test-macos test-web test-design lint check ralph-verify build archive local-archive app release-app dmg clean
+# `make archive VERSION=1.0.0 BUILD_NUMBER=42` stamps the version people see and the
+# build number; without them the archive keeps project.yml's.
+VERSION_FLAGS := $(if $(VERSION),MARKETING_VERSION=$(VERSION)) $(if $(BUILD_NUMBER),CURRENT_PROJECT_VERSION=$(BUILD_NUMBER))
+
+.PHONY: all generate test test-scripts test-macos test-web test-design test-release lint check ralph-verify build archive local-archive app release-app dmg release clean
 
 all: app
 
@@ -125,8 +129,12 @@ test-design:
 	python3 design/generate-colorsets.py --check
 	python3 -m unittest discover -s design/tests
 
+## The release script against stand-in signing and notary tools (any platform)
+test-release:
+	python3 -m unittest discover -s macos/BuildScripts/tests
+
 ## Run all tests available on this platform
-test: test-scripts test-web test-design
+test: test-scripts test-web test-design test-release
 ifeq ($(shell uname),Darwin)
 test: test-macos
 endif
@@ -156,6 +164,7 @@ archive: generate
 		-archivePath $(ARCHIVE) \
 		-project $(MACOS_DIR)/$(APP_NAME).xcodeproj \
 		-quiet \
+		$(VERSION_FLAGS) \
 		archive < /dev/null
 
 ## Create a Release archive for this Mac, which starts unlocked
@@ -218,6 +227,12 @@ dmg: release-app
 	@echo "To notarize for Gatekeeper-free distribution:"
 	@echo "  xcrun notarytool submit $(DMG_PATH) --apple-id YOU@example.com --team-id XXXXXXXXXX --password @keychain:AC_PASSWORD"
 	@echo "  xcrun stapler staple $(DMG_PATH)"
+
+## Archive, sign with Developer ID, notarize and staple dist/Jetlag.dmg
+# macos/BuildScripts/release.sh does the work; docs/releasing.md has the setup.
+release:
+	@test -n "$(VERSION)" || { echo "error: pass the version, e.g. make release VERSION=1.0.0"; exit 1; }
+	macos/BuildScripts/release.sh --version "$(VERSION)" $(if $(BUILD_NUMBER),--build "$(BUILD_NUMBER)")
 
 ## Remove all build artifacts
 clean:

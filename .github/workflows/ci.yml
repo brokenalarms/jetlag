@@ -63,3 +63,6 @@ jobs:
 
       - name: Check colour sets against design tokens
         run: make test-design
+
+      - name: Test the release script
+        run: make test-release
