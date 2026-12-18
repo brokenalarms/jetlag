@@ -358,7 +358,8 @@ final class AppState {
         let licenseStore = self.licenseStore
         startRun(
             afterCounting: {
-                await SourceScan.mediaFileCount(
+                if let listed = session.importedFileCount { return listed }
+                return await SourceScan.mediaFileCount(
                     source: session.sourceDir.current,
                     extensions: session.workingProfile.fileExtensions ?? [],
                     launcher: launcher)
@@ -366,6 +367,24 @@ final class AppState {
             exceedsLimit: { licenseStore.exceedsLimit(fileCount: $0) },
             onOverLimit: { self.upgradePrompt = UpgradePrompt(fileCount: $0) },
             start: { self.startPipeline() })
+    }
+
+    /// Read the files the import's sources hold, so the list shows them and a run
+    /// that is given its files one by one can name them. The answer is kept only
+    /// while the sources are still the ones it was asked about.
+    func scanImport() async {
+        let session = workflowSession
+        let sources = session.sources
+        guard !sources.isEmpty else {
+            session.importList.noteScan([], for: sources)
+            return
+        }
+        let files = await SourceScan.listFiles(
+            sources: sources,
+            extensions: session.workingProfile.fileExtensions ?? [],
+            launcher: launcher) ?? []
+        guard !Task.isCancelled, session === workflowSession, session.sources == sources else { return }
+        session.importList.noteScan(files, for: sources)
     }
 
     /// Launch the pipeline and feed its output into the log and the table until
@@ -376,6 +395,13 @@ final class AppState {
 
         let (script, args) = workflowSession.buildPipelineArgs()
         workflowSession.noteRunStarted()
+        do {
+            try workflowSession.writeFileList()
+        } catch {
+            // The pipeline names the list it could not read, so the run still
+            // starts and reports it where every other run error is reported.
+            appendLog(LogLine(text: error.localizedDescription, stream: .stderr))
+        }
 
         let (process, stream) = launcher.run(script: script, args: args)
         currentProcess = process

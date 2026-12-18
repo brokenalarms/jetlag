@@ -345,7 +345,7 @@ cli:
     - { stage: archive-source, task: archive-source }
 
   # Every flag the app passes.
-  flags: [--profile, --source, --target, --tags, --make, --model, --group, --tasks,
+  flags: [--profile, --source, --files-from, --target, --tags, --make, --model, --group, --tasks,
           --archive-destination, --archived-name, --copy-companion-files, --timezone,
           --infer-from-filename, --time-offset, --update-filename-dates, --gyroflow-preset,
           --force-timezone, --allow-mixed-timezones, --overwrite, --unlock-protected,
