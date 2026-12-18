@@ -114,6 +114,21 @@ enum Strings {
         static let archiveNoChange = String(localized: "workflow.archiveNoChange",
             defaultValue: "Nothing to archive — rename the source folder or pick another destination")
 
+        // The import's files
+        static let importReading = String(localized: "workflow.import.reading", defaultValue: "Reading the files…")
+        static let importEmpty = String(localized: "workflow.import.empty",
+            defaultValue: "No files left in the import — add folders or files, or put removed ones back")
+        static let importFileMissing = String(localized: "workflow.import.fileMissing", defaultValue: "File not found")
+        /// The folder on the card a group's originals are filed into when the group
+        /// has no name: the date they were copied.
+        static func archiveFolderDefault(date: String) -> String {
+            String(localized: "workflow.archiveFolder.default", defaultValue: "copied \(date)")
+        }
+        static let archiveFolderRequired = String(localized: "workflow.archiveFolder.required",
+            defaultValue: "Name the folder the files are filed into")
+        static let archiveFolderNested = String(localized: "workflow.archiveFolder.nested",
+            defaultValue: "A folder name, not a path")
+
         // Help text
         static let groupHelp = String(localized: "workflow.group.help",
             defaultValue: "Optional group folder for organizing files (e.g. trip name like 'Japan'). Creates YYYY/Group/YYYY-MM-DD structure.")

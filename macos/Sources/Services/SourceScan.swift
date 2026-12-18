@@ -25,6 +25,31 @@ enum SourceScan {
                    launcher: launcher)?.hasTimestampedNames ?? false
     }
 
+    /// Every media file in the sources, folders and single files alike, in camera
+    /// order and each once. A source that cannot be read lists nothing; nil when
+    /// there is nothing to ask.
+    static func listFiles(sources: [String], extensions: [String],
+                          launcher: any ScriptLaunching) async -> [ImportFile]? {
+        guard !sources.isEmpty, !extensions.isEmpty else { return nil }
+        let (process, stream) = launcher.run(
+            script: "scan-source.sh",
+            args: sources + ["--list", "--extensions"] + extensions
+        )
+        return await withTaskCancellationHandler {
+            var files: [ImportFile] = []
+            for await line in stream where line.stream == .stdout && line.isMachineReadable {
+                if let data = line.text.data(using: .utf8),
+                   let file = try? JSONDecoder().decode(ImportFile.self, from: data) {
+                    files.append(file)
+                }
+            }
+            process.waitUntilExit()
+            return files
+        } onCancel: {
+            process.terminateGroup()
+        }
+    }
+
     private static func scan<Result: Decodable>(
         _ type: Result.Type, flag: String, source: String, extensions: [String],
         launcher: any ScriptLaunching

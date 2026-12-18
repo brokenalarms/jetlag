@@ -54,6 +54,13 @@ final class WorkflowSession {
     var archiveDestinationOverride: String?
     var renameSourceDir: Bool = true
     var archivedNameOverride: String?
+    /// The folder on the card the listed files are filed into, when the user named
+    /// it; otherwise the group, or the date they were copied.
+    var archiveFolderOverride: String?
+
+    /// Folders and files added beside the profile's source, and which of their
+    /// files the user left out.
+    let importList = ImportList()
 
     /// Why the apply about to start was never previewed, which is the whole of
     /// what the question asks.
@@ -285,7 +292,7 @@ final class WorkflowSession {
     func isStepReady(_ step: PipelineStep) -> Bool {
         switch step {
         case .ingest:
-            return validateDirectory(sourceDir.current) == nil
+            return validateImport() == nil
         case .organize:
             return validateDirectory(readyDir.current) == nil
         case .fixTimestamps:
@@ -346,10 +353,146 @@ final class WorkflowSession {
     /// renames nothing, so it is not a step that can be run.
     func validateArchiveSource() -> String? {
         if !enabledSteps.contains(.archiveSource) { return nil }
+        if listsFiles { return validateArchiveFolder() }
         guard let sourceURL else { return nil }
         if let error = validateDirectory(archiveDestination) { return error }
         if archivedPath == sourceURL.path { return Strings.Workflow.archiveNoChange }
         return nil
+    }
+
+    // MARK: - The import's files
+
+    /// Every folder and file in the import: the profile's source first, then what
+    /// was added, each once.
+    var sources: [String] {
+        var seen = Set<String>()
+        let primary = ImportList.normalized(sourceDir.current)
+        return ([primary] + importList.added).filter { !$0.isEmpty && seen.insert($0).inserted }
+    }
+
+    /// Whether the run is given its files one by one rather than a whole folder:
+    /// once anything is added beside the profile's source, or any file is left out.
+    /// An import of just the profile's source, whole, runs exactly as it always has.
+    var listsFiles: Bool {
+        !importList.added.isEmpty || !importList.removed.isEmpty
+    }
+
+    /// The folders handed to the run as `--source`: each added folder, and the
+    /// folder each added file is in. The archive step files a file away within
+    /// the one it came from.
+    var sourceRoots: [String] {
+        var seen = Set<String>()
+        return sources
+            .map { importList.addedFiles.contains($0) ? ($0 as NSString).deletingLastPathComponent : $0 }
+            .filter { seen.insert($0).inserted }
+    }
+
+    /// The files the run is given, in camera order, or nil when it is given the
+    /// whole of the profile's source. Empty until the import's sources are read.
+    var listedFiles: [String]? {
+        guard listsFiles else { return nil }
+        guard importList.isScanCurrent(for: sources) else { return [] }
+        return importList.included.map(\.path)
+    }
+
+    /// How many files the run is given, when the import lists them, so the
+    /// free-tier check needs no second walk of the sources.
+    var importedFileCount: Int? { listedFiles?.count }
+
+    /// The `--files-from` text: one path per line.
+    var fileListContents: String? {
+        listedFiles.map { $0.map { $0 + "\n" }.joined() }
+    }
+
+    /// Where the `--files-from` list is written. The name is taken from what it
+    /// lists, so the same files are always the same argument and different files
+    /// never are: the dry-run check compares arguments, not the list's contents.
+    var fileListPath: String? {
+        guard let contents = fileListContents else { return nil }
+        return Self.fileListDirectory
+            .appendingPathComponent("files-\(Self.stableHash(contents)).txt").path
+    }
+
+    static var fileListDirectory: URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("jetlag-import", isDirectory: true)
+    }
+
+    /// Write the `--files-from` list the run's arguments name. Nothing to write
+    /// when the run is given a whole folder.
+    func writeFileList() throws {
+        guard let contents = fileListContents, let path = fileListPath else { return }
+        try FileManager.default.createDirectory(at: Self.fileListDirectory, withIntermediateDirectories: true)
+        try contents.write(toFile: path, atomically: true, encoding: .utf8)
+    }
+
+    /// FNV-1a over the text's bytes: the same text gives the same name on every
+    /// launch, which `Hasher` does not.
+    static func stableHash(_ text: String) -> String {
+        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+        for byte in text.utf8 {
+            hash ^= UInt64(byte)
+            hash = hash &* 0x0000_0100_0000_01b3
+        }
+        return String(format: "%016llx", hash)
+    }
+
+    /// What stops the import from running: a source that is not there, files
+    /// not read yet, or none left.
+    func validateImport() -> String? {
+        guard listsFiles else { return validateDirectory(sourceDir.current) }
+        for source in sources {
+            if importList.addedFiles.contains(source) {
+                if !FileManager.default.fileExists(atPath: source) { return Strings.Workflow.importFileMissing }
+            } else if let error = validateDirectory(source) {
+                return error
+            }
+        }
+        guard let listed = listedFiles, importList.isScanCurrent(for: sources) else {
+            return Strings.Workflow.importReading
+        }
+        return listed.isEmpty ? Strings.Workflow.importEmpty : nil
+    }
+
+    // MARK: - Archiving listed files
+
+    var defaultArchiveFolder: String {
+        group.isEmpty ? Strings.Workflow.archiveFolderDefault(date: Self.archivedNameDate(Date())) : group
+    }
+
+    /// The folder each listed file is filed into, on the source it came from.
+    var archiveFolder: String {
+        get { archiveFolderOverride ?? defaultArchiveFolder }
+        set { archiveFolderOverride = newValue }
+    }
+
+    /// Where the listed files go, one line per source folder they come from.
+    var archiveFolderPreview: [String] {
+        sourceRoots.map { URL(fileURLWithPath: $0).appendingPathComponent(archiveFolder).path + "/" }
+    }
+
+    func validateArchiveFolder() -> String? {
+        let name = archiveFolder.trimmingCharacters(in: .whitespaces)
+        if name.isEmpty { return Strings.Workflow.archiveFolderRequired }
+        if name.contains("/") || name == "." || name == ".." { return Strings.Workflow.archiveFolderNested }
+        return nil
+    }
+
+    // MARK: - Command lines
+
+    /// The run as a command that can be pasted into Terminal, from the folder the
+    /// scripts are in.
+    func commandLine(scriptsDirectory: String) -> String {
+        let (script, args) = buildPipelineArgs()
+        let path = URL(fileURLWithPath: scriptsDirectory).appendingPathComponent(script).path
+        return ([path] + args).map(Self.shellQuoted).joined(separator: " ")
+    }
+
+    /// An argument as a POSIX shell reads it back unchanged.
+    static func shellQuoted(_ arg: String) -> String {
+        let plain = CharacterSet(charactersIn:
+            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_./=:,+@%")
+        if !arg.isEmpty, arg.unicodeScalars.allSatisfy(plain.contains) { return arg }
+        return "'" + arg.replacingOccurrences(of: "'", with: "'\\''") + "'"
     }
 
     var timezoneOption: TimezoneOption? {
@@ -372,7 +515,16 @@ final class WorkflowSession {
     func buildPipelineArgs() -> (script: String, args: [String]) {
         var args: [String] = []
         args += ["--profile", profileName]
-        args += ["--source", sourceDir.current]
+        if listsFiles {
+            for root in sourceRoots {
+                args += ["--source", root]
+            }
+            if let list = fileListPath {
+                args += ["--files-from", list]
+            }
+        } else {
+            args += ["--source", sourceDir.current]
+        }
         args += ["--target", readyDir.current]
 
         let tagList = (tags.current ?? []).filter { !$0.isEmpty }.joined(separator: ",")
@@ -398,8 +550,13 @@ final class WorkflowSession {
         args += ["--tasks"] + tasks
 
         if enabledSteps.contains(.archiveSource) {
-            args += ["--archive-destination", archiveDestination]
-            args += ["--archived-name", archivedName]
+            if listsFiles {
+                // Each listed file is filed into this folder on its own source.
+                args += ["--archived-name", archiveFolder]
+            } else {
+                args += ["--archive-destination", archiveDestination]
+                args += ["--archived-name", archivedName]
+            }
         }
 
         if copyCompanionFiles {

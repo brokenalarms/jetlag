@@ -221,7 +221,8 @@ final class PipelineSchemaContractTests: XCTestCase {
     }
 
     /// The flags a fully configured run passes — every step on, every option set,
-    /// every answer given — are exactly the ones media-pipeline's parser is held to.
+    /// every answer given, for a whole folder and for files listed one by one — are
+    /// exactly the ones media-pipeline's parser is held to.
     func testEveryFlagTheAppPassesIsDeclared() throws {
         var profile = MediaProfile(
             type: .video, sourceDir: "/Volumes/TestCard/DCIM", readyDir: "/tmp/ready",
@@ -242,9 +243,17 @@ final class PipelineSchemaContractTests: XCTestCase {
         session.applyMode = true
 
         let declared = try cliList("flags")
-        let passed = session.buildPipelineArgs().args.filter { $0.hasPrefix("--") }
+        var passed = Set(session.buildPipelineArgs().args.filter { $0.hasPrefix("--") })
 
-        XCTAssertEqual(Set(passed), Set(declared),
+        // The same run given its files one by one: an added file is listed, and
+        // Archive Source files them away on their own source.
+        session.importList.add("/Volumes/OtherCard/DCIM/C0001.MP4", isFolder: false)
+        session.importList.noteScan(
+            [ImportFile(path: "/Volumes/OtherCard/DCIM/C0001.MP4", name: "C0001.MP4", size: 0)],
+            for: session.sources)
+        passed.formUnion(session.buildPipelineArgs().args.filter { $0.hasPrefix("--") })
+
+        XCTAssertEqual(passed, Set(declared),
                        "The flags the app passes and cli.flags have drifted apart")
     }
 
