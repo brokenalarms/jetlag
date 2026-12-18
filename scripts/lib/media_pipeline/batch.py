@@ -10,7 +10,7 @@ from typing import NoReturn
 
 from lib import archive_source
 from lib.verify_card import cleared_files, verify_card
-from lib.filesystem import find_media_files
+from lib.filesystem import camera_order_key, list_media_files
 from lib.media_pipeline.events import emit_event
 from lib.media_pipeline.options import ARCHIVE_SOURCE, RunOptions, resolve_options, with_gyroflow_preset
 from lib.media_pipeline.preflight import (
@@ -37,7 +37,10 @@ class BatchStats:
 
 
 def print_configuration(opts: RunOptions) -> None:
-    print(f"→ Source:  {opts.source_dir}", file=sys.stderr)
+    for source_dir in opts.source_dirs:
+        print(f"→ Source:  {source_dir}", file=sys.stderr)
+    if opts.files_from:
+        print(f"→ Files:   {len(opts.files_from)} listed", file=sys.stderr)
     print(f"→ Target:  {opts.target_dir}", file=sys.stderr)
     print(f"→ Mode:    {'APPLY (files will be processed)' if opts.apply else 'DRY RUN (no changes)'}", file=sys.stderr)
     if opts.timezone_spec:
@@ -51,8 +54,12 @@ def print_configuration(opts: RunOptions) -> None:
 
 
 def discover_files(opts: RunOptions) -> list[Path]:
-    """The source's media files, in processing order; exits 0 when there are none."""
-    files = find_media_files(opts.source_dir, opts.extensions)
+    """The run's media files in camera order: the --files-from list, else every media
+    file under the sources. Exits 0 when there are none."""
+    if opts.files_from:
+        files = sorted((Path(f) for f in opts.files_from), key=camera_order_key)
+    else:
+        files = list_media_files(list(opts.source_dirs), opts.extensions)
     if not files:
         emit_event("no_media_files", source=opts.source_dir, extensions=list(opts.extensions))
         print(f"No {', '.join(opts.extensions)} files found in {opts.source_dir}", file=sys.stderr)
@@ -120,21 +127,34 @@ def act_on_source(opts: RunOptions, stats: BatchStats) -> bool:
         return False
     print("📦 Archive source...", file=sys.stderr)
     if opts.source_action == "delete":
-        arc_result = archive_source.delete_files(opts.source_dir, stats.source_files, opts.apply,
-                                                 verified_on_backups(opts))
+        failed = False
+        for source_dir in opts.source_dirs:
+            files = [f for f in stats.source_files if opts.root_of(f) == source_dir]
+            if files:
+                failed |= archive_source.delete_files(source_dir, files, opts.apply,
+                                                      verified_on_backups(opts, source_dir)).failed
+    elif opts.files_from:
+        files_by_root: dict[str, list[str]] = {}
+        for f in stats.source_files:
+            files_by_root.setdefault(opts.root_of(f), []).append(f)
+        folder_name = opts.archived_name or opts.group or archive_source.default_group_folder_name()
+        failed = archive_source.archive_files(files_by_root, opts.apply, folder_name,
+                                              destination=opts.archive_destination).failed
     else:
-        arc_result = archive_source.archive_source(
-            opts.source_dir, opts.apply,
-            destination=opts.archive_destination,
-            archived_name=opts.archived_name,
-        )
-    if arc_result.failed:
+        failed = False
+        for source_dir in opts.source_dirs:
+            failed |= archive_source.archive_source(
+                source_dir, opts.apply,
+                destination=opts.archive_destination,
+                archived_name=opts.archived_name,
+            ).failed
+    if failed:
         print("   ⚠️  Archive-source failed", file=sys.stderr)
-    return arc_result.failed
+    return failed
 
 
-def verified_on_backups(opts: RunOptions) -> set[Path]:
-    """The source files verify-card matches on every --backup-location.
+def verified_on_backups(opts: RunOptions, source_dir: str) -> set[Path]:
+    """The files in source_dir that verify-card matches on every --backup-location.
 
     Delete removes nothing else: a file not provably backed up keeps its last copy.
     """
@@ -143,9 +163,9 @@ def verified_on_backups(opts: RunOptions) -> set[Path]:
               "nothing is deleted without it.", file=sys.stderr)
         return set()
     companions = list(opts.companion_extensions or [])
-    report = verify_card(Path(opts.source_dir), list(opts.backup_locations), list(opts.extensions),
+    report = verify_card(Path(source_dir), list(opts.backup_locations), list(opts.extensions),
                          companions, opts.copy_companion_files, [])
-    return cleared_files(report, Path(opts.source_dir))
+    return cleared_files(report, Path(source_dir))
 
 
 def finish_working_dir(opts: RunOptions, stats: BatchStats) -> None:
@@ -224,7 +244,8 @@ def run(args, working_dir: WorkingDir) -> NoReturn:
     creates it.
     """
     opts = resolve_options(args)
-    check_stale_exiftool_tmp(opts.source_dir)
+    for source_dir in opts.source_dirs:
+        check_stale_exiftool_tmp(source_dir)
 
     working_dir.path = opts.working_dir
     if opts.apply:

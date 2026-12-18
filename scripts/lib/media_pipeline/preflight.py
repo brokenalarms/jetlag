@@ -182,9 +182,17 @@ def source_action_dirs(opts: RunOptions) -> list[str]:
     the source; archive renames the source out of its parent into the
     destination."""
     if opts.source_action == "delete":
-        return [opts.source_dir]
-    parent = os.path.dirname(os.path.abspath(os.path.normpath(opts.source_dir)))
-    return list(dict.fromkeys([parent, opts.archive_destination or parent]))
+        return list(opts.source_dirs)
+    if opts.files_from:
+        # Files move out of their folders into a group folder in their source.
+        folders = {os.path.dirname(f) for f in opts.files_from}
+        return list(dict.fromkeys([*sorted(folders), *(opts.archive_destination
+                                                       and [opts.archive_destination] or opts.source_dirs)]))
+    dirs: list[str] = []
+    for source_dir in opts.source_dirs:
+        parent = os.path.dirname(os.path.abspath(os.path.normpath(source_dir)))
+        dirs += [parent, opts.archive_destination or parent]
+    return list(dict.fromkeys(dirs))
 
 
 def find_source_read_only(files: list[Path], opts: RunOptions) -> Optional[Finding]:

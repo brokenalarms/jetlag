@@ -453,3 +453,62 @@ class TestDeleteOnlyVerified:
         assert self.backed_up.exists() and self.not_backed_up.exists()
         assert "Would delete: DCIM/VID_0001.MP4" in result.stderr
         assert "Would delete: DCIM/VID_0002.MP4" not in result.stderr
+
+
+class TestArchiveListedFiles:
+    """--files-from archives one group of an import: the listed files go into a
+    folder named for the group inside the source each came from, so the card is
+    grouped like the library and the rest of it is left alone."""
+
+    def setup_method(self):
+        self.temp_dir = tempfile.mkdtemp()
+        self.card = os.path.join(self.temp_dir, "CLIP")
+        os.makedirs(self.card)
+        for name in ["C0001.MP4", "C0002.MP4"]:
+            Path(self.card, name).write_bytes(name.encode())
+        self.listing = os.path.join(self.temp_dir, "japan.txt")
+        Path(self.listing).write_text(os.path.join(self.card, "C0001.MP4") + "\n")
+
+    def teardown_method(self):
+        shutil.rmtree(self.temp_dir, ignore_errors=True)
+
+    def test_listed_files_move_into_the_group_folder(self):
+        result = run_archive_source("--source", self.card, "--files-from", self.listing,
+                                    "--group", "Japan", "--apply")
+
+        assert result.returncode == 0, result.stderr
+        assert Path(self.card, "Japan", "C0001.MP4").read_bytes() == b"C0001.MP4", \
+            "Expected: the listed clip, unchanged, in <source>/Japan/"
+        assert Path(self.card, "C0002.MP4").exists(), "Expected: the unlisted clip left in place"
+
+    def test_files_from_several_sources_stay_on_their_own_source(self):
+        """A group spanning two cards is archived on each card, never moved across."""
+        other = os.path.join(self.temp_dir, "CARD2")
+        os.makedirs(other)
+        Path(other, "C0101.MP4").write_bytes(b"other")
+        Path(self.listing).write_text(f"{os.path.join(self.card, 'C0001.MP4')}\n{os.path.join(other, 'C0101.MP4')}\n")
+
+        result = run_archive_source("--source", self.card, "--source", other,
+                                    "--files-from", self.listing, "--group", "Japan", "--apply")
+
+        assert result.returncode == 0, result.stderr
+        assert Path(self.card, "Japan", "C0001.MP4").exists() and Path(other, "Japan", "C0101.MP4").exists(), \
+            "Expected: each clip in a Japan folder on its own card"
+
+    def test_a_listed_file_under_no_source_is_refused(self):
+        stray = os.path.join(self.temp_dir, "C0009.MP4")
+        Path(stray).write_bytes(b"stray")
+        Path(self.listing).write_text(f"{os.path.join(self.card, 'C0001.MP4')}\n{stray}\n")
+
+        result = run_archive_source("--source", self.card, "--files-from", self.listing,
+                                    "--group", "Japan", "--apply")
+
+        assert result.returncode == 1, f"Actual: exit {result.returncode}, Expected: refused"
+        assert Path(self.card, "C0001.MP4").exists() and Path(stray).exists(), "Expected: nothing moved"
+
+    def test_dry_run_moves_nothing(self):
+        result = run_archive_source("--source", self.card, "--files-from", self.listing, "--group", "Japan")
+
+        assert result.returncode == 0, result.stderr
+        assert Path(self.card, "C0001.MP4").exists() and not Path(self.card, "Japan").exists(), \
+            "Expected: a preview leaves the card as it was"

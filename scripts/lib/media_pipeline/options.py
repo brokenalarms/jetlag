@@ -54,14 +54,19 @@ class RunOptions:
     backup_locations: tuple = ()
     gyroflow_preset: Optional[str] = None
     gyroflow_config: Optional[dict] = None
+    files_from: Optional[tuple] = None
+    # Every --source, the first being source_dir; empty when there is only that one.
+    extra_source_dirs: tuple = ()
 
     @classmethod
-    def from_args(cls, args, profile: Optional[dict], config: dict, source_dir: str,
+    def from_args(cls, args, profile: Optional[dict], config: dict, source_dirs: tuple,
                   target_dir: str, extensions: list,
-                  timezone_spec: Optional[str]) -> RunOptions:
+                  timezone_spec: Optional[str], files_from: Optional[tuple] = None) -> RunOptions:
         """The options for parsed command-line args and the values resolved from them."""
         return cls(
-            source_dir=source_dir,
+            source_dir=source_dirs[0],
+            extra_source_dirs=tuple(source_dirs[1:]),
+            files_from=files_from,
             target_dir=target_dir,
             working_dir=args.working_dir or os.path.join(target_dir, WORKING_DIR_NAME),
             extensions=extensions,
@@ -94,6 +99,17 @@ class RunOptions:
     def runs(self, task: str) -> bool:
         """Whether --tasks asked for this optional step."""
         return task in self.tasks
+
+    @property
+    def source_dirs(self) -> tuple:
+        """Every --source, in the order given."""
+        return (self.source_dir, *self.extra_source_dirs)
+
+    def root_of(self, path: str) -> str:
+        """The --source a file lives under: the deepest one, when they nest."""
+        real = os.path.realpath(path)
+        roots = [r for r in self.source_dirs if _inside(real, os.path.realpath(r))]
+        return max(roots, key=lambda r: len(os.path.realpath(r)))
 
 
 def with_gyroflow_preset(opts: RunOptions) -> RunOptions:
@@ -142,6 +158,41 @@ def _profile_dir(profile: Optional[dict], key: str) -> Optional[str]:
     return value if value and value != "None" else None
 
 
+def _inside(path: str, root: str) -> bool:
+    return os.path.commonpath([path, root]) == root
+
+
+def read_files_from(list_path: str, source_dirs: tuple, extensions: list) -> tuple:
+    """The media files a --files-from list names, or exit naming the first problem.
+
+    Blank lines are ignored and a file listed twice is kept once. Every file must
+    exist, carry one of the run's extensions and lie under a --source, because the
+    archive step files it away within the source it came from.
+    """
+    try:
+        with open(list_path, encoding="utf-8") as handle:
+            lines = [line.rstrip("\n") for line in handle]
+    except OSError as error:
+        _fail(f"ERROR: Could not read --files-from list {list_path}: {error.strerror}")
+    wanted = {ext.lower() for ext in extensions}
+    roots = [os.path.realpath(r) for r in source_dirs]
+    files: dict[str, None] = {}
+    for line in lines:
+        if not line.strip():
+            continue
+        path = os.path.abspath(line)
+        if not os.path.isfile(path):
+            _fail(f"ERROR: Listed file not found: {line}")
+        if os.path.splitext(path)[1].lower() not in wanted:
+            _fail(f"ERROR: Listed file is not one of {', '.join(extensions)}: {line}")
+        if not any(_inside(os.path.realpath(path), root) for root in roots):
+            _fail(f"ERROR: Listed file is under no --source: {line}")
+        files.setdefault(path)
+    if not files:
+        _fail(f"ERROR: --files-from list {list_path} names no files")
+    return tuple(files)
+
+
 def directories_overlap(a: str, b: str) -> bool:
     """Whether a and b are the same directory, or one lies inside the other.
 
@@ -164,21 +215,28 @@ def resolve_options(args) -> RunOptions:
     if not extensions:
         _fail("ERROR: no file types to process; declare file_extensions in the profile or pass --extensions")
 
-    source_dir = args.source or _profile_dir(profile, "source_dir")
+    profile_source = _profile_dir(profile, "source_dir")
+    source_dirs = tuple(dict.fromkeys(args.source or ([profile_source] if profile_source else [])))
     target_dir = args.target or _profile_dir(profile, "ready_dir")
-    if not source_dir:
+    if not source_dirs:
         _fail("ERROR: --source is required (or use --profile with source_dir)")
     if not target_dir:
         _fail("ERROR: --target is required (or use --profile with ready_dir)")
-    if not os.path.isdir(source_dir):
-        _fail(f"ERROR: Source directory not found: {source_dir}")
-    # The source is never modified, so a file renamed on its way out would land
-    # beside its original, and archive-source would take the library for a card.
-    if directories_overlap(source_dir, target_dir):
-        _fail(f"ERROR: Source and target overlap: {source_dir} and {target_dir}",
-              "The source is copied from, never changed, so processing a folder into "
-              "itself leaves every renamed file beside its original. "
-              "Choose a target outside the source.")
+    for source_dir in source_dirs:
+        if not os.path.isdir(source_dir):
+            _fail(f"ERROR: Source directory not found: {source_dir}")
+        # The source is never modified, so a file renamed on its way out would land
+        # beside its original, and archive-source would take the library for a card.
+        if directories_overlap(source_dir, target_dir):
+            _fail(f"ERROR: Source and target overlap: {source_dir} and {target_dir}",
+                  "The source is copied from, never changed, so processing a folder into "
+                  "itself leaves every renamed file beside its original. "
+                  "Choose a target outside the source.")
+    # One archived name can only name one folder.
+    if len(source_dirs) > 1 and args.archived_name and not args.files_from:
+        _fail("ERROR: --archived-name names one archived folder; with several --source "
+              "folders each keeps its own name")
+    files_from = read_files_from(args.files_from, source_dirs, extensions) if args.files_from else None
 
     try:
         timezone_spec = resolve_timezone(args.timezone, args.location)
@@ -194,5 +252,5 @@ def resolve_options(args) -> RunOptions:
     if args.infer_from_filename and not args.timezone:
         _fail("ERROR: --infer-from-filename requires --timezone")
 
-    return RunOptions.from_args(args, profile, config, source_dir, target_dir,
-                                extensions, timezone_spec)
+    return RunOptions.from_args(args, profile, config, source_dirs, target_dir,
+                                extensions, timezone_spec, files_from)

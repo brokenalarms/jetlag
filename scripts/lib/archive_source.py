@@ -2,6 +2,9 @@
 
 archive — move the source folder to <destination>/<archived-name>, defaulting
           to an in-place rename to "<source> - copied <YYYY-MM-DD>"
+archive_files — for a run given a list of files: move each into a folder named
+          for its group, inside the source it came from (or a destination),
+          keeping its path below the source
 delete  — remove only the files given that are cleared for deletion (matched on
           every backup location by verify-card, or accepted by the user), then
           clean up emptied directories. Any other file is kept and reported.
@@ -58,6 +61,45 @@ def archive_source(
     except OSError as e:
         print(f"Read-only source, couldn't archive: {source} ({e})", file=sys.stderr)
         return ArchiveResult(action="archived", failed=True)
+
+
+def default_group_folder_name(today: Optional[datetime] = None) -> str:
+    """The folder archive_files files into when the run names no group."""
+    return f"copied {(today or datetime.now()).strftime('%Y-%m-%d')}"
+
+
+def archive_files(files_by_root: dict[str, list[str]], apply: bool, folder_name: str,
+                  destination: Optional[str] = None) -> ArchiveResult:
+    """Move each file into <root>/<folder_name>/, keeping its path below its root.
+
+    With destination, files go to <destination>/<folder_name>/ instead. A file
+    already at its archived path is left where it is and reported, never
+    overwritten; a move that fails (another drive, a read-only card) fails the
+    archive and leaves the file. kept counts the files left because of a clash.
+    """
+    failed = False
+    kept = 0
+    for root, files in files_by_root.items():
+        folder = os.path.join(destination or root, folder_name)
+        for file_path in files:
+            if not os.path.exists(file_path):
+                continue
+            target = os.path.join(folder, os.path.relpath(file_path, root))
+            if os.path.exists(target):
+                print(f"Kept, already archived under that name: {file_path} ({target})", file=sys.stderr)
+                kept += 1
+                continue
+            if not apply:
+                print(f"Would move: {file_path} → {target}", file=sys.stderr)
+                continue
+            try:
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                os.rename(file_path, target)
+                print(f"Archived: {file_path} → {target}", file=sys.stderr)
+            except OSError as e:
+                print(f"Couldn't archive: {file_path} ({e})", file=sys.stderr)
+                failed = True
+    return ArchiveResult(action="archived" if apply else "would_archive", failed=failed, kept=kept)
 
 
 def delete_files(source: str, files: list[str], apply: bool,
