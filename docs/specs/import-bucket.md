@@ -62,8 +62,8 @@ Selection works with the mouse alone; the keyboard only adds shortcuts.
   Ticking one adds that file to the selection.
 - **Shift-ticking** a checkbox ticks every file between it and the last one ticked, in
   that group. A run of 160 clips is two ticks.
-- Each group has **Select all** and **Unselect all**; the selection bar has **Unselect
-  all** for every group.
+- Each group's header has **Select all**, for that group. **Unselect all** is in the
+  selection bar, which shows whenever anything is selected, and clears every group.
 - Click, shift-click and cmd-click on a thumbnail or row select as in Finder, for those
   who use them.
 
