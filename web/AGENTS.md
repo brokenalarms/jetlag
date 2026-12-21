@@ -11,6 +11,7 @@ Vanilla JS with template literals (no framework) — each section is a self-cont
 - `src/page.js` — `SECTIONS` (content sections in page order), `renderPage()`, `initPage()`. `prerender.js` (a Vite plugin) renders `renderPage()` into `index.html`'s `#app` at build time and in dev, so the HTML carries the content without JavaScript; `main.js` only marks `<html>` with `.js` and calls `initPage()`.
 - `src/sections/` — one module per section, exporting its anchor `id` and `render()`. `nav.js` and `footer.js` are the page chrome; `nav.js` owns `NAV_LINKS`.
 - `src/components/` — shared pieces, each exporting `render…()` and, if interactive, `init…()` (section header, hero timeline, sync timeline, colour lookup, logo, mobile nav, back-to-top).
+- `licensing/` — Jetlag Pro licence keys: the signer the checkout will use and `npm run license` for keys by hand (`docs/licensing.md`). Not part of the page bundle.
 - `src/content.js` — price, buy URL, free file limit and other product facts used in more than one place.
 
 ## Tests

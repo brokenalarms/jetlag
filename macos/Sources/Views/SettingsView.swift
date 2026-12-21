@@ -11,6 +11,11 @@ struct SettingsView: View {
                 if licenseStore.isUnlocked {
                     Label(Strings.Settings.proActivated, systemImage: "checkmark.seal.fill")
                         .foregroundStyle(Theme.Status.success)
+                    if let licensee = licenseStore.license?.licensee {
+                        Text(Strings.Settings.licensedTo(licensee))
+                            .font(Theme.Typography.caption)
+                            .foregroundStyle(Theme.Text.secondary)
+                    }
                 } else {
                     LabeledContent(Strings.Settings.planLabel) {
                         Text(Strings.Settings.freePlan(fileLimit: licenseStore.fileLimit))
@@ -22,9 +27,9 @@ struct SettingsView: View {
                             .textFieldStyle(.roundedBorder)
                             .disabled(licenseStore.isActivating)
                         Button(licenseStore.isActivating ? Strings.Settings.activatingButton : Strings.Settings.activateButton) {
-                            Task { await licenseStore.activate(licenseKey: licenseKey.trimmingCharacters(in: .whitespaces)) }
+                            Task { await licenseStore.activate(licenseKey: licenseKey.trimmingCharacters(in: .whitespacesAndNewlines)) }
                         }
-                        .disabled(licenseKey.trimmingCharacters(in: .whitespaces).isEmpty || licenseStore.isActivating)
+                        .disabled(licenseKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || licenseStore.isActivating)
                     }
 
                     if let error = licenseStore.activationError {
