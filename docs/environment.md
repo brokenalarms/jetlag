@@ -28,20 +28,7 @@ Scripts and the web site only. Sessions usually run as root.
   scripts/.venv/bin/pytest scripts/tests -q -n auto
   ```
 
-- **Known failures as root:** root ignores `chmod`, so the tests that make a file unreadable or a folder read-only to force a failure see it succeed instead. These fail in a root container and pass on macOS and as an unprivileged user; anything else failing is a real regression:
-  - `media_pipeline/test_pipeline_cli.py::TestSummaryOutput::test_summary_shows_failed_files`
-  - `media_pipeline/test_pipeline_organize.py::TestPipelineOutcomeLines::test_apply_mentions_working_dir_only_when_preserved_for_inspection`
-  - `media_pipeline/test_pipeline_archive.py::TestArchiveSourceIntegration::test_archive_skipped_when_a_file_failed`
-  - `media_pipeline/test_pipeline_preflight.py::TestSourceReadOnly` (three tests) and `TestEveryCheckRunsTheSameWay::test_each_check_reports_refuses_and_takes_assent[source_read_only]`
-
-  To run them for real, run them as an unprivileged user on a world-writable copy of `scripts/` and `pyproject.toml` (outside any root-only directory), with the venv's Python:
-
-  ```bash
-  R=$(mktemp -d /tmp/jetlag-unpriv.XXXX) && cp -r scripts pyproject.toml "$R" && chmod -R a+rwX "$R"
-  cd "$R" && runuser -u nobody -- env HOME=/tmp PATH=$R/scripts/tools:$PATH \
-    scripts/.venv/bin/python -m pytest -p no:cacheprovider scripts/tests/media_pipeline \
-    -k "test_summary_shows_failed_files or test_apply_mentions_working_dir_only_when_preserved_for_inspection or test_archive_skipped_when_a_file_failed or SourceReadOnly or source_read_only"
-  ```
+- **Tests that need file permissions** skip as root (`needs_file_permissions` in `scripts/tests/helpers/`); CI runs unprivileged and runs them.
 - **ffmpeg:** the tests generate their media with `ffmpeg`. If a container lacks it, `apt-get install -y ffmpeg` (as CI does).
 - **rsync:** the verify-card tests list a stand-in remote location with `rsync`; `apt-get install -y rsync` if it is missing.
 - **macOS-only script tests** (Finder tags, birth time) carry `skipif` markers and are skipped on Linux.

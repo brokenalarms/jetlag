@@ -22,6 +22,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from helpers import needs_file_permissions
 from helpers.media import create_test_video as _create_video_raw
 from lib.media_pipeline.options import RunOptions
 from lib.media_pipeline.preflight import (
@@ -219,7 +220,9 @@ class TestEveryCheckRunsTheSameWay:
             args += ["--timezone", "+0900"]
         return run_in_process(args + extra + list(flags))
 
-    @pytest.mark.parametrize("token", sorted(SCENARIOS))
+    @pytest.mark.parametrize("token", [
+        pytest.param(token, marks=needs_file_permissions) if token == "source_read_only" else token
+        for token in sorted(SCENARIOS)])
     def test_each_check_reports_refuses_and_takes_assent(self, token, temp_workspace, test_profile):
         make_batch, dry_refused, apply_refused = SCENARIOS[token]
         check = next(c for c in CHECKS if c.token == token)
@@ -493,6 +496,7 @@ class TestSourceReadOnly:
 
         assert finding == Finding([str(tmp_path)])
 
+    @needs_file_permissions
     def test_archive_checks_the_source_parent_and_the_destination(self, tmp_path):
         source = tmp_path / "card" / "PRIVATE"
         source.mkdir(parents=True)
@@ -505,6 +509,7 @@ class TestSourceReadOnly:
 
         assert finding == Finding([str(destination)])
 
+    @needs_file_permissions
     def test_delete_checks_the_source_itself(self, tmp_path):
         source = tmp_path / "PRIVATE"
         source.mkdir()
@@ -521,6 +526,7 @@ class TestSourceReadOnly:
 
         assert find_source_read_only([], _opts(source_dir=str(source))) is None
 
+    @needs_file_permissions
     def test_apply_stops_before_any_file_reaches_the_target(self, temp_workspace, test_profile):
         """Actual: nothing organized and the source still in place
         Expected: a run that cannot archive does not copy first and fail after

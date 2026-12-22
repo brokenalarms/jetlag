@@ -17,13 +17,10 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-import pytest
 
-from helpers import SCRIPT_DIR
+from helpers import SCRIPT_DIR, needs_file_permissions
 
 SCRIPT = str(SCRIPT_DIR / "cli" / "archive_source.py")
-
-NOT_ROOT = os.getuid() != 0
 
 
 def run_archive_source(*args: str) -> subprocess.CompletedProcess:
@@ -229,7 +226,7 @@ class TestReadOnlySource:
             os.chmod(root, stat.S_IRWXU)
         shutil.rmtree(self.temp_dir)
 
-    @pytest.mark.skipif(not NOT_ROOT, reason="root bypasses filesystem permissions")
+    @needs_file_permissions
     def test_archive_read_only_source_fails(self):
         """Archive action on read-only parent directory exits non-zero."""
         os.chmod(self.temp_dir, stat.S_IRUSR | stat.S_IXUSR)
@@ -245,7 +242,7 @@ class TestReadOnlySource:
         assert result.returncode != 0
         assert "couldn't archive" in result.stderr
 
-    @pytest.mark.skipif(not NOT_ROOT, reason="root bypasses filesystem permissions")
+    @needs_file_permissions
     def test_delete_read_only_file_fails(self):
         """Delete action on read-only directory exits non-zero."""
         os.chmod(self.source, stat.S_IRUSR | stat.S_IXUSR)

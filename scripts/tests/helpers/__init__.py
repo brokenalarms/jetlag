@@ -7,7 +7,13 @@
 - metadata_call_counter:  a stand-in exiftool that logs each call (run, not imported)
 """
 
+import os
 from pathlib import Path
+
+import pytest
 
 # scripts/, the folder every command, lib/ and media-profiles.yaml are found from.
 SCRIPT_DIR = Path(__file__).resolve().parents[2]
+
+# For tests that force a failure with chmod: root reads and writes regardless.
+needs_file_permissions = pytest.mark.skipif(os.getuid() == 0, reason="root bypasses filesystem permissions")

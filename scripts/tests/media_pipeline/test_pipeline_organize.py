@@ -13,6 +13,7 @@ from pathlib import Path
 
 import yaml
 
+from helpers import needs_file_permissions
 from helpers.pipeline import create_test_video, run_in_process, run_pipeline
 from helpers.pipeline_schema import validate_event
 
@@ -114,6 +115,7 @@ class TestPipelineOutcomeLines:
             assert not any(marker in line for marker in self.PIPELINE_OWNED_MARKERS), \
                 f"Actual: a pipeline-owned line names the working dir: {line!r}"
 
+    @needs_file_permissions
     def test_apply_mentions_working_dir_only_when_preserved_for_inspection(
         self, temp_workspace, test_profile
     ):
