@@ -45,7 +45,7 @@ Scripts and the web site only. Sessions usually run as root.
 - **ffmpeg:** the tests generate their media with `ffmpeg`. If a container lacks it, `apt-get install -y ffmpeg` (as CI does).
 - **rsync:** the verify-card tests list a stand-in remote location with `rsync`; `apt-get install -y rsync` if it is missing.
 - **macOS-only script tests** (Finder tags, birth time) carry `skipif` markers and are skipped on Linux.
-- **No Swift or Xcode:** `macos/` cannot be built or tested. For any change under `macos/` (or a `scripts/` change the app depends on), put a reviewer test plan in the PR: a checklist of steps to run in the live app and what each should show.
+- **No Swift or Xcode:** `macos/` cannot be built or tested here; CI does both on macOS. For any change under `macos/` (or a `scripts/` change the app depends on), put a reviewer test plan in the PR: a checklist of steps to run in the live app and what each should show.
 - **Web:** Node and npm are available, so `web/` builds (`cd web && npm install && npm run build`). Chromium is preinstalled at `/opt/pw-browsers/chromium`, but not the build `web/`'s pinned Playwright expects, so point the screenshot script at it:
 
   ```bash
@@ -62,3 +62,5 @@ Scripts and the web site only. Sessions usually run as root.
 `.github/workflows/gyroflow-bump.yml` runs weekly and on demand, on macOS; it opens a PR raising `VERSION` in `scripts/tools/download-gyroflow.sh` to the latest stable release in the same major version, after installing the sha256-verified DMG and passing `test_generate_gyroflow.py`.
 
 Neither workflow ever takes a new major version automatically.
+
+`.github/workflows/macos.yml` runs on pull requests that touch `macos/`, `scripts/`, `design/`, the `Makefile` or the workflow, on macOS: it installs `xcodegen` and `ffmpeg`, then runs `make build` and `make test-macos` without `StreamingPerformanceTests`, which is for local runs only. It is not a required check.

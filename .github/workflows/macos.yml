@@ -28,3 +28,7 @@ jobs:
 
       - name: Build the app
         run: make build
+
+      # StreamingPerformanceTests times itself and is for local runs only
+      - name: Run Swift tests
+        run: make test-macos XCODEBUILD_TEST_FLAGS=-skip-testing:JetlagTests/StreamingPerformanceTests

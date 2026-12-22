@@ -97,6 +97,7 @@ test-scripts: $(VENV_STAMP)
 	$(PYTEST) scripts/tests/ -x -n auto < /dev/null
 
 ## Run Swift unit tests (macOS only, requires Xcode)
+# XCODEBUILD_TEST_FLAGS passes extra options to the run, e.g. -skip-testing:.
 # No xcpretty pipe: when xcpretty is missing the old `| xcpretty || xcodebuild`
 # fallback silently ran the entire suite twice.
 test-macos: generate
@@ -107,6 +108,7 @@ test-macos: generate
 		-project $(MACOS_DIR)/$(APP_NAME).xcodeproj \
 		-quiet \
 		$(DEV_IDENTITY) \
+		$(XCODEBUILD_TEST_FLAGS) \
 		test < /dev/null
 
 ## Lint and type-check the scripts
