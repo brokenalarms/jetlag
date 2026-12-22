@@ -5,3 +5,8 @@
 
 [build.environment]
   NODE_VERSION = "20"
+
+# /api/license issues a Jetlag Pro key for a paid Paddle transaction.
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

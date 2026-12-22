@@ -72,3 +72,20 @@ describe('motion in the built stylesheet', () => {
     expect(body).toMatch(/transition-duration:\s*\.?0?\.01ms\s*!important/)
   })
 })
+
+// The checkout is its own page, served by Netlify at /buy. It draws its own
+// steps, so the home page's prerender must leave it alone, and it must load
+// Paddle.js from Paddle's own CDN.
+describe('built buy.html', () => {
+  const buy = new JSDOM(readFileSync(`${dist}buy.html`, 'utf8')).window.document
+
+  test('ships with an empty #app and its own script', () => {
+    expect(buy.getElementById('app').innerHTML).toBe('')
+    expect(buy.querySelector('script[type="module"]')).not.toBeNull()
+  })
+
+  test('loads Paddle.js from cdn.paddle.com', () => {
+    expect([...buy.querySelectorAll('script[src]')].map(s => s.src)).toContain('https://cdn.paddle.com/paddle/v2/paddle.js')
+  })
+})
+

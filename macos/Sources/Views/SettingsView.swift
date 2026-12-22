@@ -39,7 +39,7 @@ struct SettingsView: View {
                     }
 
                     Button(Strings.Settings.buyProButton) {
-                        NSWorkspace.shared.open(URL(string: "https://jetlag.app")!)
+                        NSWorkspace.shared.open(LicenseStore.buyURL)
                     }
                 }
 

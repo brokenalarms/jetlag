@@ -79,6 +79,10 @@ final class LicenseStore {
     /// for the website; LicenseStoreTests keeps the two equal.
     static let freeFileLimit = 50
 
+    /// Where Buy Jetlag Pro goes: the site's checkout. design/product.json holds the
+    /// same address for the website; LicenseStoreTests keeps the two equal.
+    static let buyURL = URL(string: "https://jetlag.app/buy")!
+
     /// Maximum files per run: the free-tier limit, or unlimited once unlocked.
     var fileLimit: Int { isUnlocked ? Int.max : Self.freeFileLimit }
 

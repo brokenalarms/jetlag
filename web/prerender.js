@@ -39,7 +39,9 @@ export function prerender({ fsAllow }) {
     configureServer(server) {
       devServer = server
     },
-    async transformIndexHtml(html) {
+    // Only the home page is prerendered; buy.html draws its own steps.
+    async transformIndexHtml(html, { path }) {
+      if (path !== '/index.html') return html
       if (!html.includes(EMPTY_APP)) throw new Error(`index.html has no ${EMPTY_APP} to render into`)
       return html.replace(EMPTY_APP, `<div id="app">${await renderPage()}</div>`)
     },

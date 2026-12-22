@@ -1,4 +1,10 @@
 {
   "freeFileLimit": 50,
-  "licensePublicKey": ""
+  "licensePublicKey": "",
+  "buyUrl": "https://jetlag.app/buy",
+  "paddle": {
+    "environment": "sandbox",
+    "clientToken": "",
+    "priceId": ""
+  }
 }

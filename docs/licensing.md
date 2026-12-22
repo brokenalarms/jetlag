@@ -7,8 +7,8 @@ pasted on a trip with no signal still unlocks Pro, and there is no licence serve
 database to run.
 
 - **Signer:** `web/licensing/license.mjs`, with a command-line tool in
-  `web/licensing/cli.mjs`. The site's checkout function will use the same module to
-  issue a key for each Paddle sale.
+  `web/licensing/cli.mjs`. The site's `/api/license` function uses the same module to
+  issue a key for each Paddle sale (see Selling, below).
 - **Reader:** `macos/Sources/Services/LicenseKey.swift`; `LicenseStore` keeps a valid
   key in the app's defaults and goes by it alone in the shipping build.
 - **Public key:** `licensePublicKey` in `design/product.json`, copied into
@@ -53,6 +53,44 @@ signing key from `$JETLAG_LICENSE_SIGNING_KEY` if set, else from the key file
 public key.
 
 `npm run license --prefix web -- check JL1.…` shows what a key says, or why it's refused.
+
+## Selling
+
+Paddle takes the payment and any sales tax as the seller of record. The site's checkout
+is `/buy` (`web/buy.html`), the one buy address the website and the app's Buy buttons
+share (`buyUrl` in `design/product.json`):
+
+1. `/buy` opens Paddle's checkout for the Pro price.
+2. When Paddle reports the checkout completed, the page asks `/api/license?txn=…`
+   (`web/netlify/functions/license.mjs`).
+3. The function reads that transaction from Paddle's API, never from the browser's
+   word. If it is paid and bought Pro, it signs a key from the transaction's id, the
+   buyer's name (or email) and the billing day, and the page shows it with a Copy
+   button. While Paddle is still taking the payment it answers "unpaid" and the page
+   asks again for a few seconds.
+4. The page moves to `/buy?txn=…`, so the buyer can come back to the same key: it is
+   signed from the transaction, so asking again gives the same key.
+
+### Setting it up
+
+1. Open a Paddle account and create the Jetlag Pro product with a one-time price.
+   Start in Paddle's sandbox.
+2. In `design/product.json`, set `paddle.environment` (`sandbox` or `production`),
+   `paddle.clientToken` (a client-side token: `test_…` in sandbox, `live_…` in
+   production) and `paddle.priceId` (`pri_…`). These are public; commit them.
+3. In Netlify, under Site configuration → Environment variables, add
+   `PADDLE_API_KEY` (an API key with transaction read permission) and
+   `JETLAG_LICENSE_SIGNING_KEY` (the contents of `~/.jetlag/license-signing-key`).
+   These are secret; they never go in the repository.
+4. In Paddle, approve the site's domain for checkout, as Paddle asks before a live
+   checkout opens.
+
+Until the token and price are set, `/buy` says Pro isn't on sale yet. Until the
+Netlify variables are set and the signing key matches the public key, `/api/license`
+answers "not set up" and the page tells the buyer how to get help.
+
+Refunds are done in Paddle. A refunded buyer's key keeps working, as no server is
+asked.
 
 ## Limits
 

@@ -147,4 +147,12 @@ final class LicenseStoreTests: XCTestCase {
         let limit = try XCTUnwrap(product?["freeFileLimit"] as? Int, "design/product.json has no freeFileLimit")
         XCTAssertEqual(LicenseStore.freeFileLimit, limit)
     }
+
+    /// The app's Buy buttons and the website's go to the same checkout.
+    func testBuyAddressMatchesTheProductFacts() throws {
+        let url = LicenseKeyTests.repoRoot.appendingPathComponent("design/product.json")
+        let product = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
+        let buy = try XCTUnwrap(product?["buyUrl"] as? String, "design/product.json has no buyUrl")
+        XCTAssertEqual(LicenseStore.buyURL.absoluteString, buy)
+    }
 }
