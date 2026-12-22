@@ -8,7 +8,7 @@ import sys
 from typing import Callable, Optional
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from lib.countries import get_timezone_for_country
+from lib.countries import get_zones_for_country
 from lib.exiftool import exiftool
 from lib.timestamps.sources import is_zone_name
 
@@ -101,13 +101,21 @@ class UnknownLocation(ValueError):
     """The location flag named no country with a known zone."""
 
 
+class AmbiguousLocation(UnknownLocation):
+    """The location flag named a country with several zones, listed in `zones`."""
+
+    def __init__(self, location: str, zones: list[str]):
+        super().__init__(location)
+        self.zones = zones
+
+
 def resolve_timezone(timezone: Optional[str], location: Optional[str]) -> Optional[str]:
-    """The timezone spec a run uses: --timezone as given, else the location's offset.
+    """The timezone spec a run uses: --timezone as given, else the location's zone.
 
     --timezone is an IANA zone name or a fixed offset in any of +HHMM, +HH:MM, HHMM
     (offsets are normalized where they are resolved). Raises UnknownTimezone for a
-    zone name the database lacks and UnknownLocation for a location with no zone;
-    returns None when neither is given.
+    zone name the database lacks, UnknownLocation for a location with no zone and
+    AmbiguousLocation for one with several; returns None when neither is given.
     """
     if timezone:
         if is_zone_name(timezone):
@@ -117,8 +125,10 @@ def resolve_timezone(timezone: Optional[str], location: Optional[str]) -> Option
                 raise UnknownTimezone(timezone)
         return timezone
     if location:
-        offset = get_timezone_for_country(location)
-        if not offset:
+        zones = get_zones_for_country(location)
+        if not zones:
             raise UnknownLocation(location)
-        return offset
+        if len(zones) > 1:
+            raise AmbiguousLocation(location, zones)
+        return zones[0]
     return None
