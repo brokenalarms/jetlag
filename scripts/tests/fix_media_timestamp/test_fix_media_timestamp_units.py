@@ -18,7 +18,7 @@ from lib.fix_media_timestamp.describe import format_exif_timestamp_display, form
 from lib.fix_media_timestamp.plan import BIRTH_TIME_IN_FUTURE, format_offset_display
 from lib.fix_media_timestamp.read import determine_needed_changes, get_all_timestamp_data
 from lib.timestamps.file_times import birth_time_in_future, get_expected_file_system_time
-from lib.countries import get_country_name, get_timezone_for_country
+from lib.countries import get_country_name, get_zones_for_country
 from lib.exiftool import exiftool
 from lib.timestamps.provenance import read_provenance_record
 from lib.timestamps.sources import clear_exif_cache, get_best_timestamp, normalize_timezone_input, parse_datetime_original, parse_filename_timestamp, read_exif_data
@@ -860,23 +860,27 @@ class TestFormattingFunctions:
 class TestLocationTimezone:
     """Test location-based timezone lookup"""
 
-    def test_get_timezone_for_country_code(self):
-        """A country resolves to its UTC offset, not its DST flag.
+    def test_a_country_with_one_zone_resolves_to_its_name(self):
+        """A zone name, not an offset, so each file gets its own season's offset.
 
-        The lookup read the CSV's dst column (0) instead of gmt_offset, so every
-        country without current DST resolved to +0000 — --country JP labelled
-        files UTC.
+        The offset came from the last row of a transition table, whatever the
+        date, and "India" matched British Indian Ocean Territory first.
         """
-        assert get_timezone_for_country("JP") == "+09:00", \
-            f"Actual: {get_timezone_for_country('JP')!r}, Expected: '+09:00'"
-        assert get_timezone_for_country("Japan") == "+09:00"
-        assert get_timezone_for_country("IN") == "+05:30"
-        assert get_timezone_for_country("IS") == "+00:00"
+        assert get_zones_for_country("JP") == ["Asia/Tokyo"]
+        assert get_zones_for_country("Japan") == ["Asia/Tokyo"]
+        assert get_zones_for_country("India") == ["Asia/Kolkata"]
+        assert get_zones_for_country("Niger") == ["Africa/Niamey"]
+        assert get_zones_for_country("GB") == ["Europe/London"]
+
+    def test_a_partial_name_counts_only_when_one_country_fits(self):
+        """Guessing between North and South Korea would date files by the wrong one."""
+        assert get_zones_for_country("Taiwan") == ["Asia/Taipei"]
+        assert get_zones_for_country("Korea") == []
 
     def test_get_timezone_for_invalid_country(self):
-        """Test that invalid country returns None"""
-        result = get_timezone_for_country("XX")
-        assert result is None
+        """An unknown code or name has no zone."""
+        assert get_zones_for_country("XX") == []
+        assert get_zones_for_country("Atlantis") == []
 
     def test_get_country_name_from_code(self):
         """Test getting country name from code"""

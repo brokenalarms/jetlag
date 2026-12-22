@@ -1,71 +1,47 @@
-"""Country → timezone lookup, from the CSV tables in lib/data/timezones/."""
+"""Country → timezone zone lookup.
+
+Country names come from lib/data/timezones/country.csv; each country's zones come
+from the system's zone.tab.
+"""
 
 from __future__ import annotations
 
+import csv
 import os
-from typing import Optional
 
 from lib import DATA_DIR
 
 TIMEZONE_DATA_DIR = str(DATA_DIR / "timezones")
+ZONE_TAB = "/usr/share/zoneinfo/zone.tab"
 
 
-def get_timezone_for_country(input_country: str) -> Optional[str]:
-    """The +HH:MM offset for a country code or name, from lib/data/timezones/*.csv.
+def _country_code(input_country: str) -> str:
+    """The code for a two-letter code or a country name, or "" when none fits.
 
-    Returns None when the country or its zone cannot be found.
+    An exact name wins; a partial name counts only when one country contains it.
     """
-    country_csv = os.path.join(TIMEZONE_DATA_DIR, "country.csv")
-    timezone_csv = os.path.join(TIMEZONE_DATA_DIR, "time_zone.csv")
+    wanted = input_country.strip().lower()
+    if len(wanted) == 2:
+        return wanted.upper()
+    if not wanted:
+        return ""
+    with open(os.path.join(TIMEZONE_DATA_DIR, "country.csv"), encoding="utf-8") as f:
+        countries = [(row[0], row[1].lower()) for row in csv.reader(f) if len(row) >= 2]
+    exact = [code for code, name in countries if name == wanted]
+    matches = exact or [code for code, name in countries if wanted in name]
+    return matches[0] if len(matches) == 1 else ""
 
-    # Check if CSV files exist
-    if not os.path.exists(country_csv) or not os.path.exists(timezone_csv):
-        return None
 
-    # Step 1: Resolve input to country code
-    country_code = ""
-    if len(input_country) == 2:
-        # Input is likely a country code
-        country_code = input_country.upper()
-    else:
-        # Input is country name, find the code
-        try:
-            with open(country_csv, 'r') as f:
-                for line in f:
-                    if line.strip() and input_country.lower() in line.lower():
-                        country_code = line.split(',')[0].strip()
-                        break
-        except OSError:
-            return None
+def get_zones_for_country(input_country: str) -> list[str]:
+    """The IANA zone names of a country code or name; empty when it names none."""
+    code = _country_code(input_country)
+    if not code:
+        return []
+    with open(ZONE_TAB, encoding="utf-8") as f:
+        rows = [line.rstrip("\n").split("\t") for line in f if not line.startswith("#")]
+    # Columns: country code, coordinates, zone name, comment.
+    return [row[2] for row in rows if len(row) >= 3 and row[0] == code]
 
-    if not country_code:
-        return None
-
-    # Step 2: Find appropriate timezone for country code and date
-    try:
-        with open(timezone_csv, 'r') as f:
-            timezone_line = ""
-            for line in f:
-                if f",{country_code}," in line:
-                    timezone_line = line.strip()
-
-            if not timezone_line:
-                return None
-
-            # Step 3: Extract offset. Columns: zone, country, abbreviation,
-            # time_start, gmt_offset (seconds), dst flag.
-            parts = timezone_line.split(',')
-            if len(parts) >= 6:
-                offset_seconds = int(parts[4])
-                abs_seconds = abs(offset_seconds)
-                hours = abs_seconds // 3600
-                minutes = (abs_seconds % 3600) // 60
-                sign = "-" if offset_seconds < 0 else "+"
-                return f"{sign}{hours:02d}:{minutes:02d}"
-    except (OSError, ValueError):
-        pass
-
-    return None
 
 def get_country_name(input_country: str) -> str:
     """Get full country name for display"""

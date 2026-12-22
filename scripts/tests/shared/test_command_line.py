@@ -13,6 +13,7 @@ import pytest
 
 from helpers.media import create_test_video
 from lib.command_line import (
+    LocationHasSeveralZones,
     UnknownLocation,
     UnknownTimezone,
     attach_negative_option_values,
@@ -39,8 +40,13 @@ class TestResolveTimezone:
         assert resolve_timezone("+09:00", "TW") == "+09:00"
 
     def test_location_resolves_by_code_and_by_name(self):
-        assert resolve_timezone(None, "TW") == "+08:00"
-        assert resolve_timezone(None, "Taiwan") == "+08:00"
+        assert resolve_timezone(None, "TW") == "Asia/Taipei"
+        assert resolve_timezone(None, "Taiwan") == "Asia/Taipei"
+
+    def test_a_country_with_several_zones_is_refused_with_the_list(self):
+        with pytest.raises(LocationHasSeveralZones) as refusal:
+            resolve_timezone(None, "NZ")
+        assert refusal.value.zones == ["Pacific/Auckland", "Pacific/Chatham"]
 
     def test_unknown_location_is_refused(self):
         with pytest.raises(UnknownLocation):
@@ -48,6 +54,47 @@ class TestResolveTimezone:
 
     def test_neither_given_is_none(self):
         assert resolve_timezone(None, None) is None
+
+
+class TestLocationFlag:
+    """--country and --location as each command handles them."""
+
+    @pytest.mark.parametrize("taken, offset", [
+        ("2025:01:15 10:00:00", "+00:00"),
+        ("2025:07:15 10:00:00", "+01:00"),
+    ])
+    def test_each_file_gets_its_own_seasons_offset(self, tmp_path, taken, offset):
+        """A winter and a summer clip from one country must not share an offset."""
+        video = tmp_path / "clip.mp4"
+        create_test_video(video, DateTimeOriginal=taken)
+
+        subprocess.run(
+            [str(SCRIPT_DIR / "fix-media-timestamp.sh"), str(video), "--country", "GB", "--apply"],
+            capture_output=True, check=True)
+
+        written = exiftool.read_tags(str(video), ["Keys:CreationDate"])["CreationDate"]
+        assert written == f"{taken}{offset}"
+
+    @pytest.mark.parametrize("command", ["fix-media-timestamp", "media-pipeline"])
+    def test_several_zones_stop_the_run_and_are_listed(self, tmp_path, command):
+        source = tmp_path / "source"
+        video = source / "clip.mp4"
+        create_test_video(video)
+        before = video.read_bytes()
+        if command == "fix-media-timestamp":
+            args = [str(video), "--country", "NZ"]
+        else:
+            args = ["--source", str(source), "--target", str(tmp_path / "ready"),
+                    "--extensions", ".mp4", "--location", "NZ"]
+
+        result = subprocess.run(
+            [str(SCRIPT_DIR / f"{command}.sh"), *args, "--apply"],
+            capture_output=True, text=True)
+
+        assert result.returncode != 0
+        assert "Pacific/Auckland, Pacific/Chatham" in result.stderr
+        assert video.read_bytes() == before
+        assert not (tmp_path / "ready").exists()
 
 
 def test_negative_offsets_are_attached_to_their_flag():

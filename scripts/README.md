@@ -99,7 +99,8 @@ Other examples:
 `--timezone` takes a zone name (`Pacific/Auckland`, resolved per file so a trip
 across a daylight-saving change gets each side right) or a fixed offset (`+0800`,
 `+08:00`). `--location` / `--country` look the zone up from a country code or name
-(`JP`, `Taiwan`).
+(`JP`, `Taiwan`), resolved per file like a zone name. A country with several zones
+(`US`, `NZ`) is refused with the list, to pass one as `--timezone`.
 
 ## media-profiles.yaml
 

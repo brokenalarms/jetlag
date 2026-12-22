@@ -11,6 +11,7 @@ import os
 import sys
 
 from lib.command_line import (
+    LocationHasSeveralZones,
     UnknownLocation,
     UnknownTimezone,
     add_timezone_args,
@@ -48,6 +49,10 @@ def main():
         return 1
     except UnknownLocation:
         print(f"Error: Could not determine timezone for country '{args.location}'", file=sys.stderr)
+        return 1
+    except LocationHasSeveralZones as error:
+        print(f"Error: '{args.location}' has several timezones — pass --timezone with one of: "
+              f"{', '.join(error.zones)}", file=sys.stderr)
         return 1
     if timezone_spec and not args.timezone:
         print(f"→ Country: {get_country_name(args.location)} (timezone: {timezone_spec})", file=sys.stderr)
