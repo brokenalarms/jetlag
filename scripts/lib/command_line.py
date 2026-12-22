@@ -8,7 +8,7 @@ import sys
 from typing import Callable, Optional
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from lib.countries import get_zones_for_country
+from lib.countries import get_matching_countries, get_zones_for_country
 from lib.exiftool import exiftool
 from lib.timestamps.sources import is_zone_name
 
@@ -96,16 +96,29 @@ def add_timezone_args(parser: argparse.ArgumentParser, location_flag: str) -> No
 class UnknownTimezone(ValueError):
     """--timezone named no zone the database has."""
 
+    def __init__(self, timezone: str):
+        super().__init__(f"unknown timezone '{timezone}' — use an IANA zone name "
+                         "(e.g., Pacific/Auckland) or a +HH:MM offset")
+
 
 class UnknownLocation(ValueError):
-    """The location flag named no country with a known zone."""
+    """The location flag named no single country with a known zone."""
+
+    def __init__(self, location: str):
+        matches = get_matching_countries(location)
+        if len(matches) > 1:
+            fits = "; ".join(f"{code} ({name})" for code, name in matches.items())
+            super().__init__(f"'{location}' fits several countries — use one of these codes: {fits}")
+        else:
+            super().__init__(f"could not determine a timezone for country '{location}'")
 
 
 class AmbiguousLocation(UnknownLocation):
     """The location flag named a country with several zones, listed in `zones`."""
 
     def __init__(self, location: str, zones: list[str]):
-        super().__init__(location)
+        ValueError.__init__(self, f"country '{location}' has several timezones — pass --timezone "
+                                  f"with one of: {', '.join(zones)}")
         self.zones = zones
 
 

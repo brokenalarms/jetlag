@@ -47,6 +47,13 @@ class TestResolveTimezone:
         with pytest.raises(UnknownLocation):
             resolve_timezone(None, "Atlantis")
 
+    def test_name_fitting_several_countries_is_refused_with_their_codes(self):
+        """The user has to be told which codes "Korea" could mean."""
+        with pytest.raises(UnknownLocation) as refusal:
+            resolve_timezone(None, "Korea")
+        assert "KP" in str(refusal.value) and "KR" in str(refusal.value), \
+            f"Actual: {refusal.value}, Expected: both KP and KR named"
+
     def test_location_with_several_zones_is_refused_with_the_list(self):
         with pytest.raises(AmbiguousLocation) as refusal:
             resolve_timezone(None, "NZ")

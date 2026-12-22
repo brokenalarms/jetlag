@@ -9,7 +9,7 @@ from dataclasses import dataclass, replace
 from typing import NoReturn, Optional
 
 from lib import profiles, tag_media
-from lib.command_line import AmbiguousLocation, UnknownLocation, UnknownTimezone, resolve_timezone
+from lib.command_line import UnknownLocation, UnknownTimezone, resolve_timezone
 from lib.media_pipeline.working_dir import WORKING_DIR_NAME
 
 # The optional steps --tasks names. Ingest, fix-timestamp (Set Timestamps) and
@@ -240,13 +240,8 @@ def resolve_options(args) -> RunOptions:
 
     try:
         timezone_spec = resolve_timezone(args.timezone, args.location)
-    except UnknownTimezone:
-        _fail(f"ERROR: unknown timezone '{args.timezone}' — use an IANA zone name (e.g., Pacific/Auckland) or a +HHMM offset")
-    except AmbiguousLocation as error:
-        _fail(f"ERROR: location '{args.location}' has several timezones — pass --timezone "
-              f"with one of: {', '.join(error.zones)}")
-    except UnknownLocation:
-        _fail(f"ERROR: Could not determine timezone for location '{args.location}'")
+    except (UnknownTimezone, UnknownLocation) as error:
+        _fail(f"ERROR: {error}")
 
     # Every run sets timestamps, and the date folder is the date where the footage
     # was shot: neither has an answer without the zone it was shot in.

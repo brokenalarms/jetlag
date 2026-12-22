@@ -23,21 +23,24 @@ def _country_names() -> dict[str, str]:
         return {code: name for code, name in csv.reader(f)}
 
 
-def _country_code(input_country: str) -> str | None:
-    """The code for a two-letter code or a country name.
+def get_matching_countries(input_country: str) -> dict[str, str]:
+    """Code → name of each country that a two-letter code or a name could mean.
 
-    A name matches exactly first, then in part when only one country fits.
+    A name matches exactly first, then in part.
     """
     wanted = input_country.lower()
     names = _country_names()
     if len(wanted) == 2:
         code = wanted.upper()
-        return code if code in names else None
-    exact = [code for code, name in names.items() if name.lower() == wanted]
-    if exact:
-        return exact[0]
-    partial = [code for code, name in names.items() if wanted in name.lower()]
-    return partial[0] if len(partial) == 1 else None
+        return {code: names[code]} if code in names else {}
+    exact = {code: name for code, name in names.items() if name.lower() == wanted}
+    return exact or {code: name for code, name in names.items() if wanted in name.lower()}
+
+
+def _country_code(input_country: str) -> str | None:
+    """The code of the one country the input means, or None."""
+    matches = get_matching_countries(input_country)
+    return next(iter(matches)) if len(matches) == 1 else None
 
 
 def _monthly_offsets(zone: str) -> tuple:
