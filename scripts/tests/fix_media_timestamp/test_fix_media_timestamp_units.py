@@ -880,6 +880,14 @@ class TestLocationTimezone:
         """Picking one of them would label some of the footage with the wrong time."""
         assert get_zones_for_country("NZ") == ["Pacific/Auckland", "Pacific/Chatham"]
 
+    def test_zones_that_keep_the_same_time_count_as_one(self):
+        """Germany's two zones never differ, so there is nothing to choose between."""
+        assert get_zones_for_country("DE") == ["Europe/Berlin"]
+
+    def test_zones_that_differ_are_each_listed_once(self):
+        """Ceuta keeps Madrid's time and is left out; the Canaries do not."""
+        assert get_zones_for_country("ES") == ["Europe/Madrid", "Atlantic/Canary"]
+
     @pytest.mark.parametrize("country", ["XX", "Atlantis", "Korea"])
     def test_unknown_or_ambiguous_name_has_no_zone(self, country):
         """"Korea" is part of two countries' names, so it names neither."""
