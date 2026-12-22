@@ -1,6 +1,7 @@
 """What the tests share, importable from any test folder as `helpers.*`.
 
 - media:                  test videos and photos with chosen metadata
+- file_times:             setting birth times, and what a correction would change
 - processes:              the exiftool processes a test run left behind
 - pipeline:               running media-pipeline as the app does
 - pipeline_schema:        checking pipeline events against the schema

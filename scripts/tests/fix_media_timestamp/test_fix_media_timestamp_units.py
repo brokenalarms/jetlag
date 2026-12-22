@@ -12,11 +12,12 @@ from datetime import datetime, timezone, timedelta
 import subprocess
 import pytest
 
+from helpers.file_times import determine_needed_changes, set_file_system_timestamps
 from helpers.media import create_test_photo, create_test_video
 from lib import fix_media_timestamp
 from lib.fix_media_timestamp.describe import format_exif_timestamp_display, format_time_delta, format_timestamp_display
 from lib.fix_media_timestamp.plan import BIRTH_TIME_IN_FUTURE, format_offset_display
-from lib.fix_media_timestamp.read import determine_needed_changes, get_all_timestamp_data
+from lib.fix_media_timestamp.read import get_all_timestamp_data
 from lib.timestamps.file_times import birth_time_in_future, get_expected_file_system_time
 from lib.countries import get_country_name, get_zones_for_country
 from lib.exiftool import exiftool
@@ -27,7 +28,7 @@ from lib.timestamps.sources import clear_exif_cache, get_best_timestamp, normali
 from helpers import SCRIPT_DIR
 from lib.timestamps.sources import TimestampSource
 if sys.platform == "darwin":
-    from lib.timestamps.file_times import get_file_system_timestamps, set_file_system_timestamps
+    from lib.timestamps.file_times import get_file_system_timestamps
 
 
 class TestTimestampParsing:
