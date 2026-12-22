@@ -5,7 +5,7 @@ through, and why a failed file stops it.
 
 from datetime import datetime
 
-
+from helpers import needs_file_permissions
 from helpers.pipeline import create_test_video, run_pipeline
 
 
@@ -134,6 +134,7 @@ class TestArchiveSourceIntegration:
         assert source.exists(), "Source dir should be untouched with default tasks"
         assert video.exists(), "Source file should still exist"
 
+    @needs_file_permissions
     def test_archive_skipped_when_a_file_failed(self, temp_workspace, test_profile):
         """A failed file's only copy may still be in the source directory, so
         archive-source must not run — in apply or dry-run mode — when any file
