@@ -21,7 +21,7 @@ Before any commit or push action, every session:
 - Every commit that changes code for a feature or bug fix must be backed by a test covering that change
 - Never commit without first running the relevant tests and confirming they pass (see `docs/testing.md`; per-platform commands in `docs/environment.md`)
 - One branch per PR — never reuse a branch that has already been merged into main; create a new branch for each new PR. However, multiple commits on the same session branch are fine as long as they belong to the same (open) PR.
-- Specs in `docs/specs/` carry no status: don't tick off steps or add progress notes. When a PR finishes a spec, move the spec into `docs/specs/completed/` in that same PR. Tasks are tracked in bd (`bd ready`), not in `docs/TODO.md`; where bd isn't installed, list newly found tasks in the PR description.
+- Specs in `docs/specs/` carry no status: don't tick off steps or add progress notes. When a PR finishes a spec, move the spec into `docs/specs/completed/` in that same PR. Tasks are tracked in bd (`bd ready`); where bd isn't installed, list newly found tasks in the PR description.
 
 ## Pull requests
 
