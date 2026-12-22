@@ -18,7 +18,7 @@ from lib.fix_media_timestamp.describe import format_exif_timestamp_display, form
 from lib.fix_media_timestamp.plan import BIRTH_TIME_IN_FUTURE, format_offset_display
 from lib.fix_media_timestamp.read import determine_needed_changes, get_all_timestamp_data
 from lib.timestamps.file_times import birth_time_in_future, get_expected_file_system_time
-from lib.countries import get_country_name, get_timezone_for_country
+from lib.countries import get_country_name, get_zones_for_country
 from lib.exiftool import exiftool
 from lib.timestamps.provenance import read_provenance_record
 from lib.timestamps.sources import clear_exif_cache, get_best_timestamp, normalize_timezone_input, parse_datetime_original, parse_filename_timestamp, read_exif_data
@@ -860,23 +860,29 @@ class TestFormattingFunctions:
 class TestLocationTimezone:
     """Test location-based timezone lookup"""
 
-    def test_get_timezone_for_country_code(self):
-        """A country resolves to its UTC offset, not its DST flag.
+    @pytest.mark.parametrize("country, zone", [
+        ("JP", "Asia/Tokyo"),
+        ("Japan", "Asia/Tokyo"),
+        ("India", "Asia/Kolkata"),
+        ("Niger", "Africa/Niamey"),
+        ("Taiwan", "Asia/Taipei"),
+    ])
+    def test_one_zone_country_resolves_to_its_zone_name(self, country, zone):
+        """A zone name, not an offset, so each file gets its own season's offset.
 
-        The lookup read the CSV's dst column (0) instead of gmt_offset, so every
-        country without current DST resolved to +0000 — --country JP labelled
-        files UTC.
+        "India" is also part of "British Indian Ocean Territory" and "Niger" of
+        "Nigeria": an exact name has to win over a partial one.
         """
-        assert get_timezone_for_country("JP") == "+09:00", \
-            f"Actual: {get_timezone_for_country('JP')!r}, Expected: '+09:00'"
-        assert get_timezone_for_country("Japan") == "+09:00"
-        assert get_timezone_for_country("IN") == "+05:30"
-        assert get_timezone_for_country("IS") == "+00:00"
+        assert get_zones_for_country(country) == [zone]
 
-    def test_get_timezone_for_invalid_country(self):
-        """Test that invalid country returns None"""
-        result = get_timezone_for_country("XX")
-        assert result is None
+    def test_country_with_several_zones_lists_them_all(self):
+        """Picking one of them would label some of the footage with the wrong time."""
+        assert get_zones_for_country("NZ") == ["Pacific/Auckland", "Pacific/Chatham"]
+
+    @pytest.mark.parametrize("country", ["XX", "Atlantis", "Korea"])
+    def test_unknown_or_ambiguous_name_has_no_zone(self, country):
+        """"Korea" is part of two countries' names, so it names neither."""
+        assert get_zones_for_country(country) == []
 
     def test_get_country_name_from_code(self):
         """Test getting country name from code"""

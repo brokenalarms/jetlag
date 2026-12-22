@@ -13,6 +13,7 @@ import pytest
 
 from helpers.media import create_test_video
 from lib.command_line import (
+    AmbiguousLocation,
     UnknownLocation,
     UnknownTimezone,
     attach_negative_option_values,
@@ -39,15 +40,56 @@ class TestResolveTimezone:
         assert resolve_timezone("+09:00", "TW") == "+09:00"
 
     def test_location_resolves_by_code_and_by_name(self):
-        assert resolve_timezone(None, "TW") == "+08:00"
-        assert resolve_timezone(None, "Taiwan") == "+08:00"
+        assert resolve_timezone(None, "TW") == "Asia/Taipei"
+        assert resolve_timezone(None, "Taiwan") == "Asia/Taipei"
 
     def test_unknown_location_is_refused(self):
         with pytest.raises(UnknownLocation):
             resolve_timezone(None, "Atlantis")
 
+    def test_location_with_several_zones_is_refused_with_the_list(self):
+        with pytest.raises(AmbiguousLocation) as refusal:
+            resolve_timezone(None, "NZ")
+        assert refusal.value.zones == ["Pacific/Auckland", "Pacific/Chatham"]
+
     def test_neither_given_is_none(self):
         assert resolve_timezone(None, None) is None
+
+
+class TestCountryLookupOnAFile:
+    """--country has to reach the file as the offset in force on its shooting date."""
+
+    def _fix(self, video, country):
+        return subprocess.run(
+            [sys.executable, str(SCRIPT_DIR / "cli" / "fix_media_timestamp.py"), str(video),
+             "--country", country, "--apply"],
+            capture_output=True, text=True,
+        )
+
+    @pytest.mark.parametrize("shot_utc, corrected", [
+        ("2025:01:15 12:00:00", "2025:01:15 12:00:00+00:00"),
+        ("2025:07:15 12:00:00", "2025:07:15 13:00:00+01:00"),
+    ], ids=["january", "july"])
+    def test_offset_follows_the_season(self, tmp_path, shot_utc, corrected):
+        video = tmp_path / "clip.mp4"
+        create_test_video(video, **{"QuickTime:CreateDate": shot_utc})
+
+        result = self._fix(video, "GB")
+
+        assert result.returncode == 0, result.stderr
+        written = exiftool.read_tags(str(video), ["Keys:CreationDate"]).get("CreationDate")
+        assert written == corrected, f"Actual: {written!r}, Expected: {corrected!r}"
+
+    def test_several_zones_leave_the_file_untouched(self, tmp_path):
+        video = tmp_path / "clip.mp4"
+        create_test_video(video, **{"QuickTime:CreateDate": "2025:01:15 12:00:00"})
+        before = video.read_bytes()
+
+        result = self._fix(video, "NZ")
+
+        assert result.returncode == 1
+        assert "Traceback" not in result.stderr, result.stderr
+        assert video.read_bytes() == before
 
 
 def test_negative_offsets_are_attached_to_their_flag():

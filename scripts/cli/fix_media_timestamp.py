@@ -11,6 +11,7 @@ import os
 import sys
 
 from lib.command_line import (
+    AmbiguousLocation,
     UnknownLocation,
     UnknownTimezone,
     add_timezone_args,
@@ -45,6 +46,10 @@ def main():
     except UnknownTimezone:
         print(f"Error: unknown timezone '{args.timezone}' — use an IANA zone name "
               "(e.g., Pacific/Auckland) or a +HH:MM offset", file=sys.stderr)
+        return 1
+    except AmbiguousLocation as error:
+        print(f"Error: country '{args.location}' has several timezones — pass --timezone "
+              f"with one of: {', '.join(error.zones)}", file=sys.stderr)
         return 1
     except UnknownLocation:
         print(f"Error: Could not determine timezone for country '{args.location}'", file=sys.stderr)
