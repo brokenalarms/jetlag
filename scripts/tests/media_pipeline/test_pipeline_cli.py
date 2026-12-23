@@ -12,6 +12,7 @@ from pathlib import Path
 
 import yaml
 
+from helpers import needs_file_permissions
 from helpers.media import create_test_video as _create_video_raw
 from helpers.pipeline import create_test_video, get_exif_field, run_in_process, run_pipeline
 from helpers.pipeline_schema import validate_event
@@ -122,6 +123,7 @@ class TestSummaryOutput:
         assert "Total files processed: 3" in result.stderr
         assert "Successfully completed: 3" in result.stderr
 
+    @needs_file_permissions
     def test_summary_shows_failed_files(self, temp_workspace, test_profile):
         """Summary lists files that failed processing."""
         source = temp_workspace["source"]
