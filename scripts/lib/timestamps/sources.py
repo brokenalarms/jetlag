@@ -633,10 +633,6 @@ class LocalTime:
     declared: bool = False
 
 
-def _zoned_text(dt: datetime) -> str:
-    return ensure_colon_tz(dt.strftime("%Y:%m:%d %H:%M:%S%z"))
-
-
 @dataclass(frozen=True)
 class FileReading:
     """Everything the hierarchy derives from one file's cached exiftool read.

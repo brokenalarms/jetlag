@@ -16,10 +16,9 @@ import json
 
 import pytest
 
-from helpers.media import create_test_video
 from helpers.pipeline_schema import enum_tokens, load_cli, load_schema, validate_event, validate_events
 from lib.fix_media_timestamp import BIRTH_TIME_IN_FUTURE
-from helpers.pipeline import pipeline_parser, run_pipeline
+from helpers.pipeline import create_test_video, pipeline_parser, run_pipeline
 
 
 def _events(stdout: str) -> list[dict]:

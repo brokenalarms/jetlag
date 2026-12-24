@@ -31,7 +31,6 @@
 
 - TASKS
   - tasks live in bd (beads): `bd ready` lists available work, `bd prime` explains the workflow. Commits for a tracked task carry its bead id, e.g. `[jetlag-xxx]`.
-  - do not add tasks to docs/TODO.md.
   - larger designs get their own spec doc in /docs/specs/, worked through as a task or a series of PRs. When a spec is fully implemented, move it into /docs/specs/completed/ as part of the final commit or PR.
   - you don't need to open completed specs, unless a history lesson would help you understand the why and how of a feature.
   - specs carry no status updates, ticked boxes or "Done" sections. The commit record is the 'Done' record.
