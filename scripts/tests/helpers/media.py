@@ -33,11 +33,18 @@ def _ensure_template() -> Path:
 
 
 def create_test_video(path, **exif_tags):
+    """A tiny video holding exif_tags, keyed by exiftool's own tag names.
+
+    exiftool only warns about a name it does not know, which would leave the video
+    undated and its test running on the file's own times, so every name is read back.
+    """
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(_ensure_template(), str(path))
     if exif_tags:
-        tag_args = [f"-{field}={value}" for field, value in exif_tags.items()]
-        exiftool.write_tags(str(path), tag_args)
+        exiftool.write_tags(str(path), [f"-{field}={value}" for field, value in exif_tags.items()])
+        names = [field.split(":")[-1].removesuffix("#") for field in exif_tags]
+        missing = set(names) - set(exiftool.read_tags(str(path), names))
+        assert not missing, f"Actual: {path} has no {sorted(missing)}, Expected: every tag written"
 
 
 INSTA360_MAGIC = b"8db42d694ccc418790edff439fe026bf"
