@@ -240,10 +240,8 @@ def resolve_options(args) -> RunOptions:
 
     try:
         timezone_spec = resolve_timezone(args.timezone, args.location)
-    except UnknownTimezone:
-        _fail(f"ERROR: unknown timezone '{args.timezone}' — use an IANA zone name (e.g., Pacific/Auckland) or a +HHMM offset")
-    except UnknownLocation:
-        _fail(f"ERROR: Could not determine timezone for location '{args.location}'")
+    except (UnknownTimezone, UnknownLocation) as error:
+        _fail(f"ERROR: {error}")
 
     # Every run sets timestamps, and the date folder is the date where the footage
     # was shot: neither has an answer without the zone it was shot in.

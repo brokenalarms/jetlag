@@ -120,20 +120,3 @@ def list_media_files(sources: list[str], extensions: list[str]) -> list[Path]:
                 seen.add(real)
                 listed.append(path)
     return listed
-
-
-def parse_machine_output(stdout: str) -> dict:
-    """Parse machine-readable @@key=value lines from subprocess stdout.
-
-    Args:
-        stdout: Raw stdout string from a subprocess
-
-    Returns:
-        Dict of key-value pairs parsed from @@key=value lines
-    """
-    result = {}
-    for line in stdout.strip().split('\n'):
-        if line.startswith('@@') and '=' in line:
-            key, value = line[2:].split('=', 1)
-            result[key] = value
-    return result

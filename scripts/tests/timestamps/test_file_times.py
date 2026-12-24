@@ -16,16 +16,15 @@ import pytest
 
 from helpers.media import create_test_video
 from helpers import SCRIPT_DIR
-from lib.fix_media_timestamp.read import determine_needed_changes
+from helpers.file_times import (
+    check_file_system_timestamps_need_update,
+    determine_needed_changes,
+    set_file_system_timestamps,
+)
 
 
 if sys.platform == "darwin":
-    from lib.timestamps.file_times import (
-        get_file_system_timestamps,
-        set_file_system_timestamps,
-        check_file_system_timestamps_need_update,
-        get_expected_file_system_time,
-    )
+    from lib.timestamps.file_times import get_expected_file_system_time, get_file_system_timestamps
 
 
 

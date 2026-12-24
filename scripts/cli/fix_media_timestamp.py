@@ -42,12 +42,8 @@ def main():
 
     try:
         timezone_spec = resolve_timezone(args.timezone, args.location)
-    except UnknownTimezone:
-        print(f"Error: unknown timezone '{args.timezone}' — use an IANA zone name "
-              "(e.g., Pacific/Auckland) or a +HH:MM offset", file=sys.stderr)
-        return 1
-    except UnknownLocation:
-        print(f"Error: Could not determine timezone for country '{args.location}'", file=sys.stderr)
+    except (UnknownTimezone, UnknownLocation) as error:
+        print(f"Error: {error}", file=sys.stderr)
         return 1
     if timezone_spec and not args.timezone:
         print(f"→ Country: {get_country_name(args.location)} (timezone: {timezone_spec})", file=sys.stderr)
