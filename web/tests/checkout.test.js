@@ -75,7 +75,7 @@ describe('whether a deployment can issue keys', () => {
 })
 
 describe('GET /api/license', () => {
-  const request = (txn) => new Request(`https://jetlag.app/api/license?txn=${encodeURIComponent(txn)}`)
+  const request = (txn) => new Request(`https://getjetlag.app/api/license?txn=${encodeURIComponent(txn)}`)
   const paddleReturning = (status, body) => vi.fn(async () => new Response(JSON.stringify(body), { status }))
   const call = (txn, fetchImpl, overrides = {}) => handle(request(txn), { env, fetchImpl, facts, ...overrides })
 
