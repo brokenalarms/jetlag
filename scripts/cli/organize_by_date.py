@@ -46,9 +46,8 @@ def main():
 
     try:
         timezone_spec = resolve_timezone(args.timezone, None)
-    except UnknownTimezone:
-        print(f"ERROR: unknown timezone '{args.timezone}' — use an IANA zone name "
-              "(e.g., Pacific/Auckland) or a +HHMM offset", file=sys.stderr)
+    except UnknownTimezone as error:
+        print(f"ERROR: {error}", file=sys.stderr)
         sys.exit(1)
 
     target_dir = os.path.expanduser(args.target)

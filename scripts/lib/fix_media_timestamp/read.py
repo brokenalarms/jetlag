@@ -1,5 +1,5 @@
-"""Reading a file for a correction: the time its winning source gives, in which
-zone, and what a correction to that time would change.
+"""Reading a file for a correction: the time its winning source gives and in
+which zone.
 """
 
 from __future__ import annotations
@@ -9,9 +9,8 @@ from dataclasses import dataclass, field as dataclass_field
 from datetime import datetime
 from typing import Any, Dict, Optional
 
-from lib.fix_media_timestamp.clock_fields import needed_changes
-from lib.timestamps.file_times import check_file_system_timestamps_need_update, get_file_system_timestamps
-from lib.timestamps.sources import FileReading, read_exif_data, read_file
+from lib.timestamps.file_times import get_file_system_timestamps
+from lib.timestamps.sources import FileReading, read_file
 
 # Birth time is read, compared and written only on macOS, where it is what Final Cut
 # Pro shows before import; elsewhere a correction leaves file times alone.
@@ -59,27 +58,6 @@ def timestamp_data(reading: FileReading, timezone_spec: Optional[str] = None,
 def get_all_timestamp_data(file_path: str, timezone_spec: Optional[str] = None, infer_from_filename: bool = False) -> dict:
     """timestamp_data() for a file, from its one cached read."""
     return timestamp_data(read_file(file_path), timezone_spec, infer_from_filename)
-
-
-def determine_needed_changes(file_path: str, datetime_original: datetime, preserve_wallclock: bool = False,
-                             write_datetime_original: bool = False,
-                             write_zone: bool = False) -> dict:
-    """needed_changes() for a file, reading its fields and birth time.
-
-    Args:
-        file_path: Path to the media file
-        datetime_original: datetime object with timezone info
-        preserve_wallclock: If True, preserve wall-clock shooting time for birth time
-        write_datetime_original: If True, DateTimeOriginal is a field this correction owns
-        write_zone: If True, OffsetTimeOriginal is owned even where DateTimeOriginal is not
-    """
-    exif = read_exif_data(file_path)
-    birth_time_stale = (
-        check_file_system_timestamps_need_update(file_path, datetime_original, preserve_wallclock)
-        if BIRTH_TIME_TRACKED else False
-    )
-    return needed_changes(exif, datetime_original, birth_time_stale,
-                          write_datetime_original, write_zone)
 
 
 @dataclass(frozen=True)

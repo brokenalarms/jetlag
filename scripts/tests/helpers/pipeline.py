@@ -116,8 +116,9 @@ def run_in_process(args: list[str]) -> PipelineResult:
     return PipelineResult(stdout=stdout.getvalue(), stderr=stderr.getvalue(), returncode=returncode)
 
 
-def create_test_video(path: Path, media_create_date: str = "2025:10:05 01:00:00"):
-    _create_video_raw(path, MediaCreateDate=media_create_date, CreateDate=media_create_date)
+def create_test_video(path: Path, media_create_date: str = "2025:10:05 01:00:00", **exif_tags):
+    """A video whose clock reads media_create_date (UTC), plus any other exiftool tags."""
+    _create_video_raw(path, MediaCreateDate=media_create_date, CreateDate=media_create_date, **exif_tags)
 
 
 def get_file_birth_time(path: Path) -> str:

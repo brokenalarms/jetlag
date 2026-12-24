@@ -1,8 +1,8 @@
 """
 macOS file-system timestamp operations.
 
-Reads and writes file birth time using macOS-specific tools (stat -f, SetFile).
-These functions only work on macOS and should be conditionally imported.
+Reads file birth time with macOS's stat -f, and works out what it should be.
+Reading works only on macOS and should be conditionally imported.
 """
 
 import subprocess
@@ -30,39 +30,6 @@ def get_file_system_timestamps(file_path: str) -> Dict[str, str]:
         return {"birth": birth_time, "modify": mod_time}
     except subprocess.CalledProcessError:
         return {"birth": "", "modify": ""}
-
-
-def set_file_system_timestamps(file_path: str, timestamp_str: str) -> bool:
-    """Set file system birth time
-
-    Note: Only sets birth time, not modification time. Modification time naturally
-    reflects when the file was last modified (e.g., by exiftool metadata writes).
-
-    Args:
-        file_path: Path to the file
-        timestamp_str: Timestamp in format "YYYY:MM:DD HH:MM:SS"
-
-    Returns:
-        True if successful, False otherwise
-    """
-    try:
-        # Parse the timestamp
-        dt = datetime.strptime(timestamp_str, '%Y:%m:%d %H:%M:%S')
-
-        # Set birth time using SetFile (macOS-specific, requires Xcode Command Line Tools)
-        # Format: "MM/DD/YYYY HH:MM:SS"
-        setfile_format = dt.strftime('%m/%d/%Y %H:%M:%S')
-        subprocess.run(
-            ["SetFile", "-d", setfile_format, file_path],
-            check=True,
-            capture_output=True
-        )
-
-        return True
-    except (subprocess.CalledProcessError, ValueError) as e:
-        import sys
-        print(f"Error setting file timestamps: {e}", file=sys.stderr)
-        return False
 
 
 def get_expected_file_system_time(datetime_original: datetime, preserve_wallclock: bool = False) -> str:
@@ -98,24 +65,6 @@ def birth_time_in_future(expected_birth: str, now: datetime) -> bool:
     later than that would stand after the modification time: an invalid file.
     """
     return datetime.strptime(expected_birth, '%Y:%m:%d %H:%M:%S') > now
-
-
-def check_file_system_timestamps_need_update(file_path: str, datetime_original: datetime, preserve_wallclock: bool = False) -> bool:
-    """Check if file system birth time needs updating
-
-    Note: Only checks birth time. Modification time naturally changes when files are
-    modified (e.g., by exiftool) and shouldn't be artificially set.
-
-    Args:
-        file_path: Path to the media file
-        datetime_original: datetime object with timezone info
-        preserve_wallclock: If True, match wall-clock shooting time instead
-
-    Returns:
-        True if birth time needs updating, False otherwise
-    """
-    current_fs = get_file_system_timestamps(file_path)
-    return birth_time_needs_update(current_fs.get("birth", ""), datetime_original, preserve_wallclock)
 
 
 def birth_time_needs_update(current_birth: str, datetime_original: datetime,
