@@ -12,6 +12,7 @@ const cameras = Object.fromEntries(
 export default {
   content: [
     './index.html',
+    './buy.html',
     './src/**/*.{js,ts}',
   ],
   theme: {

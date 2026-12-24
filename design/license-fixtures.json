@@ -1,0 +1,74 @@
+{
+  "note": "Written by `npm run license --prefix web -- fixtures` with a test key. The web tests and LicenseKeyTests both check these.",
+  "publicKey": "wQ+/yKJbZWLqu12ZTLr+vWh3CLcbNiAfEO8RXjeGmhE=",
+  "valid": [
+    {
+      "name": "named",
+      "key": "JL1.eyJ2IjoxLCJwcm9kdWN0IjoiamV0bGFnLXBybyIsImlkIjoidHhuXzAxZml4dHVyZSIsInRvIjoiVGVzdCBQZXJzb24iLCJpc3N1ZWQiOiIyMDI2LTEyLTIxIn0.wSXUSR_r-pE2Q25kyJZ2OsQ6revMfBK_fBEVSHReRutLdqroFWheW9UPKNDay7JzcrOFYpqfV50NhuyJvMyJAw",
+      "id": "txn_01fixture",
+      "to": "Test Person",
+      "issued": "2026-12-21"
+    },
+    {
+      "name": "unnamed",
+      "key": "JL1.eyJ2IjoxLCJwcm9kdWN0IjoiamV0bGFnLXBybyIsImlkIjoiYmV0YS0wMDEiLCJpc3N1ZWQiOiIyMDI2LTEyLTIxIn0.quo50lxYNzVv75rv4ly9fV3BW8fVKkUX3V7147EMJ8qIJftwqn9ac2lHFE2H-lqqbK028azzoQnNmI2zudqADw",
+      "id": "beta-001",
+      "to": null,
+      "issued": "2026-12-21"
+    },
+    {
+      "name": "wrapped across lines",
+      "key": "JL1.eyJ2IjoxLCJwcm9kdWN0IjoiamV0bGFnLXBybyIsImlkIjoidHhuXzAx\n  Zml4dHVyZSIsInRvIjoiVGVzdCBQZXJzb24iLCJpc3N1ZWQiOiIyMDI2LTEyLTIxIn0.wSXUSR_r-pE2\r\nQ25kyJZ2OsQ6revMfBK_fBEVSHReRutLdqroFWheW9UPKNDay7JzcrOFYpqfV50NhuyJvMyJAw ",
+      "id": "txn_01fixture",
+      "to": "Test Person",
+      "issued": "2026-12-21"
+    }
+  ],
+  "invalid": [
+    {
+      "name": "payload changed after signing",
+      "key": "JL1.eyJ2IjoxLCJwcm9kdWN0IjoiamV0bGFnLXBybyIsImlkIjoidHhuXzAxZml4dHVyZSIsInRvIjoiVGVzdCBQZXJzb24iLCJpc3N1ZWQiOiIyMDI2LTEyLTIxIA0.wSXUSR_r-pE2Q25kyJZ2OsQ6revMfBK_fBEVSHReRutLdqroFWheW9UPKNDay7JzcrOFYpqfV50NhuyJvMyJAw",
+      "reason": "bad-signature"
+    },
+    {
+      "name": "signed by another key",
+      "key": "JL1.eyJ2IjoxLCJwcm9kdWN0IjoiamV0bGFnLXBybyIsImlkIjoidHhuXzAxZml4dHVyZSIsImlzc3VlZCI6IjIwMjYtMTItMjEifQ.kCLHdEUD3djwJiAlFHxf8uL18yAtSeEPlQtjybqRdeZE8rLo05ButxHNcK4cRu_P3aeNS2oN3upvGdGa5_1aBw",
+      "reason": "bad-signature"
+    },
+    {
+      "name": "another product",
+      "key": "JL1.eyJ2IjoxLCJwcm9kdWN0Ijoib3RoZXItYXBwIiwiaWQiOiJ4IiwiaXNzdWVkIjoiMjAyNi0xMi0yMSJ9.9R0K0d-WnliBKyOCdj0Hr4z8mKbl6jZpYHtMTv6oW7EPWWrI2Rn9SbRRgu_WLFz9joAVbCSgcVPUkSQZXMPyBw",
+      "reason": "wrong-product"
+    },
+    {
+      "name": "a later format",
+      "key": "JL1.eyJ2IjoyLCJwcm9kdWN0IjoiamV0bGFnLXBybyIsImlkIjoieCIsImlzc3VlZCI6IjIwMjYtMTItMjEifQ.4GZPjd4zmGcj8ap2Jqs4-wThN2CMVMW5G7kMkxUQUMQQZY0-JCtc3KcyDHcTR7D3c6UDLDegUWTHJuWU4kp9Bg",
+      "reason": "unsupported-version"
+    },
+    {
+      "name": "no id",
+      "key": "JL1.eyJ2IjoxLCJwcm9kdWN0IjoiamV0bGFnLXBybyIsImlzc3VlZCI6IjIwMjYtMTItMjEifQ.s-Zj7KZjpJduBE-WcvqLyvDwWpzE60Q6ykGTu5tvHP8h0RA3fY_3v5-qShZbh83D2yfVXswA3tKFtVMHPdpOCA",
+      "reason": "malformed"
+    },
+    {
+      "name": "wrong prefix",
+      "key": "JL9.eyJ2IjoxLCJwcm9kdWN0IjoiamV0bGFnLXBybyIsImlkIjoidHhuXzAxZml4dHVyZSIsInRvIjoiVGVzdCBQZXJzb24iLCJpc3N1ZWQiOiIyMDI2LTEyLTIxIn0.wSXUSR_r-pE2Q25kyJZ2OsQ6revMfBK_fBEVSHReRutLdqroFWheW9UPKNDay7JzcrOFYpqfV50NhuyJvMyJAw",
+      "reason": "malformed"
+    },
+    {
+      "name": "no signature",
+      "key": "JL1.eyJ2IjoxLCJwcm9kdWN0IjoiamV0bGFnLXBybyIsImlkIjoidHhuXzAxZml4dHVyZSIsInRvIjoiVGVzdCBQZXJzb24iLCJpc3N1ZWQiOiIyMDI2LTEyLTIxIn0",
+      "reason": "malformed"
+    },
+    {
+      "name": "not base64url",
+      "key": "JL1.eyJ2IjoxLCJwcm9kdWN0IjoiamV0bGFnLXBybyIsImlkIjoidHhuXzAxZml4dHVyZSIsInRvIjoiVGVzdCBQZXJzb24iLCJpc3N1ZWQiOiIyMDI2LTEyLTIxIn0.not*base64",
+      "reason": "malformed"
+    },
+    {
+      "name": "empty",
+      "key": "",
+      "reason": "malformed"
+    }
+  ]
+}

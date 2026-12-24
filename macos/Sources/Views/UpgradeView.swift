@@ -68,7 +68,7 @@ struct UpgradeView: View {
             // CTA + cancel
             HStack {
                 Button(Strings.Settings.buyProButton) {
-                    NSWorkspace.shared.open(URL(string: "https://jetlag.app")!)
+                    NSWorkspace.shared.open(LicenseStore.buyURL)
                 }
                 .buttonStyle(.borderedProminent)
 

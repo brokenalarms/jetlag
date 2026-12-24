@@ -10,5 +10,7 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     assetsDir: 'assets',
+    // The home page and the checkout, which Netlify serves at /buy.
+    rollupOptions: { input: { index: 'index.html', buy: 'buy.html' } },
   },
 })

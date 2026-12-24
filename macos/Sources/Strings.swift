@@ -626,6 +626,10 @@ Runs once, after the whole batch: if the run is cancelled or a file fails, the s
         static let gyroflowSourcePath = String(localized: "settings.gyroflow.source.path", defaultValue: "found on PATH")
         static let gyroflowSourceLabel = String(localized: "settings.gyroflow.source.label", defaultValue: "Location")
 
+        static func licensedTo(_ name: String) -> String {
+            String(localized: "settings.licensedTo", defaultValue: "Licensed to \(name)")
+        }
+
         static func freePlan(fileLimit: Int) -> String {
             String(localized: "settings.freePlan",
                    defaultValue: "Free — up to \(fileLimit) files per run")
@@ -805,8 +809,10 @@ Runs once, after the whole batch: if the run is cancelled or a file fails, the s
         static let profilesSeedFailed = String(localized: "error.profilesSeedFailed", defaultValue: "Could not create the profiles file")
         static let directoryNotFound = String(localized: "error.directoryNotFound", defaultValue: "Directory not found")
         static let pathIsFile = String(localized: "error.pathIsFile", defaultValue: "Path is a file, not a directory")
-        static let licenseComingSoon = String(localized: "error.licenseComingSoon",
-            defaultValue: "License activation coming soon — check back after launch")
+        static let licenseInvalid = String(localized: "error.licenseInvalid",
+            defaultValue: "That license key isn't valid. Paste the whole key from your email, starting with JL1.")
+        static let licenseNotSetUp = String(localized: "error.licenseNotSetUp",
+            defaultValue: "This build of Jetlag can't check license keys yet.")
         static let commandLineToolsTitle = String(localized: "error.commandLineTools.title",
             defaultValue: "Command Line Tools required")
         static let commandLineToolsMissing = String(localized: "error.commandLineTools.message",
