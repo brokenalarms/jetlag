@@ -81,7 +81,7 @@ final class LicenseStore {
 
     /// Where Buy Jetlag Pro goes: the site's checkout. design/product.json holds the
     /// same address for the website; LicenseStoreTests keeps the two equal.
-    static let buyURL = URL(string: "https://jetlag.app/buy")!
+    static let buyURL = URL(string: "https://getjetlag.app/buy")!
 
     /// Maximum files per run: the free-tier limit, or unlimited once unlocked.
     var fileLimit: Int { isUnlocked ? Int.max : Self.freeFileLimit }
